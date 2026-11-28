@@ -35,6 +35,7 @@ npm init -y
 npm install ai @ai-sdk/react next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
           <p><code>ai</code> provides the agent, the tools, and streaming. <code>@ai-sdk/react</code> provides the <code>useChat</code> hook. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types.</p>
+          <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
           <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here.</p>
 <pre><code class="language-json" data-source="package.json">{
@@ -124,7 +125,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "node_modules"
   ]
 }</code></pre>
-          <p>The <code>@/*</code> path lets any file import from the project root, such as <code>@/lib/rules</code>. Next.js adds <code>allowJs</code>, <code>esModuleInterop</code>, and the <code>.next</code> includes the first time it builds. They're listed here so your file matches the app's.</p>
+          <p>The <code>@/*</code> path lets any file import from the project root, such as <code>@/lib/rules</code>. Next.js adds some of these settings itself the first time it builds. The file above already includes them, so it matches the app's.</p>
           <div class="step">Create next.config.ts and vitest.config.ts</div>
 <pre><code class="language-ts" data-source="next.config.ts">import type { NextConfig } from 'next'
 
@@ -142,9 +143,9 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
   },
 })</code></pre>
-          <p>Vitest needs the same <code>@</code> alias as TypeScript. It runs the tests in <code>tests/</code>. The evals in Part 8 have their own config, so <code>npm test</code> never calls a real model.</p>
+          <p>Vitest needs the same <code>@</code> alias as TypeScript. It runs the tests in <code>tests/</code>. The evals in Part 9 have their own config, so <code>npm test</code> never calls a real model.</p>
           <div class="step">Create .gitignore</div>
-<pre><code class="language-plaintext">node_modules/
+<pre><code class="language-plaintext" data-source=".gitignore">node_modules/
 .next/
 .env*.local
 .vercel
@@ -164,19 +165,21 @@ vercel link</code></pre>
           <div class="step">Add a Neon database</div>
           <ol>
             <li>In the Vercel dashboard, open your project.</li>
-            <li>Open <strong>Storage</strong>, and create a Neon Postgres database connected to the project.</li>
+            <li>Open <strong>Storage</strong>.</li>
+            <li>Create a Neon Postgres database connected to the project.</li>
           </ol>
           <p>Vercel adds <code>DATABASE_URL</code> to the project's environment variables. Check that it appears there before you continue.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>DATABASE_URL</code> and <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours [ASSUMPTION: verify this lifetime]. When model calls fail with an authentication error, run <code>vercel env pull</code> again. Deployed on Vercel, the app gets a fresh token on every request.</p>
+          <p>This writes <code>DATABASE_URL</code> and <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key.</p>
+          <p>The token expires after about twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again. On Vercel, each request carries a token that Vercel rotates, and the AI SDK reads it for you.</p>
           <div class="step">Add a card to the AI Gateway</div>
-          <p>Without a card on the team, every model call fails with HTTP 403 and the error type <code>customer_verification_required</code>. The AI Gateway serves requests only after your Vercel team has a credit card on file.</p>
+          <p>Without a card on the team, every model call fails with HTTP 403 and the error type <code>customer_verification_required</code>. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]</p>
           <ol>
             <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page.</li>
             <li>Add a card.</li>
           </ol>
-          <p>Adding a card also unlocks the gateway's free credits.</p>
+          <p>Adding a card also unlocks the gateway's free credits. [ASSUMPTION: confirm the free credits before publishing.]</p>
         </div>
       </div>
 
@@ -252,6 +255,7 @@ await sql.transaction([
 
 console.log(`Loaded ${STAFF.length} employees and ${UNAVAILABILITY.length} standing constraints.`)</code></pre>
           <p>The script runs every insert in one transaction. Each employee upsert replaces its row, so running the script twice leaves the same data.</p>
+          <p>Checkpoint: the project has <code>lib/db/schema.sql</code>, <code>scripts/setup-db.ts</code>, and a <code>.env.local</code> with <code>DATABASE_URL</code>. You haven't run the script yet.</p>
         </div>
       </div>
 

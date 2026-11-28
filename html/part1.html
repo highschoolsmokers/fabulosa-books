@@ -28,7 +28,7 @@
         <h2>The store</h2>
         <div class="section-content">
           <img class="photo" src="images/fabulosa-storefront.jpg" alt="Fabulosa Books storefront in the Castro">
-          <p>Fabulosa Books is an independent bookstore in San Francisco's Castro. It specializes in LGBTQIA+ titles, with those sections displayed prominently at the front of the shop. I work there, and I built this scheduler for the store. This tutorial walks through the same build, one file at a time.</p>
+          <p>Fabulosa Books is an independent bookstore in San Francisco's Castro. It specializes in LGBTQIA+ titles, with those sections displayed prominently at the front of the shop. The scheduler was built for the store by a member of its staff. This tutorial walks through the same build, one file at a time.</p>
           <p>The staff are the real crew, by first name. Their availability in the examples is made up; the store's hours and its scheduling problem are real.</p>
         </div>
       </div>
@@ -37,13 +37,13 @@
         <h2>The store's history</h2>
         <div class="section-content">
           <p>Harvey Milk was the first openly gay man elected to public office in California. He was killed in 1978, less than a year into his term, and became a symbol for gay rights.</p>
-          <p>Milk built his life in the Castro, San Francisco's gay district and the center of the gay community.</p>
+          <p>Milk built his life in the Castro, the city's gay district and the center of its gay community.</p>
           <p>Fabulosa Books is an independent bookstore at 489 Castro Street, and its LGBTQIA+ titles greet you at the front.</p>
-          <p>This address has a past. In 1978, 489 was the Obelisk, a designer gift shop a block from Milk's camera store. I see its obelisk-shaped door handles every day.</p>
-          <p>Later, A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series, and Dorothy Allison and Kitty Tsui read in its lesbian series.</p>
+          <p>This address has a past. In 1978, 489 was the Obelisk, a designer gift shop. I see its obelisk-shaped door handles every day.</p>
+          <p>Later, A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.</p>
           <p>The store also opened its space to outside groups, including ACT UP (the AIDS Coalition To Unleash Power), GLOE (Gay &amp; Lesbian Outreach and Engagement), and HomoCore, a zine for young hardcore punks in the gay underground.</p>
           <p>The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.</p>
-          <p>The space became Fabulosa Books in 2021, and writers still come through. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch in June.</p>
+          <p>The space became Fabulosa Books in 2021, and writers still come through. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.</p>
           <p>Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.</p>
         </div>
       </div>
@@ -51,7 +51,7 @@
       <div class="section">
         <h2>A cat calendar on the wall</h2>
         <div class="section-content">
-          <p>The schedule hung behind the register on a cat calendar. The manager wrote it in by hand each week.</p>
+          <p>The schedule was a cat calendar. Every week, Alvin wrote names by hand.</p>
           <p>To see a shift, you came into the store and read the wall. To trade one, you crossed out a name and put another in its place.</p>
           <p>Writing the names in was the easy part. The manager also carried everything the calendar could not show: who couldn't work Sundays, who had asked for a Wednesday off, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.</p>
         </div>
@@ -80,7 +80,7 @@
       <div class="section">
         <h2>The staff</h2>
         <div class="section-content">
-          <p>Six regular employees and two on-call staff. Each has a weekly shift limit, and some have standing days they can't work.</p>
+          <p>Six regular staff and two on-call staff. Each has a weekly shift limit, and some have standing days they can't work.</p>
           <div class="table-wrap">
           <table>
             <thead>
@@ -104,7 +104,7 @@
       <div class="section">
         <h2>What you'll build</h2>
         <div class="section-content">
-          <p>You build a web app where Alvin can fill in the schedule for each week, based on availability. If someone calls in sick, the app works out who to contact to cover the shift. If employees want to trade or switch shifts, they do it through a simple calendar system.</p>
+          <p>You build a web app where Alvin can fill in the schedule for each week, based on availability. If someone calls in sick, the app works out who to contact to cover the shift. If staff want to trade or switch shifts, they do it through a simple calendar system.</p>
 <p>Agents handle the parts that need judgment. The chat runs one scheduling agent with nine tools, and a fairness reviewer runs as a second agent. Each feature uses them as follows:</p>
 <ul>
 <li><strong>Filling a week.</strong> The scheduling agent reads the staff and their availability, proposes a schedule, reads back every rule the schedule breaks, and fixes it until it breaks none.</li>
@@ -120,7 +120,7 @@
             <li><strong>Neon</strong> for Postgres.</li>
             <li><strong>Vitest</strong> for the tests, including tests that drive the agent with a scripted model.</li>
           </ul>
-          <p>Every code block in this tutorial comes from the finished app. A test in the app fails if a block here stops matching the source.</p>
+          <p>Each code block that names a source file is copied from the finished app. A test fails if it stops matching. Shell commands and sample output are typed by hand.</p>
         </div>
       </div>
 

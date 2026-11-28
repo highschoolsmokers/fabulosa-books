@@ -64,7 +64,7 @@ export interface Schedule {
   weekStart: string // YYYY-MM-DD, always a Sunday
   assignments: Assignment[]
 }</code></pre>
-          <p>Days are numbers: 0 is Sunday and 6 is Saturday. That matches JavaScript's <code>getDay()</code> and Postgres's <code>DOW</code>. This tutorial's prose says <em>staff</em> for the people; the code says <em>employees</em>. Each employee has a short id such as <code>"alvin"</code>. The model writes these ids into schedules, and a short id is hard to get wrong.</p>
+          <p>Days are numbers: 0 is Sunday and 6 is Saturday. That matches JavaScript's <code>getDay()</code> and Postgres's <code>DOW</code>. This tutorial's prose says <em>staff</em> for the people; the code says <em>employees</em>. Each employee has a short id such as <code>"alvin"</code>. The model writes these ids into schedules.</p>
           <p>Availability comes in two forms. <code>Unavailability</code> repeats every week ("Marcus can't work Sundays"). <code>TimeOff</code> is a single date ("Joel has a dentist appointment on the 25th").</p>
         </div>
       </div>
@@ -574,7 +574,8 @@ export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Re
     },
   }
 }</code></pre>
-          <p>Two details matter here: the queries cast <code>DATE</code> columns to text, so the driver returns <code>"2026-11-22"</code> and never a JavaScript <code>Date</code> in the server's time zone; and <code>saveSchedule</code> replaces the week inside one transaction, so a failed save never leaves half a week behind.</p>
+          <p>Two details matter here. First, the queries cast <code>DATE</code> columns to text. The driver then returns <code>"2026-11-22"</code>, never a JavaScript <code>Date</code> in the server's time zone. Second, <code>saveSchedule</code> replaces the week inside one transaction, so a failed save never leaves half a week behind.</p>
+          <p>Checkpoint: <code>npm test</code> reports no failures, and <code>npm run typecheck</code> reports no errors.</p>
         </div>
       </div>
 

@@ -142,8 +142,8 @@ export function createFairnessTool(repo: Repository, model: LanguageModel) {
             <li><strong><code>createFairnessAgent</code></strong> is a <code>ToolLoopAgent</code> with no tools. <code>Output.object</code> makes it return data that matches <code>fairnessReport</code>, so the calling code reads <code>output.findings</code> instead of parsing prose.</li>
             <li><strong><code>createFairnessTool</code></strong> wraps the subagent for the scheduling agent. Two details matter here.</li>
           </ul>
-          <p>First, <code>execute</code> receives an <code>abortSignal</code> and passes it to <code>agent.generate</code>. When Alvin closes the tab, the abort propagates: the route aborts the scheduling agent, which aborts this tool, which stops the subagent's model call.</p>
-          <p>Second, <code>toModelOutput</code> controls what goes back into the scheduling agent's conversation. The tool's full result still reaches the UI, but the model gets a few lines of text:</p>
+          <p>First, <code>execute</code> receives an <code>abortSignal</code> and passes it to <code>agent.generate</code>. Because the route opts in to cancellation (Part 5), closing the tab fires the signal. The abort then propagates: the route aborts the scheduling agent, which aborts this tool, which stops the subagent's model call.</p>
+          <p>Second, <code>toModelOutput</code> controls what goes back into the scheduling agent's conversation. The tool's full result still reaches the UI, but the model gets a few lines of text. This example uses the scripted reviewer from the test, so the counts are illustrative:</p>
 <pre><code class="language-plaintext">Fairness: Dylan carries most closings.
 - [concern] dylan: Dylan closes 3 of 7 nights.</code></pre>
           <p>The fourth test in <code>tests/agent.test.ts</code> checks both halves: the subagent received the counts, and the scheduling agent received exactly that text.</p>
@@ -211,8 +211,8 @@ export const MODELS = {
   scheduler: 'anthropic/claude-sonnet-5.5',
   specialist: 'anthropic/claude-haiku-5.5',
 } as const</code></pre>
-          <p>The scheduling agent runs on Claude Sonnet 5.5. It holds the conversation, works through 21 shifts, and fixes violations, usually in a handful of steps. The specialists run on Claude Haiku 5.5. Each receives one small input and returns one small answer, and they run on every schedule. A smaller, cheaper model fits that job. Both ids go through the AI Gateway, so you change either one in one line.</p>
-          <p>If you left out the two tool lines in Part 5, add them back to <code>scheduler.ts</code>. Then run the tests:</p>
+          <p>The scheduling agent runs on Claude Sonnet 5.5. It holds the conversation, works through 21 shifts, and fixes violations, usually in a handful of steps. The specialists run on Claude Haiku 5.5. Each receives one small input and returns one small answer, and they run on every schedule. A smaller, cheaper model fits that job. Both ids go through the AI Gateway, so you change either one in one line. [ASSUMPTION: confirm both ids against the AI Gateway model catalog.]</p>
+          <p>If you left out the two tool lines in Part 5, add them back to <code>scheduler.ts</code>. Leave the Part 8 lines out until Part 8. Then run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
           <p>Checkpoint: Vitest reports no failures.</p>
         </div>
@@ -221,7 +221,7 @@ export const MODELS = {
     </main>
     <nav class="bottom-nav">
       <a href="part6.html">&larr; Previous</a>
-      <a href="part8.html">Next: Making It Real &rarr;</a>
+      <a href="part8.html">Next: Sick Calls and Trades &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

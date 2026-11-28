@@ -87,20 +87,7 @@ toolApproval: { saveSchedule: 'user-approval' },</code></pre>
         <h2>Test the gate</h2>
         <div class="section-content">
           <div class="step">Read the approval test</div>
-          <p>The test is in <code>tests/agent.test.ts</code>, from Part 5:</p>
-<pre><code class="language-ts" data-source="tests/agent.test.ts#approval-test">it('stops for approval before saveSchedule runs', async () =&gt; {
-  const store = repo()
-  const { model } = scriptedModel([
-    { toolCalls: [{ toolName: 'saveSchedule', input: validSchedule() }] },
-  ])
-  const agent = createSchedulingAgent({ repo: store, today: TODAY, model })
-  const result = await agent.generate({ prompt: 'Save it.' })
-
-  const approvals = result.finalStep.content.filter((p) =&gt; p.type === 'tool-approval-request')
-  expect(approvals).toHaveLength(1)
-  expect(store.saved).toEqual([])
-})</code></pre>
-          <p>The scripted model calls <code>saveSchedule</code> with a legal week. The run ends with an approval request, and the repository's <code>saved</code> list is still empty.</p>
+          <p>The approval test in <code>tests/agent.test.ts</code>, from Part 5, scripts a model that calls <code>saveSchedule</code> with a legal week. The run ends with an approval request, and the repository's <code>saved</code> list is still empty.</p>
           <div class="step">Create tests/tools.test.ts</div>
           <p>These tests call the tools directly, the way <code>saveSchedule</code> runs after Alvin approves. The <code>run</code> helper unwraps a tool's result; a tool may stream its output, and these don't.</p>
 <pre><code class="language-ts" data-source="tests/tools.test.ts">import type { ToolExecutionOptions } from 'ai'
@@ -338,7 +325,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     &lt;/html&gt;
   )
 }</code></pre>
-          <p>Copy <code>app/globals.css</code> from the app's repository. It sets 44-pixel touch targets on the buttons and the input, because staff check the schedule on their phones.</p>
+          <p>Copy <code>app/globals.css</code> from the app's repository. It sets a 44-pixel minimum height on the buttons and the input.</p>
         </div>
       </div>
 
@@ -353,6 +340,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <li>Click <strong>Save</strong> to write the week to Neon, or click <strong>Not yet</strong>. The agent then asks what to change.</li>
           </ol>
           <p>Ask "Who's closing Saturday?" afterward. The agent calls <code>getSchedule</code> and answers from the saved week.</p>
+          <p>Checkpoint: after you click Save, Neon holds 21 rows for the week in <code>assignments</code>.</p>
         </div>
       </div>
 
