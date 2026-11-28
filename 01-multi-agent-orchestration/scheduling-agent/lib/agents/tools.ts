@@ -1,6 +1,7 @@
 // #region tools-top
 import { tool } from 'ai'
 import { z } from 'zod'
+import { coverCandidates, type Slot, swapShifts } from '../cover'
 import type { Repository } from '../db/repository'
 import { addDays, isWeekStart } from '../dates'
 import { type RuleContext, validateSchedule } from '../rules'
@@ -121,3 +122,54 @@ export function createWriteTools(repo: Repository) {
   }
 }
 // #endregion write-tools
+
+// #region cover-tools
+// A day and a shift in a saved week, such as the shift a sick call leaves open.
+const slot = z.object({
+  day: z.number().int().min(0).max(6).describe('0 = Sunday … 6 = Saturday'),
+  shift: z.enum(['opening', 'mid', 'closing']),
+})
+
+export function createCoverTools(repo: Repository) {
+  return {
+    // Read-only. The rules decide who may take a shift; nothing is saved.
+    findCover: tool({
+      description:
+        'For a shift that just opened, such as a sick call, list the staff who can legally ' +
+        'take it, fewest shifts first. Give the day and the shift. Nothing is saved.',
+      inputSchema: z.object({ weekStart, ...slot.shape }),
+      execute: async ({ weekStart, day, shift }) => {
+        const schedule = await repo.getSchedule(weekStart)
+        const out = schedule?.assignments.find((a) => a.day === day && a.shift === shift)
+        if (!schedule || !out) {
+          return { candidates: [], reason: 'Nobody is assigned to that shift in a saved week.' }
+        }
+        const eligible = coverCandidates(schedule, out, await ruleContext(repo, weekStart))
+        return { candidates: eligible.map((e) => ({ employeeId: e.id, name: e.name })) }
+      },
+    }),
+
+    // Dry run for a trade, like proposeSchedule: it returns the swapped week and
+    // the violations, and saves nothing.
+    proposeSwap: tool({
+      description:
+        'Check a trade in which the people on two shifts of a saved week swap places. ' +
+        'Returns the violations and the swapped week. Nothing is saved.',
+      inputSchema: z.object({ weekStart, first: slot, second: slot }),
+      execute: async ({ weekStart, first, second }) => {
+        const a = first as Slot // Zod checks the range; this narrows `number` to `Day`.
+        const b = second as Slot
+        const schedule = await repo.getSchedule(weekStart)
+        const held = (s: Slot) =>
+          schedule?.assignments.some((x) => x.day === s.day && x.shift === s.shift) ?? false
+        if (!schedule || !held(a) || !held(b)) {
+          return { valid: false, violations: [], reason: 'Both shifts need someone assigned in a saved week.' }
+        }
+        const week = swapShifts(schedule, a, b)
+        const violations = validateSchedule(week, await ruleContext(repo, weekStart))
+        return { valid: violations.length === 0, violations, week }
+      },
+    }),
+  }
+}
+// #endregion cover-tools

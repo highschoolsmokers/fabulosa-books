@@ -4,7 +4,7 @@ import { addDays, dayOfWeek, weekStartFor } from '../dates'
 import { DAY_NAMES } from '../store'
 import { createAnnouncementTool } from './communication'
 import { createFairnessTool } from './fairness'
-import { createReadTools, createWriteTools } from './tools'
+import { createCoverTools, createReadTools, createWriteTools } from './tools'
 
 // #region models
 // Model ids go through the Vercel AI Gateway. The specialists run on a
@@ -14,6 +14,21 @@ export const MODELS = {
   specialist: 'anthropic/claude-haiku-5.5',
 } as const
 // #endregion models
+
+// #region cover-procedures
+// Two requests that change one shift. The agent reads the rules; the manager
+// makes the calls and approves the save.
+const COVER_PROCEDURES = `To cover a sick call:
+1. Call findCover with the day and shift. It lists who can legally take it.
+2. Tell the manager who to contact, in the order listed.
+3. When the manager names someone, call getSchedule, put that person in the
+   shift, and call proposeSchedule with all 21 shifts. Then call saveSchedule.
+
+To trade two shifts:
+1. Call proposeSwap with the two shifts.
+2. If it returns violations, tell the manager which rule the trade breaks.
+3. If it returns valid, call proposeSchedule with its week. Then call saveSchedule.`
+// #endregion cover-procedures
 
 // #region instructions
 function instructions(today: string): string {
@@ -35,6 +50,8 @@ To build a schedule:
 4. When it returns valid, call reviewFairness and weigh the findings.
 5. Show the manager the schedule and any fairness concerns, then call
    saveSchedule. The manager approves or rejects the save in the chat.
+
+${COVER_PROCEDURES}
 
 Never claim a schedule is saved unless saveSchedule returned saved: true.
 If the manager rejects a save, ask what to change.
@@ -63,6 +80,7 @@ export function createSchedulingAgent({
     tools: {
       ...createReadTools(repo),
       ...createWriteTools(repo),
+      ...createCoverTools(repo),
       reviewFairness: createFairnessTool(repo, specialistModel),
       draftAnnouncement: createAnnouncementTool(repo, specialistModel),
     },
@@ -70,7 +88,7 @@ export function createSchedulingAgent({
     // A person approves every write. The other tools run on their own.
     toolApproval: { saveSchedule: 'user-approval' },
     // #endregion approval
-    // A full week takes about seven steps. Twenty leaves room for fixes
+    // A full week takes several steps. Twenty leaves room for fixes
     // and stops a confused loop before it gets expensive.
     stopWhen: isStepCount(20),
   })
