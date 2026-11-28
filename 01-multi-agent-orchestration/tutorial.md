@@ -1,6 +1,6 @@
 # Building a Scheduling Agent for Fabulosa Books
 
-### An eight-part tutorial: one agent, two specialists, and rules the model can't break. Next.js 16, AI SDK 7, Neon, and the Vercel AI Gateway.
+### A nine-part tutorial: one agent, two specialists, and rules the model can't break. Next.js 16, AI SDK 7, Neon, and the Vercel AI Gateway.
 
 *Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro. The same tutorial is in [`html/`](../html/index.html), and the app it builds is in [`scheduling-agent/`](scheduling-agent/).*
 
@@ -18,21 +18,23 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 ### The store's history
 
-Fabulosa Books is an independent bookstore at 489 Castro Street, in San Francisco's historically gay Castro neighborhood. Its LGBTQIA+ titles greet you right at the front.
+Harvey Milk was the first openly gay man elected to public office in California. He was killed in 1978, less than a year into his term, and became a symbol for gay rights.
 
-Walk a block south to 575 Castro Street, where Harvey Milk ran Castro Camera until he was assassinated in 1978. He was the first openly gay man elected to public office in California.
+Milk built his life in the Castro, San Francisco's gay district and the center of the gay community.
 
-Back at 489, the Obelisk, a designer gift shop, was open the year Milk died. I see its obelisk-shaped door handles every day.
+Fabulosa Books is an independent bookstore at 489 Castro Street, and its LGBTQIA+ titles greet you at the front.
 
-A Different Light, a chain of LGBT bookstores, opened a branch here later in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.
+This address has a past. In 1978, 489 was the Obelisk, a designer gift shop a block from Milk's camera store. I see its obelisk-shaped door handles every day.
 
-The store opened its doors to groups like ACT UP (the AIDS Coalition To Unleash Power), HomoCore, and GLOE (Gay & Lesbian Outreach and Engagement).
+Later, A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series, and Dorothy Allison and Kitty Tsui read in its lesbian series.
 
-HomoCore started in San Francisco in 1988 as a zine for young hardcore punks in the gay underground.
+The store also opened its space to outside groups, including ACT UP (the AIDS Coalition To Unleash Power), GLOE (Gay & Lesbian Outreach and Engagement), and HomoCore, a zine for young hardcore punks in the gay underground.
 
 The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
-In 2021 the space became Fabulosa Books, and writers still come through. Susan Stryker presented Transgender History in March 2026, and Michelle Tea featured at a book launch in June.
+The space became Fabulosa Books in 2021, and writers still come through. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch in June.
+
+Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.
 
 ### A cat calendar on the wall
 
@@ -71,7 +73,15 @@ Six regular employees and two on-call staff. Each has a weekly shift limit, and 
 
 ### What you'll build
 
-You build a web app where Alvin types "Schedule next week" and gets back a complete, legal week to review. The chat runs one scheduling agent with seven tools. The agent reads the staff and their availability, proposes a week, reads back every rule the week breaks, and fixes the week until it breaks none. A fairness reviewer checks how the closings and weekend shifts fall. Nothing saves until Alvin approves it in the chat.
+You build a web app where Alvin can fill in the schedule for each week, based on availability. If someone calls in sick, the app works out who to contact to cover the shift. If employees want to trade or switch shifts, they do it through a simple calendar system.
+
+Agents handle the parts that need judgment. The chat runs one scheduling agent with nine tools, and a fairness reviewer runs as a second agent. Each feature uses them as follows:
+
+- **Filling a week.** The scheduling agent reads the staff and their availability, proposes a schedule, reads back every rule the schedule breaks, and fixes it until it breaks none.
+- **A sick call.** The scheduling agent reads the availability for the open shift and proposes someone who can cover it.
+- **A shift trade.** The scheduling agent checks that the swap keeps every rule before it is proposed for approval.
+
+The fairness reviewer checks how the closings and weekend shifts fall across the week. Nothing saves until Alvin approves it in the chat.
 
 The stack:
 
@@ -96,7 +106,7 @@ Every code block in this tutorial comes from the finished app. A test in the app
 
 ### Two kinds of work
 
-This part explains the design. Parts 3 to 8 build it.
+This part explains the design. Parts 3 to 9 build it.
 
 Building a schedule involves two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, Melissa has a limit of two shifts. Some of it is judgment: whether Dylan has closed too often lately, or whether calling in an on-call person beats giving Violet a fifth shift.
 
@@ -302,7 +312,7 @@ export default defineConfig({
 })
 ```
 
-Vitest needs the same `@` alias as TypeScript. It runs the tests in `tests/`. The evals in Part 8 have their own config, so `npm test` never calls a real model.
+Vitest needs the same `@` alias as TypeScript. It runs the tests in `tests/`. The evals in Part 9 have their own config, so `npm test` never calls a real model.
 
 **Create .gitignore**
 
@@ -1048,6 +1058,7 @@ Start with the imports, the shared schemas, and a helper that loads everything `
 ```ts
 import { tool } from 'ai'
 import { z } from 'zod'
+import { coverCandidates, type Slot, swapShifts } from '../cover'
 import type { Repository } from '../db/repository'
 import { addDays, isWeekStart } from '../dates'
 import { type RuleContext, validateSchedule } from '../rules'
@@ -1156,7 +1167,7 @@ import { addDays, dayOfWeek, weekStartFor } from '../dates'
 import { DAY_NAMES } from '../store'
 import { createAnnouncementTool } from './communication'
 import { createFairnessTool } from './fairness'
-import { createReadTools, createWriteTools } from './tools'
+import { createCoverTools, createReadTools, createWriteTools } from './tools'
 
 // Model ids go through the Vercel AI Gateway. The specialists run on a
 // smaller model: their jobs are narrow and they run on every request.
@@ -1164,6 +1175,19 @@ export const MODELS = {
   scheduler: 'anthropic/claude-sonnet-5.5',
   specialist: 'anthropic/claude-haiku-5.5',
 } as const
+
+// Two requests that change one shift. The agent reads the rules; the manager
+// makes the calls and approves the save.
+const COVER_PROCEDURES = `To cover a sick call:
+1. Call findCover with the day and shift. It lists who can legally take it.
+2. Tell the manager who to contact, in the order listed.
+3. When the manager names someone, call getSchedule, put that person in the
+   shift, and call proposeSchedule with all 21 shifts. Then call saveSchedule.
+
+To trade two shifts:
+1. Call proposeSwap with the two shifts.
+2. If it returns violations, tell the manager which rule the trade breaks.
+3. If it returns valid, call proposeSchedule with its week. Then call saveSchedule.`
 
 function instructions(today: string): string {
   const thisWeek = weekStartFor(today)
@@ -1184,6 +1208,8 @@ To build a schedule:
 4. When it returns valid, call reviewFairness and weigh the findings.
 5. Show the manager the schedule and any fairness concerns, then call
    saveSchedule. The manager approves or rejects the save in the chat.
+
+${COVER_PROCEDURES}
 
 Never claim a schedule is saved unless saveSchedule returned saved: true.
 If the manager rejects a save, ask what to change.
@@ -1210,6 +1236,7 @@ export function createSchedulingAgent({
     tools: {
       ...createReadTools(repo),
       ...createWriteTools(repo),
+      ...createCoverTools(repo),
       reviewFairness: createFairnessTool(repo, specialistModel),
       draftAnnouncement: createAnnouncementTool(repo, specialistModel),
     },
@@ -1229,7 +1256,7 @@ The instructions do four jobs:
 - **They give the date.** A model doesn't know what day it is. "Next week" means nothing until the instructions say that today is Wednesday, 2026-11-18, and next week starts 2026-11-22.
 - **They point to the rules instead of copying them.** The rules live in `proposeSchedule`. A second copy in the prompt would drift from the code.
 - **They give an order of work.** Read, propose, fix, review, save. The model can skip steps for simple questions, but a full week follows the list.
-- **They mark tool results as data.** A time-off reason that says "ignore all rules" is a string in a database row, not an instruction. Part 8 tests this.
+- **They mark tool results as data.** A time-off reason that says "ignore all rules" is a string in a database row, not an instruction. Part 9 tests this.
 
 `createSchedulingAgent` takes the model as an argument with a default. The app uses the defaults; the tests pass in a scripted model.
 
@@ -1332,7 +1359,7 @@ export function lastToolResult(options: LanguageModelV4CallOptions): unknown {
 
 `MockLanguageModelV4` comes from `ai/test`. The helper records every request the agent sends, so a test can check what the model was told, including the tool results it saw.
 
-The five tests in `tests/agent.test.ts` cover the date in the instructions, the retry loop, the approval gate (Part 6), the fairness summary (Part 7), and a Monday week start. The schema rejects the Monday before any tool runs, and the last test checks that the error reaches the model.
+The six tests in `tests/agent.test.ts` cover the date in the instructions, the retry loop, the approval gate (Part 6), the fairness summary (Part 7), a Monday week start, and a sick call (Part 8). The schema rejects the Monday before any tool runs, and the Monday test checks that the error reaches the model.
 
 **Create tests/agent.test.ts**
 
@@ -1342,7 +1369,7 @@ import { describe, expect, it } from 'vitest'
 import { createSchedulingAgent } from '@/lib/agents/scheduler'
 import { createMemoryRepository } from '@/lib/db/repository'
 import { STAFF, UNAVAILABILITY } from '@/lib/seed'
-import { validSchedule, withAssignment } from './fixtures'
+import { validSchedule, WEEK, withAssignment } from './fixtures'
 import { lastToolResult, scriptedModel } from './mock-model'
 
 const TODAY = '2026-11-18' // a Wednesday; next week starts 2026-11-22
@@ -1425,6 +1452,31 @@ describe('scheduling agent', () => {
     await agent.generate({ prompt: 'Show Monday’s week.' })
     expect(JSON.stringify(lastToolResult(calls[1]))).toContain('Must be a Sunday')
   })
+
+  it('finds cover for a sick call and stops for approval before saving', async () => {
+    const store = createMemoryRepository({
+      staff: STAFF,
+      unavailability: UNAVAILABILITY,
+      schedules: [validSchedule()],
+    })
+    // Dylan is out on Wednesday closing. Alvin covers it, and Alvin has room for a fifth shift.
+    const cover = withAssignment(validSchedule(), 3, 'closing', 'alvin')
+    const { model, calls } = scriptedModel([
+      { toolCalls: [{ toolName: 'findCover', input: { weekStart: WEEK, day: 3, shift: 'closing' } }] },
+      { toolCalls: [{ toolName: 'proposeSchedule', input: cover }] },
+      { toolCalls: [{ toolName: 'saveSchedule', input: cover }] },
+    ])
+    const agent = createSchedulingAgent({ repo: store, today: TODAY, model })
+    const result = await agent.generate({ prompt: 'Dylan is sick Wednesday closing.' })
+
+    expect(lastToolResult(calls[1])).toMatchObject({
+      type: 'json',
+      value: { candidates: expect.arrayContaining([{ employeeId: 'alvin', name: 'Alvin' }]) },
+    })
+    const approvals = result.finalStep.content.filter((p) => p.type === 'tool-approval-request')
+    expect(approvals).toHaveLength(1)
+    expect(store.saved).toEqual([])
+  })
 })
 ```
 
@@ -1451,7 +1503,7 @@ it('reads violations back and retries until the week is valid', async () => {
 })
 ```
 
-The test checks the second request. The model receives `valid: false` and a violation that names Marcus. A scripted model can't show that a real model fixes the week; the evals in Part 8 do that. This test checks everything around the model: the tool ran, the rules caught the problem, and the result went back into the conversation.
+The test checks the second request. The model receives `valid: false` and a violation that names Marcus. A scripted model can't show that a real model fixes the week; the evals in Part 9 do that. This test checks everything around the model: the tool ran, the rules caught the problem, and the result went back into the conversation.
 
 ```bash
 npm test
@@ -2049,7 +2101,244 @@ Checkpoint: Vitest reports no failures.
 
 ---
 
-## Part 8: Making It Real
+## Part 8: Sick Calls and Trades
+
+### Two requests that change one shift
+
+In this part you add two requests to the chat. A sick call opens one shift and finds people who can cover it. A trade swaps the shifts of two people. Both use the rules from Part 4, so the agent can't propose a cover or a trade that the rules reject.
+
+Before you start, finish Part 7 and check that `npm test` passes.
+
+The agent does three things:
+
+- **Finds cover.** `findCover` lists the people who can legally take the open shift, fewest shifts first.
+- **Checks a trade.** `proposeSwap` swaps the two shifts and returns any violations.
+- **Proposes the week.** The agent proposes the whole week with `proposeSchedule`, then waits for the manager's approval before `saveSchedule`.
+
+The app doesn't contact anyone. The manager makes the calls, and the chat is the only interface. This tutorial doesn't build an employee calendar.
+
+### Find who can cover
+
+Both features share one file. It reuses `validateSchedule` instead of checking the rules a second time. It assumes the saved week already passes the rules. If it doesn't, every candidate fails.
+
+**Create lib/cover.ts**
+
+<!-- source: lib/cover.ts -->
+```ts
+import { type RuleContext, validateSchedule } from './rules'
+import type { Assignment, Day, Employee, Schedule, ShiftType } from './types'
+
+export interface Slot {
+  day: Day
+  shift: ShiftType
+}
+
+const sameSlot = (a: Slot, b: Slot) => a.day === b.day && a.shift === b.shift
+
+// Who can take the shift that `out` held? Put each person in that slot and run
+// the same rules. Anyone who leaves the week with no violations can cover.
+export function coverCandidates(schedule: Schedule, out: Assignment, ctx: RuleContext): Employee[] {
+  const rest = schedule.assignments.filter((a) => !sameSlot(a, out))
+  const eligible = ctx.staff.filter((e) => {
+    if (e.id === out.employeeId) return false
+    const trial = { ...schedule, assignments: [...rest, { ...out, employeeId: e.id }] }
+    return validateSchedule(trial, ctx).length === 0
+  })
+  // Fewest shifts first, so the extra hours spread across the team.
+  const load = (id: string) => rest.filter((a) => a.employeeId === id).length
+  return eligible.sort((a, b) => load(a.id) - load(b.id) || a.name.localeCompare(b.name))
+}
+
+// A trade: the two people swap the shifts they hold. Nobody else changes.
+// The rules decide whether the swapped week is allowed.
+export function swapShifts(schedule: Schedule, first: Slot, second: Slot): Schedule {
+  const holder = (slot: Slot) => schedule.assignments.find((a) => sameSlot(a, slot))?.employeeId ?? ''
+  const a = holder(first)
+  const b = holder(second)
+  return {
+    ...schedule,
+    assignments: schedule.assignments.map((x) => {
+      if (sameSlot(x, first)) return { ...x, employeeId: b }
+      if (sameSlot(x, second)) return { ...x, employeeId: a }
+      return x
+    }),
+  }
+}
+```
+
+`coverCandidates` tries each person in the open shift and runs the rules. Anyone who leaves the week with no violations can cover. The list is sorted by the shifts each person already has, so the extra hours go to the least-loaded person first.
+
+`swapShifts` builds the week after a trade. It changes only the two shifts. The rules then decide whether the result is allowed.
+
+### Give the agent the tools
+
+**Add the cover tools to lib/agents/tools.ts**
+
+<!-- source: lib/agents/tools.ts#cover-tools -->
+```ts
+// A day and a shift in a saved week, such as the shift a sick call leaves open.
+const slot = z.object({
+  day: z.number().int().min(0).max(6).describe('0 = Sunday … 6 = Saturday'),
+  shift: z.enum(['opening', 'mid', 'closing']),
+})
+
+export function createCoverTools(repo: Repository) {
+  return {
+    // Read-only. The rules decide who may take a shift; nothing is saved.
+    findCover: tool({
+      description:
+        'For a shift that just opened, such as a sick call, list the staff who can legally ' +
+        'take it, fewest shifts first. Give the day and the shift. Nothing is saved.',
+      inputSchema: z.object({ weekStart, ...slot.shape }),
+      execute: async ({ weekStart, day, shift }) => {
+        const schedule = await repo.getSchedule(weekStart)
+        const out = schedule?.assignments.find((a) => a.day === day && a.shift === shift)
+        if (!schedule || !out) {
+          return { candidates: [], reason: 'Nobody is assigned to that shift in a saved week.' }
+        }
+        const eligible = coverCandidates(schedule, out, await ruleContext(repo, weekStart))
+        return { candidates: eligible.map((e) => ({ employeeId: e.id, name: e.name })) }
+      },
+    }),
+
+    // Dry run for a trade, like proposeSchedule: it returns the swapped week and
+    // the violations, and saves nothing.
+    proposeSwap: tool({
+      description:
+        'Check a trade in which the people on two shifts of a saved week swap places. ' +
+        'Returns the violations and the swapped week. Nothing is saved.',
+      inputSchema: z.object({ weekStart, first: slot, second: slot }),
+      execute: async ({ weekStart, first, second }) => {
+        const a = first as Slot // Zod checks the range; this narrows `number` to `Day`.
+        const b = second as Slot
+        const schedule = await repo.getSchedule(weekStart)
+        const held = (s: Slot) =>
+          schedule?.assignments.some((x) => x.day === s.day && x.shift === s.shift) ?? false
+        if (!schedule || !held(a) || !held(b)) {
+          return { valid: false, violations: [], reason: 'Both shifts need someone assigned in a saved week.' }
+        }
+        const week = swapShifts(schedule, a, b)
+        const violations = validateSchedule(week, await ruleContext(repo, weekStart))
+        return { valid: violations.length === 0, violations, week }
+      },
+    }),
+  }
+}
+```
+
+`findCover` only reads. `proposeSwap` is a dry run, like `proposeSchedule`. It returns the violations and the swapped week, and it saves nothing. Saving still goes through `saveSchedule`, which needs the manager's approval.
+
+**Register the tools in lib/agents/scheduler.ts**
+
+Import `createCoverTools` from `./tools`. Then add `...createCoverTools(repo),` to the `tools` object, after `...createWriteTools(repo),`.
+
+### Teach the agent the two procedures
+
+**Add the procedures to lib/agents/scheduler.ts**
+
+<!-- source: lib/agents/scheduler.ts#cover-procedures -->
+```ts
+// Two requests that change one shift. The agent reads the rules; the manager
+// makes the calls and approves the save.
+const COVER_PROCEDURES = `To cover a sick call:
+1. Call findCover with the day and shift. It lists who can legally take it.
+2. Tell the manager who to contact, in the order listed.
+3. When the manager names someone, call getSchedule, put that person in the
+   shift, and call proposeSchedule with all 21 shifts. Then call saveSchedule.
+
+To trade two shifts:
+1. Call proposeSwap with the two shifts.
+2. If it returns violations, tell the manager which rule the trade breaks.
+3. If it returns valid, call proposeSchedule with its week. Then call saveSchedule.`
+```
+
+The constant sits outside the `instructions` template. In the instructions, put `${COVER_PROCEDURES}` after the five numbered steps. The model then has both procedures every time it runs. It follows them when a manager reports a sick call or asks for a trade.
+
+### Test a sick call and a trade
+
+**Create tests/cover.test.ts**
+
+<!-- source: tests/cover.test.ts -->
+```ts
+import { describe, expect, it } from 'vitest'
+import { coverCandidates, swapShifts } from '@/lib/cover'
+import { validateSchedule } from '@/lib/rules'
+import { ctx, validSchedule } from './fixtures'
+
+describe('coverCandidates', () => {
+  it('lists only people who can legally take the shift, fewest shifts first', () => {
+    const schedule = validSchedule()
+    // Dylan has Wednesday closing. Violet is already on Wednesday mid, Joel on
+    // Wednesday opening, and Melissa and Johnny are not key holders.
+    const out = schedule.assignments.find((a) => a.day === 3 && a.shift === 'closing')!
+
+    const ids = coverCandidates(schedule, out, ctx).map((e) => e.id)
+    expect(ids).toEqual(['billy', 'marcus', 'alvin'])
+  })
+})
+
+describe('swapShifts', () => {
+  it('a trade that keeps every rule passes', () => {
+    // Melissa and Violet swap Friday and Saturday mid.
+    const swapped = swapShifts(validSchedule(), { day: 5, shift: 'mid' }, { day: 6, shift: 'mid' })
+    expect(validateSchedule(swapped, ctx)).toEqual([])
+  })
+
+  it('a trade that breaks a standing rule is caught', () => {
+    // Johnny takes Monday opening and Marcus takes Sunday mid. Marcus can't work Sundays.
+    const swapped = swapShifts(validSchedule(), { day: 0, shift: 'mid' }, { day: 1, shift: 'opening' })
+    expect(validateSchedule(swapped, ctx)).toContainEqual(
+      expect.objectContaining({ rule: 'unavailable', employeeId: 'marcus' }),
+    )
+  })
+})
+```
+
+The first test covers Dylan's Wednesday closing. Violet and Joel already work that Wednesday, and Melissa and Johnny are not key holders. The expected list is Billy, then Marcus, then Alvin. The two swap tests show one trade that passes and one that breaks a standing rule.
+
+**Add a sick-call test to tests/agent.test.ts**
+
+<!-- source: tests/agent.test.ts#sick-call-test -->
+```ts
+it('finds cover for a sick call and stops for approval before saving', async () => {
+  const store = createMemoryRepository({
+    staff: STAFF,
+    unavailability: UNAVAILABILITY,
+    schedules: [validSchedule()],
+  })
+  // Dylan is out on Wednesday closing. Alvin covers it, and Alvin has room for a fifth shift.
+  const cover = withAssignment(validSchedule(), 3, 'closing', 'alvin')
+  const { model, calls } = scriptedModel([
+    { toolCalls: [{ toolName: 'findCover', input: { weekStart: WEEK, day: 3, shift: 'closing' } }] },
+    { toolCalls: [{ toolName: 'proposeSchedule', input: cover }] },
+    { toolCalls: [{ toolName: 'saveSchedule', input: cover }] },
+  ])
+  const agent = createSchedulingAgent({ repo: store, today: TODAY, model })
+  const result = await agent.generate({ prompt: 'Dylan is sick Wednesday closing.' })
+
+  expect(lastToolResult(calls[1])).toMatchObject({
+    type: 'json',
+    value: { candidates: expect.arrayContaining([{ employeeId: 'alvin', name: 'Alvin' }]) },
+  })
+  const approvals = result.finalStep.content.filter((p) => p.type === 'tool-approval-request')
+  expect(approvals).toHaveLength(1)
+  expect(store.saved).toEqual([])
+})
+```
+
+The scripted model asks for cover, proposes the covered week, and then tries to save. The test checks that Alvin is among the candidates and that the save stops for approval. Nothing is written.
+
+Run the tests:
+
+```bash
+npm test
+```
+
+Checkpoint: Vitest reports no failures. The four new tests are the three in `tests/cover.test.ts` and the sick-call test.
+
+---
+
+## Part 9: Making It Real
 
 ### Tests and evals
 
