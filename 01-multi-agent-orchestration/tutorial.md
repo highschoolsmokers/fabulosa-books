@@ -18,27 +18,21 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 ### The store's history
 
-Fabulosa Books is an independent bookstore in San Francisco's Castro that specializes in LGBTQIA+ titles. It occupies the address where A Different Light once stood.
+Fabulosa Books is an independent bookstore at 489 Castro Street, in San Francisco's historically gay Castro neighborhood. Its LGBTQIA+ titles greet you right at the front.
 
-The Castro is a historically gay neighborhood, and young gay people came to it from across the country.
+Walk a block south to 575 Castro Street, where Harvey Milk ran Castro Camera until he was assassinated in 1978. He was the first openly gay man elected to public office in California.
 
-Walk a block south to 575 Castro Street, where Harvey Milk ran Castro Camera from 1972 until he was assassinated in 1978. He was the first openly gay man elected to public office in California.
-
-In 1978, while Milk was in office, 489 Castro Street was the Obelisk, a designer gift shop. I see its obelisk-shaped door handles every day.
+Back at 489, the Obelisk, a designer gift shop, was open the year Milk died. I see its obelisk-shaped door handles every day.
 
 A Different Light, a chain of LGBT bookstores, opened a branch here later in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.
 
-The store opened its space to outside groups, including ACT UP (the AIDS Coalition To Unleash Power), HomoCore, and GLOE (Gay & Lesbian Outreach and Engagement).
+The store opened its doors to groups like ACT UP (the AIDS Coalition To Unleash Power), HomoCore, and GLOE (Gay & Lesbian Outreach and Engagement).
 
-HomoCore began in San Francisco in 1988 as a zine for young hardcore punks in the gay underground.
+HomoCore started in San Francisco in 1988 as a zine for young hardcore punks in the gay underground.
 
-After the chain closed in 2011, Dog Eared Books moved into the space in 2016.
+The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
-Armistead Maupin and Brontez Purnell read at Dog Eared's opening party that June.
-
-In 2021, the space reopened as Fabulosa Books.
-
-Susan Stryker presented Transgender History here in 2026, and Michelle Tea featured at a book launch.
+In 2021 the space became Fabulosa Books, and writers still come through. Susan Stryker presented Transgender History in March 2026, and Michelle Tea featured at a book launch in June.
 
 ### A cat calendar on the wall
 
