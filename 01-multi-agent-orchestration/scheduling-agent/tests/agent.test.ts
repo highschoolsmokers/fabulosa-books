@@ -59,7 +59,7 @@ describe('scheduling agent', () => {
     const { model: specialist, calls: specialistCalls } = scriptedModel([
       {
         text: JSON.stringify({
-          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 3 of 7 nights.' }],
+          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 2 of 7 nights.' }],
           summary: 'Dylan carries most closings.',
         }),
       },
@@ -76,7 +76,7 @@ describe('scheduling agent', () => {
     // The scheduler got a short text summary, not the subagent's transcript.
     expect(lastToolResult(calls[1])).toEqual({
       type: 'text',
-      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 3 of 7 nights.',
+      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 2 of 7 nights.',
     })
   })
 

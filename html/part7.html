@@ -143,9 +143,9 @@ export function createFairnessTool(repo: Repository, model: LanguageModel) {
             <li><strong><code>createFairnessTool</code></strong> wraps the subagent for the scheduling agent. Two details matter here.</li>
           </ul>
           <p>First, <code>execute</code> receives an <code>abortSignal</code> and passes it to <code>agent.generate</code>. Because the route opts in to cancellation (Part 5), closing the tab fires the signal. The abort then propagates: the route aborts the scheduling agent, which aborts this tool, which stops the subagent's model call.</p>
-          <p>Second, <code>toModelOutput</code> controls what goes back into the scheduling agent's conversation. The tool's full result still reaches the UI, but the model gets a few lines of text. This example uses the scripted reviewer from the test, so the counts are illustrative:</p>
+          <p>Second, <code>toModelOutput</code> controls what goes back into the scheduling agent's conversation. The tool's full result still reaches the UI, but the model gets a few lines of text. This example uses the scripted reviewer from the test. Its counts match the fixture week:</p>
 <pre><code class="language-plaintext">Fairness: Dylan carries most closings.
-- [concern] dylan: Dylan closes 3 of 7 nights.</code></pre>
+- [concern] dylan: Dylan closes 2 of 7 nights.</code></pre>
           <p>The fourth test in <code>tests/agent.test.ts</code> checks both halves: the subagent received the counts, and the scheduling agent received exactly that text.</p>
         </div>
       </div>

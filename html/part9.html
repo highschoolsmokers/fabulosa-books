@@ -148,7 +148,7 @@ describe('scheduler evals', () =&gt; {
             <li><strong>A smaller model for the specialists.</strong> The fairness reviewer and the announcement writer run on Haiku.</li>
             <li><strong>Fewer retries.</strong> <code>validateSchedule</code> reports every violation at once, so the agent can fix the week in a few proposals instead of one per problem. [ASSUMPTION: confirm with the proposal counts from the eval runs.]</li>
           </ul>
-          <p>The AI Gateway dashboard shows spend by model and by project. The token total from the first eval shows how many tokens one "Schedule next week" uses.</p>
+          <p>The AI Gateway dashboard shows spend by model and by project. [ASSUMPTION: confirm the dashboard's breakdowns against the current Gateway UI.] The token total from the first eval shows how many tokens one "Schedule next week" uses.</p>
         </div>
       </div>
 
@@ -175,7 +175,7 @@ describe('scheduler evals', () =&gt; {
           <ul>
             <li>A way for staff to submit time-off requests, instead of the manager entering them.</li>
             <li>Rate limits on the route, so one user can't run up the model bill.</li>
-            <li>Logging each run's steps and token use, using the agent's <code>onStepFinish</code> callback.</li>
+            <li>Logging each run's steps and token use, using the agent's <code>onStepEnd</code> callback.</li>
           </ul>
         </div>
       </div>
@@ -183,8 +183,7 @@ describe('scheduler evals', () =&gt; {
       <div class="section">
         <h2>How this tutorial stays correct</h2>
         <div class="section-content">
-          <p>Each TypeScript, TSX, and SQL block names a file in the app and, often, a region in that file. Run this script in the app folder to fill each block from its source:</p>
-<pre><code class="language-bash">npm run snippets</code></pre>
+          <p>Each TypeScript, TSX, and SQL block names a file in the app and, often, a region in that file. The app's <code>snippets</code> script fills each block from its source. The maintainers of this tutorial run it; you don't need to.</p>
           <p>A test in <code>tests/tutorial.test.ts</code> fails when a page and its source disagree, or when a TypeScript, TSX, or SQL block doesn't name its source. The tests that check the app therefore check the code on these pages too.</p>
         </div>
       </div>

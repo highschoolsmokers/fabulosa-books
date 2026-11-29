@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <p>Run this command. The output must be <code>v22</code> or later.</p>
+          <p>Run this command. The output must be <code>v22.18</code> or later.</p>
 <pre><code class="language-bash">node --version</code></pre>
           <div class="step">Create the folder and install the packages</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler &amp;&amp; cd fabulosa-scheduler
@@ -37,14 +37,14 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
           <p><code>ai</code> provides the agent, the tools, and streaming. <code>@ai-sdk/react</code> provides the <code>useChat</code> hook. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
-          <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here.</p>
+          <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here. The two snippets scripts run the tutorial's maintenance tool from the app repository. Leave them in place; you won't run them while you build.</p>
 <pre><code class="language-json" data-source="package.json">{
   "name": "fabulosa-scheduling-agent",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "engines": {
-    "node": "&gt;=22"
+    "node": "&gt;=22.18"
   },
   "scripts": {
     "dev": "next dev",
@@ -75,7 +75,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "vitest": "^5.1.1"
   }
 }</code></pre>
-          <p><code>"type": "module"</code> lets Node run the TypeScript scripts in <code>scripts/</code> directly. Node strips the types when it loads a file, so the scripts need no build step. [ASSUMPTION: type stripping is on by default from Node 22.18; confirm, and confirm the Node 22 minimum above still holds.]</p>
+          <p><code>"type": "module"</code> lets Node run the TypeScript scripts in <code>scripts/</code> directly. Node strips the types when it loads a file, so the scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]</p>
         </div>
       </div>
 
@@ -165,14 +165,14 @@ vercel link</code></pre>
           <div class="step">Add a Neon database</div>
           <ol>
             <li>In the Vercel dashboard, open your project.</li>
-            <li>Open <strong>Storage</strong>.</li>
-            <li>Create a Neon Postgres database connected to the project.</li>
+            <li>Open the database options for the project, under <strong>Storage</strong> or <strong>Marketplace</strong>.</li>
+            <li>Create a Neon Postgres database connected to the project. [ASSUMPTION: confirm this menu path; Vercel now offers databases through the Marketplace.]</li>
           </ol>
           <p>Vercel adds <code>DATABASE_URL</code> to the project's environment variables. Check that it appears there before you continue.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>This writes <code>DATABASE_URL</code> and <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key.</p>
-          <p>The token expires after about twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again. On Vercel, each request carries a token that Vercel rotates, and the AI SDK reads it for you.</p>
+          <p>The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. On Vercel, each request carries a token that Vercel rotates, and the AI SDK reads it for you.</p>
           <div class="step">Add a card to the AI Gateway</div>
           <p>Without a card on the team, every model call fails with HTTP 403 and the error type <code>customer_verification_required</code>. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]</p>
           <ol>

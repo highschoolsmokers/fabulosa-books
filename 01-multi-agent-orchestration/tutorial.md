@@ -83,7 +83,7 @@ Each code block that names a source file is copied from the finished app. A test
 
 ### What you need
 
-- Node.js 22 or later.
+- Node.js 22.18 or later.
 - A Vercel account and team, for the AI Gateway and the Neon database.
 - A credit card on the Vercel team. Without one, every model call fails (see Part 3).
 - Some TypeScript and React. Parts 5 and 6 explain the agent and chat code. The other parts move faster.
@@ -158,7 +158,7 @@ The rest of the tutorial builds each of these.
 
 ### Create the project
 
-Run this command. The output must be `v22` or later.
+Run this command. The output must be `v22.18` or later.
 
 ```bash
 node --version
@@ -179,7 +179,7 @@ Checkpoint: both installs finish without errors, and the folder has a `node_modu
 
 **Set up package.json**
 
-Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here.
+Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here. The two snippets scripts run the tutorial's maintenance tool from the app repository. Leave them in place; you won't run them while you build.
 
 <!-- source: package.json -->
 ```json
@@ -189,7 +189,7 @@ Replace the generated `package.json` with this file. Your generated versions may
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "scripts": {
     "dev": "next dev",
@@ -222,7 +222,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 }
 ```
 
-`"type": "module"` lets Node run the TypeScript scripts in `scripts/` directly. Node strips the types when it loads a file, so the scripts need no build step. [ASSUMPTION: type stripping is on by default from Node 22.18; confirm, and confirm the Node 22 minimum above still holds.]
+`"type": "module"` lets Node run the TypeScript scripts in `scripts/` directly. Node strips the types when it loads a file, so the scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -332,8 +332,8 @@ vercel link
 **Add a Neon database**
 
 1. In the Vercel dashboard, open your project.
-2. Open **Storage**.
-3. Create a Neon Postgres database connected to the project.
+2. Open the database options for the project, under **Storage** or **Marketplace**.
+3. Create a Neon Postgres database connected to the project. [ASSUMPTION: confirm this menu path; Vercel now offers databases through the Marketplace.]
 
 Vercel adds `DATABASE_URL` to the project's environment variables. Check that it appears there before you continue.
 
@@ -345,7 +345,7 @@ vercel env pull .env.local
 
 This writes `DATABASE_URL` and `VERCEL_OIDC_TOKEN` to `.env.local`. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key.
 
-The token expires after about twelve hours. When model calls fail with an authentication error, run `vercel env pull` again. On Vercel, each request carries a token that Vercel rotates, and the AI SDK reads it for you.
+The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. On Vercel, each request carries a token that Vercel rotates, and the AI SDK reads it for you.
 
 **Add a card to the AI Gateway**
 
@@ -1214,7 +1214,7 @@ The tools come from a function that takes a repository. The file never imports t
 
 **Create lib/agents/scheduler.ts**
 
-This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for `reviewFairness` and `draftAnnouncement` and their two imports, `createAnnouncementTool` and `createFairnessTool` (Part 7); the `createWriteTools` name in the import from `./tools` and its spread line in the tools (Part 6); and the `createCoverTools` name in the import from `./tools`, its spread line in the tools, and the `COVER_PROCEDURES` constant with its line in the instructions (Part 8).
+This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for `reviewFairness` and `draftAnnouncement` and their two imports, `createAnnouncementTool` and `createFairnessTool` (Part 7); the `createWriteTools` name in the import from `./tools` and its spread line in the tools (Part 6); and the `createCoverTools` name in the import from `./tools`, its spread line in the tools, and the `COVER_PROCEDURES` constant with its line in the instructions (Part 8). Step 4 of the instructions names reviewFairness; leave that line until Part 7, since nothing in the tests depends on it.
 
 <!-- source: lib/agents/scheduler.ts -->
 ```ts
@@ -1349,7 +1349,7 @@ export async function POST(request: Request) {
 }
 ```
 
-The route builds a new agent on every request, so `today` is never stale. `createAgentUIStreamResponse` converts the chat's messages for the model, runs the agent loop, and streams each step back to the browser. Passing `request.signal` lets the run stop when the manager closes the tab. On Vercel, a route stops on disconnect only if it opts in with `supportsCancellation` in `vercel.json`. The next step sets it.
+The route builds a new agent on every request, so `today` is never stale. `createAgentUIStreamResponse` converts the chat's messages for the model, runs the agent loop, and streams each step back to the browser. Passing `request.signal` lets the run stop when the manager closes the tab. On Vercel, a route stops on disconnect only if it opts in with `supportsCancellation` in `vercel.json`. The next step sets it. [ASSUMPTION: confirm the supportsCancellation setting against Vercel's function configuration docs.]
 
 `maxDuration` allows the function up to 60 seconds on Vercel [ASSUMPTION: confirm 60 seconds is within this app's Vercel plan limit]. A full week takes several model calls.
 
@@ -1497,7 +1497,7 @@ describe('scheduling agent', () => {
     const { model: specialist, calls: specialistCalls } = scriptedModel([
       {
         text: JSON.stringify({
-          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 3 of 7 nights.' }],
+          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 2 of 7 nights.' }],
           summary: 'Dylan carries most closings.',
         }),
       },
@@ -1514,7 +1514,7 @@ describe('scheduling agent', () => {
     // The scheduler got a short text summary, not the subagent's transcript.
     expect(lastToolResult(calls[1])).toEqual({
       type: 'text',
-      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 3 of 7 nights.',
+      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 2 of 7 nights.',
     })
   })
 
@@ -1909,7 +1909,112 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-Copy `app/globals.css` from the app's repository. It sets a 44-pixel minimum height on the buttons and the input.
+**Create app/globals.css**
+
+<!-- source: app/globals.css -->
+```css
+:root {
+  --bg: #fbfaf7;
+  --fg: #1d1b18;
+  --muted: #6b665e;
+  --line: #ddd8cf;
+  --accent: #8a2f2f;
+  --ok: #2f6b3a;
+  font-family: system-ui, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614;
+    --fg: #eeeae3;
+    --muted: #a39d93;
+    --line: #3a3732;
+    --accent: #e08a7d;
+    --ok: #8ccf97;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+.messages {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.message {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.message[data-role='user'] {
+  color: var(--muted);
+}
+
+.tool {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.approval {
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.approval button {
+  margin-right: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+}
+
+.week {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.week th,
+.week td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+form input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-size: 1rem;
+}
+
+form button {
+  min-height: 44px;
+  padding: 0 1rem;
+}
+```
+
+The file sets a 44-pixel minimum height on the buttons and the input.
 
 ### Run it
 
@@ -2054,11 +2159,11 @@ The file has three parts.
 
 First, `execute` receives an `abortSignal` and passes it to `agent.generate`. Because the route opts in to cancellation (Part 5), closing the tab fires the signal. The abort then propagates: the route aborts the scheduling agent, which aborts this tool, which stops the subagent's model call.
 
-Second, `toModelOutput` controls what goes back into the scheduling agent's conversation. The tool's full result still reaches the UI, but the model gets a few lines of text. This example uses the scripted reviewer from the test, so the counts are illustrative:
+Second, `toModelOutput` controls what goes back into the scheduling agent's conversation. The tool's full result still reaches the UI, but the model gets a few lines of text. This example uses the scripted reviewer from the test. Its counts match the fixture week:
 
 ```plaintext
 Fairness: Dylan carries most closings.
-- [concern] dylan: Dylan closes 3 of 7 nights.
+- [concern] dylan: Dylan closes 2 of 7 nights.
 ```
 
 The fourth test in `tests/agent.test.ts` checks both halves: the subagent received the counts, and the scheduling agent received exactly that text.
@@ -2519,7 +2624,7 @@ This app keeps the cost of a schedule down in three ways:
 - **A smaller model for the specialists.** The fairness reviewer and the announcement writer run on Haiku.
 - **Fewer retries.** `validateSchedule` reports every violation at once, so the agent can fix the week in a few proposals instead of one per problem. [ASSUMPTION: confirm with the proposal counts from the eval runs.]
 
-The AI Gateway dashboard shows spend by model and by project. The token total from the first eval shows how many tokens one "Schedule next week" uses.
+The AI Gateway dashboard shows spend by model and by project. [ASSUMPTION: confirm the dashboard's breakdowns against the current Gateway UI.] The token total from the first eval shows how many tokens one "Schedule next week" uses.
 
 ### Prompt injection
 
@@ -2545,14 +2650,10 @@ Other gaps, in priority order:
 
 - A way for staff to submit time-off requests, instead of the manager entering them.
 - Rate limits on the route, so one user can't run up the model bill.
-- Logging each run's steps and token use, using the agent's `onStepFinish` callback.
+- Logging each run's steps and token use, using the agent's `onStepEnd` callback.
 
 ### How this tutorial stays correct
 
-Each TypeScript, TSX, and SQL block names a file in the app and, often, a region in that file. Run this script in the app folder to fill each block from its source:
-
-```bash
-npm run snippets
-```
+Each TypeScript, TSX, and SQL block names a file in the app and, often, a region in that file. The app's `snippets` script fills each block from its source. The maintainers of this tutorial run it; you don't need to.
 
 A test in `tests/tutorial.test.ts` fails when a page and its source disagree, or when a TypeScript, TSX, or SQL block doesn't name its source. The tests that check the app therefore check the code on these pages too.
