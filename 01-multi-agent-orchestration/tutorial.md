@@ -18,11 +18,7 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 ### The store's history
 
-Harvey Milk was the first openly gay man elected to public office in California. He was killed in 1978, less than a year into his term, and became a symbol for gay rights.
-
-Milk built his life in the Castro, the city's gay district and the center of its gay community.
-
-Fabulosa Books is an independent bookstore at 489 Castro Street, and its LGBTQIA+ titles greet you at the front.
+Fabulosa Books is an independent bookstore at 489 Castro Street, and its LGBTQIA+ titles greet you at the front. It's a historical space a block away from the storefront of Harvey Milk's photography shop.
 
 This address has a past. In 1978, 489 was the Obelisk, a designer gift shop. I see its obelisk-shaped door handles every day.
 
