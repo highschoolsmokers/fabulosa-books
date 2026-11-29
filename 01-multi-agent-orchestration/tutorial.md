@@ -28,8 +28,6 @@ This address has a past. In 1978, 489 was the Obelisk, a designer gift shop. I s
 
 A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.
 
-The store also welcomed outside groups like ACT UP (the AIDS Coalition To Unleash Power), GLOE (Gay & Lesbian Outreach and Engagement), and HomoCore, a zine for young hardcore punks in the gay underground.
-
 The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
 The space became Fabulosa Books in 2021. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
