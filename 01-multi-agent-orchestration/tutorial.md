@@ -1912,7 +1912,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 **Create app/globals.css**
 
 <!-- source: app/globals.css -->
-```css
+```plaintext
 :root {
   --bg: #fbfaf7;
   --fg: #1d1b18;
