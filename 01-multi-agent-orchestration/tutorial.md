@@ -28,11 +28,9 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 ### A cat calendar on the wall
 
-The schedule was a cat calendar. Every week, Alvin wrote names by hand.
+The schedule was a cat calendar. Every week, Alvin wrote names by hand and, to see a shift, the staff had to come into the store and read the wall. To trade one, we crossed out a name and put another in its place.
 
-To see a shift, you came into the store and read the wall. To trade one, you crossed out a name and put another in its place.
-
-Writing the names in was the easy part. The manager also carried everything the calendar could not show: who couldn't work Sundays, who had asked for a Wednesday off, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.
+Writing the names in was the easy part. Alvin also had to keep in mind everything the calendar could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.
 
 ### Hours and shifts
 
