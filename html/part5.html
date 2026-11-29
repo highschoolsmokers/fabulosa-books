@@ -128,7 +128,7 @@ export async function ruleContext(repo: Repository, week: string): Promise&lt;Ru
         <h2>The agent</h2>
         <div class="section-content">
           <div class="step">Create lib/agents/scheduler.ts</div>
-          <p>This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for <code>reviewFairness</code> and <code>draftAnnouncement</code> and their two imports, <code>createAnnouncementTool</code> and <code>createFairnessTool</code> (Part 7); and the <code>createCoverTools</code> name in the import from <code>./tools</code>, its spread line in the tools, and the <code>COVER_PROCEDURES</code> constant with its line in the instructions (Part 8).</p>
+          <p>This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for <code>reviewFairness</code> and <code>draftAnnouncement</code> and their two imports, <code>createAnnouncementTool</code> and <code>createFairnessTool</code> (Part 7); the <code>createWriteTools</code> name in the import from <code>./tools</code> and its spread line in the tools (Part 6); and the <code>createCoverTools</code> name in the import from <code>./tools</code>, its spread line in the tools, and the <code>COVER_PROCEDURES</code> constant with its line in the instructions (Part 8).</p>
 <pre><code class="language-ts" data-source="lib/agents/scheduler.ts">import { type InferAgentUIMessage, isStepCount, type LanguageModel, ToolLoopAgent } from 'ai'
 import type { Repository } from '../db/repository'
 import { addDays, dayOfWeek, weekStartFor } from '../dates'
@@ -333,7 +333,7 @@ export function lastToolResult(options: LanguageModelV4CallOptions): unknown {
   return part &amp;&amp; 'output' in part ? part.output : undefined
 }</code></pre>
           <p><code>MockLanguageModelV4</code> comes from <code>ai/test</code>. The helper records every request the agent sends, so a test can check what the model was told, including the tool results it saw.</p>
-          <p>The tests in <code>tests/agent.test.ts</code> cover the date in the instructions, the retry loop, the approval gate (Part 6), the fairness summary (Part 7), and a Monday week start. The sick-call test at the end of the file comes with Part 8, so delete it until then. The schema rejects the Monday before any tool runs, and the Monday test checks that the error reaches the model.</p>
+          <p>The tests in <code>tests/agent.test.ts</code> cover the date in the instructions, the retry loop, the approval gate (Part 6), the fairness summary (Part 7), and a Monday week start. The sick-call test at the end of the file comes with Part 8, so delete it until then. The retry, approval, and fairness tests need tools from Parts 6 and 7, so for now only the date and Monday tests run. The schema rejects the Monday before any tool runs, and the Monday test checks that the error reaches the model.</p>
           <div class="step">Create tests/agent.test.ts</div>
 <pre><code class="language-ts" data-source="tests/agent.test.ts">import { describe, expect, it } from 'vitest'
 import { createSchedulingAgent } from '@/lib/agents/scheduler'
@@ -450,8 +450,8 @@ describe('scheduling agent', () =&gt; {
 })</code></pre>
           <p>The retry test, the second in the file above, scripts a model that proposes a broken week and then a fixed one.</p>
           <p>The test checks the second request. The model receives <code>valid: false</code> and a violation that names Marcus. A scripted model can't show that a real model fixes the week; the evals in Part 9 do that. This test checks everything around the model: the tool ran, the rules caught the problem, and the result went back into the conversation.</p>
-<pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures.</p>
+<pre><code class="language-bash">npm test -- -t "store's date|bad week start"</code></pre>
+          <p>Checkpoint: the date test and the Monday test pass. The retry, approval, and fairness tests wait for Parts 6 and 7.</p>
         </div>
       </div>
 

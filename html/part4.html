@@ -392,18 +392,78 @@ export function withAssignment(schedule: Schedule, day: Day, shift: ShiftType, e
 
 export const ctx: RuleContext = { staff: STAFF, unavailability: UNAVAILABILITY, timeOff: [] }</code></pre>
           <div class="step">Create tests/rules.test.ts</div>
-          <p>The full file has a test for each rule. Two of them:</p>
-<pre><code class="language-ts" data-source="tests/rules.test.ts#rules-tests">it('flags a whole-day unavailability', () =&gt; {
-  // Marcus doesn't work Sundays.
-  expect(rules(withAssignment(validSchedule(), 0, 'closing', 'marcus'))).toContain('unavailable')
-})
+<pre><code class="language-ts" data-source="tests/rules.test.ts">import { describe, expect, it } from 'vitest'
+import { validateSchedule } from '@/lib/rules'
+import { ctx, validSchedule, WEEK, withAssignment } from './fixtures'
 
-it('respects shift-specific unavailability', () =&gt; {
-  // Dylan can open on Tuesday but can't close.
-  expect(rules(withAssignment(validSchedule(), 2, 'closing', 'dylan'))).toContain('unavailable')
-  expect(rules()).not.toContain('unavailable')
+const rules = (schedule = validSchedule(), context = ctx) =&gt;
+  validateSchedule(schedule, context).map((v) =&gt; v.rule)
+
+describe('validateSchedule', () =&gt; {
+  it('accepts the fixture week', () =&gt; {
+    expect(validateSchedule(validSchedule(), ctx)).toEqual([])
+  })
+
+  it('flags an empty slot', () =&gt; {
+    const s = validSchedule()
+    s.assignments = s.assignments.filter((a) =&gt; !(a.day === 3 &amp;&amp; a.shift === 'mid'))
+    const [v] = validateSchedule(s, ctx)
+    expect(v).toMatchObject({ rule: 'unfilled', day: 3, shift: 'mid' })
+    expect(v.message).toBe('Wednesday mid has no one assigned.')
+  })
+
+  it('flags two people on one slot', () =&gt; {
+    const s = validSchedule()
+    s.assignments.push({ day: 3, shift: 'mid', employeeId: 'johnny' })
+    expect(rules(s)).toContain('double-filled')
+  })
+
+  it('flags an id that is not on staff', () =&gt; {
+    expect(rules(withAssignment(validSchedule(), 3, 'mid', 'nobody'))).toEqual(['unknown-employee'])
+  })
+
+  it('flags two shifts on one day', () =&gt; {
+    // Violet already has Wednesday mid.
+    expect(rules(withAssignment(validSchedule(), 3, 'closing', 'violet'))).toContain('double-booked')
+  })
+
+  it('flags a whole-day unavailability', () =&gt; {
+    // Marcus doesn't work Sundays.
+    expect(rules(withAssignment(validSchedule(), 0, 'closing', 'marcus'))).toContain('unavailable')
+  })
+
+  it('respects shift-specific unavailability', () =&gt; {
+    // Dylan can open on Tuesday but can't close.
+    expect(rules(withAssignment(validSchedule(), 2, 'closing', 'dylan'))).toContain('unavailable')
+    expect(rules()).not.toContain('unavailable')
+  })
+
+  it('flags a time-off request on the right date', () =&gt; {
+    const timeOff = [{ employeeId: 'joel', date: '2026-11-25' }] // Wednesday
+    expect(rules(validSchedule(), { ...ctx, timeOff })).toEqual(['time-off'])
+  })
+
+  it('flags a non-key-holder on opening or closing', () =&gt; {
+    expect(rules(withAssignment(validSchedule(), 0, 'opening', 'johnny'))).toContain('needs-key-holder')
+  })
+
+  it('flags anyone over their weekly limit', () =&gt; {
+    // Melissa is on-call with a limit of 2.
+    let s = validSchedule()
+    s = withAssignment(s, 1, 'mid', 'melissa')
+    s = withAssignment(s, 3, 'mid', 'melissa')
+    const over = validateSchedule(s, ctx).filter((v) =&gt; v.rule === 'over-max')
+    expect(over).toEqual([
+      { rule: 'over-max', employeeId: 'melissa', message: 'Melissa has 3 shifts; the limit is 2.' },
+    ])
+  })
+
+  it('reports every problem, not just the first', () =&gt; {
+    const s = { weekStart: WEEK, assignments: [] }
+    expect(validateSchedule(s, ctx)).toHaveLength(21)
+  })
 })</code></pre>
-          <p>The second test checks both directions. Dylan can't close on Tuesday, and the unchanged fixture, where Dylan opens on Tuesday, passes. The full test file is in the <a href="https://github.com/highschoolsmokers/fabulosa-books/tree/main/01-multi-agent-orchestration/scheduling-agent/tests">tests folder of the app</a>.</p>
+          <p>The shift-specific test checks both directions. Dylan can't close on Tuesday, and the unchanged fixture, where Dylan opens on Tuesday, passes.</p>
 <pre><code class="language-bash">npm test</code></pre>
           <p>Checkpoint: Vitest reports no failures.</p>
         </div>

@@ -836,23 +836,82 @@ export const ctx: RuleContext = { staff: STAFF, unavailability: UNAVAILABILITY, 
 
 **Create tests/rules.test.ts**
 
-The full file has a test for each rule. Two of them:
-
-<!-- source: tests/rules.test.ts#rules-tests -->
+<!-- source: tests/rules.test.ts -->
 ```ts
-it('flags a whole-day unavailability', () => {
-  // Marcus doesn't work Sundays.
-  expect(rules(withAssignment(validSchedule(), 0, 'closing', 'marcus'))).toContain('unavailable')
-})
+import { describe, expect, it } from 'vitest'
+import { validateSchedule } from '@/lib/rules'
+import { ctx, validSchedule, WEEK, withAssignment } from './fixtures'
 
-it('respects shift-specific unavailability', () => {
-  // Dylan can open on Tuesday but can't close.
-  expect(rules(withAssignment(validSchedule(), 2, 'closing', 'dylan'))).toContain('unavailable')
-  expect(rules()).not.toContain('unavailable')
+const rules = (schedule = validSchedule(), context = ctx) =>
+  validateSchedule(schedule, context).map((v) => v.rule)
+
+describe('validateSchedule', () => {
+  it('accepts the fixture week', () => {
+    expect(validateSchedule(validSchedule(), ctx)).toEqual([])
+  })
+
+  it('flags an empty slot', () => {
+    const s = validSchedule()
+    s.assignments = s.assignments.filter((a) => !(a.day === 3 && a.shift === 'mid'))
+    const [v] = validateSchedule(s, ctx)
+    expect(v).toMatchObject({ rule: 'unfilled', day: 3, shift: 'mid' })
+    expect(v.message).toBe('Wednesday mid has no one assigned.')
+  })
+
+  it('flags two people on one slot', () => {
+    const s = validSchedule()
+    s.assignments.push({ day: 3, shift: 'mid', employeeId: 'johnny' })
+    expect(rules(s)).toContain('double-filled')
+  })
+
+  it('flags an id that is not on staff', () => {
+    expect(rules(withAssignment(validSchedule(), 3, 'mid', 'nobody'))).toEqual(['unknown-employee'])
+  })
+
+  it('flags two shifts on one day', () => {
+    // Violet already has Wednesday mid.
+    expect(rules(withAssignment(validSchedule(), 3, 'closing', 'violet'))).toContain('double-booked')
+  })
+
+  it('flags a whole-day unavailability', () => {
+    // Marcus doesn't work Sundays.
+    expect(rules(withAssignment(validSchedule(), 0, 'closing', 'marcus'))).toContain('unavailable')
+  })
+
+  it('respects shift-specific unavailability', () => {
+    // Dylan can open on Tuesday but can't close.
+    expect(rules(withAssignment(validSchedule(), 2, 'closing', 'dylan'))).toContain('unavailable')
+    expect(rules()).not.toContain('unavailable')
+  })
+
+  it('flags a time-off request on the right date', () => {
+    const timeOff = [{ employeeId: 'joel', date: '2026-11-25' }] // Wednesday
+    expect(rules(validSchedule(), { ...ctx, timeOff })).toEqual(['time-off'])
+  })
+
+  it('flags a non-key-holder on opening or closing', () => {
+    expect(rules(withAssignment(validSchedule(), 0, 'opening', 'johnny'))).toContain('needs-key-holder')
+  })
+
+  it('flags anyone over their weekly limit', () => {
+    // Melissa is on-call with a limit of 2.
+    let s = validSchedule()
+    s = withAssignment(s, 1, 'mid', 'melissa')
+    s = withAssignment(s, 3, 'mid', 'melissa')
+    const over = validateSchedule(s, ctx).filter((v) => v.rule === 'over-max')
+    expect(over).toEqual([
+      { rule: 'over-max', employeeId: 'melissa', message: 'Melissa has 3 shifts; the limit is 2.' },
+    ])
+  })
+
+  it('reports every problem, not just the first', () => {
+    const s = { weekStart: WEEK, assignments: [] }
+    expect(validateSchedule(s, ctx)).toHaveLength(21)
+  })
 })
 ```
 
-The second test checks both directions. Dylan can't close on Tuesday, and the unchanged fixture, where Dylan opens on Tuesday, passes. The full test file is in the [tests folder of the app](https://github.com/highschoolsmokers/fabulosa-books/tree/main/01-multi-agent-orchestration/scheduling-agent/tests).
+The shift-specific test checks both directions. Dylan can't close on Tuesday, and the unchanged fixture, where Dylan opens on Tuesday, passes.
 
 ```bash
 npm test
@@ -1155,7 +1214,7 @@ The tools come from a function that takes a repository. The file never imports t
 
 **Create lib/agents/scheduler.ts**
 
-This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for `reviewFairness` and `draftAnnouncement` and their two imports, `createAnnouncementTool` and `createFairnessTool` (Part 7); and the `createCoverTools` name in the import from `./tools`, its spread line in the tools, and the `COVER_PROCEDURES` constant with its line in the instructions (Part 8).
+This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for `reviewFairness` and `draftAnnouncement` and their two imports, `createAnnouncementTool` and `createFairnessTool` (Part 7); the `createWriteTools` name in the import from `./tools` and its spread line in the tools (Part 6); and the `createCoverTools` name in the import from `./tools`, its spread line in the tools, and the `COVER_PROCEDURES` constant with its line in the instructions (Part 8).
 
 <!-- source: lib/agents/scheduler.ts -->
 ```ts
@@ -1375,7 +1434,7 @@ export function lastToolResult(options: LanguageModelV4CallOptions): unknown {
 
 `MockLanguageModelV4` comes from `ai/test`. The helper records every request the agent sends, so a test can check what the model was told, including the tool results it saw.
 
-The tests in `tests/agent.test.ts` cover the date in the instructions, the retry loop, the approval gate (Part 6), the fairness summary (Part 7), and a Monday week start. The sick-call test at the end of the file comes with Part 8, so delete it until then. The schema rejects the Monday before any tool runs, and the Monday test checks that the error reaches the model.
+The tests in `tests/agent.test.ts` cover the date in the instructions, the retry loop, the approval gate (Part 6), the fairness summary (Part 7), and a Monday week start. The sick-call test at the end of the file comes with Part 8, so delete it until then. The retry, approval, and fairness tests need tools from Parts 6 and 7, so for now only the date and Monday tests run. The schema rejects the Monday before any tool runs, and the Monday test checks that the error reaches the model.
 
 **Create tests/agent.test.ts**
 
@@ -1501,10 +1560,10 @@ The retry test, the second in the file above, scripts a model that proposes a br
 The test checks the second request. The model receives `valid: false` and a violation that names Marcus. A scripted model can't show that a real model fixes the week; the evals in Part 9 do that. This test checks everything around the model: the tool ran, the rules caught the problem, and the result went back into the conversation.
 
 ```bash
-npm test
+npm test -- -t "store's date|bad week start"
 ```
 
-Checkpoint: Vitest reports no failures.
+Checkpoint: the date test and the Monday test pass. The retry, approval, and fairness tests wait for Parts 6 and 7.
 
 ---
 
@@ -1572,6 +1631,10 @@ toolApproval: { saveSchedule: 'user-approval' },
 ```
 
 The setting lives on the agent, not the tool. A different agent could reuse `saveSchedule` with its own approval policy.
+
+**Put the write tools back in scheduler.ts**
+
+Part 5 had you delete `createWriteTools` from the import from `./tools`, and its spread line. Add both back: import `createWriteTools` alongside `createReadTools`, and add `...createWriteTools(repo),` after `...createReadTools(repo),` in the tools.
 
 ### Test the gate
 
@@ -1653,7 +1716,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: Vitest reports no failures.
+Checkpoint: Vitest reports no failures except the fairness summary test. It passes after Part 7.
 
 ### The chat
 
@@ -2070,7 +2133,7 @@ export const MODELS = {
 
 The scheduling agent runs on Claude Sonnet 5.5. It holds the conversation, works through 21 shifts, and fixes violations, usually in a handful of steps. The specialists run on Claude Haiku 5.5. Each receives one small input and returns one small answer, and they run on every schedule. A smaller, cheaper model fits that job. Both ids go through the AI Gateway, so you change either one in one line. [ASSUMPTION: confirm both ids against the AI Gateway model catalog.]
 
-If you left out the two tool lines in Part 5, add them back to `scheduler.ts`. Leave the Part 8 lines out until Part 8. Then run the tests:
+If you deleted the two tool lines and their two imports in Part 5, add them back to `scheduler.ts`. Leave the Part 8 lines out until Part 8. Then run the tests:
 
 ```bash
 npm test
@@ -2152,6 +2215,8 @@ export function swapShifts(schedule: Schedule, first: Slot, second: Slot): Sched
 ### Give the agent the tools
 
 **Add the cover tools to lib/agents/tools.ts**
+
+Put back the import you deleted in Part 5, at the top of the file: `import { coverCandidates, type Slot, swapShifts } from '../cover'`. Then add the block below to the end of the file.
 
 <!-- source: lib/agents/tools.ts#cover-tools -->
 ```ts

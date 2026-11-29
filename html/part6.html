@@ -80,6 +80,8 @@
 <pre><code class="language-ts" data-source="lib/agents/scheduler.ts#approval">// A person approves every write. The other tools run on their own.
 toolApproval: { saveSchedule: 'user-approval' },</code></pre>
           <p>The setting lives on the agent, not the tool. A different agent could reuse <code>saveSchedule</code> with its own approval policy.</p>
+          <div class="step">Put the write tools back in scheduler.ts</div>
+          <p>Part 5 had you delete <code>createWriteTools</code> from the import from <code>./tools</code>, and its spread line. Add both back: import <code>createWriteTools</code> alongside <code>createReadTools</code>, and add <code>...createWriteTools(repo),</code> after <code>...createReadTools(repo),</code> in the tools.</p>
         </div>
       </div>
 
@@ -151,7 +153,7 @@ describe('getAvailability', () =&gt; {
           <p>The third test covers the write-time check. The week passes its dry run. Then Joel asks for Wednesday off, and the save refuses.</p>
           <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures.</p>
+          <p>Checkpoint: Vitest reports no failures except the fairness summary test. It passes after Part 7.</p>
         </div>
       </div>
 

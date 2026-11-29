@@ -212,7 +212,7 @@ export const MODELS = {
   specialist: 'anthropic/claude-haiku-5.5',
 } as const</code></pre>
           <p>The scheduling agent runs on Claude Sonnet 5.5. It holds the conversation, works through 21 shifts, and fixes violations, usually in a handful of steps. The specialists run on Claude Haiku 5.5. Each receives one small input and returns one small answer, and they run on every schedule. A smaller, cheaper model fits that job. Both ids go through the AI Gateway, so you change either one in one line. [ASSUMPTION: confirm both ids against the AI Gateway model catalog.]</p>
-          <p>If you left out the two tool lines in Part 5, add them back to <code>scheduler.ts</code>. Leave the Part 8 lines out until Part 8. Then run the tests:</p>
+          <p>If you deleted the two tool lines and their two imports in Part 5, add them back to <code>scheduler.ts</code>. Leave the Part 8 lines out until Part 8. Then run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
           <p>Checkpoint: Vitest reports no failures.</p>
         </div>

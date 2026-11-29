@@ -92,6 +92,7 @@ export function swapShifts(schedule: Schedule, first: Slot, second: Slot): Sched
         <h2>Give the agent the tools</h2>
         <div class="section-content">
           <div class="step">Add the cover tools to lib/agents/tools.ts</div>
+          <p>Put back the import you deleted in Part 5, at the top of the file: <code>import { coverCandidates, type Slot, swapShifts } from '../cover'</code>. Then add the block below to the end of the file.</p>
 <pre><code class="language-ts" data-source="lib/agents/tools.ts#cover-tools">// A day and a shift in a saved week, such as the shift a sick call leaves open.
 const slot = z.object({
   day: z.number().int().min(0).max(6).describe('0 = Sunday … 6 = Saturday'),
