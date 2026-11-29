@@ -20,7 +20,7 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 Fabulosa Books is an independent bookstore at 489 Castro Street, and its LGBTQIA+ titles greet you at the front. It's a historical space a block away from the storefront of Harvey Milk's photography shop.
 
-This address has a past. In 1978, 489 was the Obelisk, a designer gift shop. The shop still sports obelisk-shaped door handles to this day.
+In 1978, 489 was the Obelisk, a designer gift shop. The shop still sports obelisk-shaped door handles to this day.
 
 A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.
 
