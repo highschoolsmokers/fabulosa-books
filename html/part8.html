@@ -175,7 +175,7 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
         <h2>The Neon version</h2>
         <div class="section-content">
           <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
-          <p>Read the Neon code as three rules. Most functions send one SQL statement through the driver. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone. Saving a week runs in one transaction, so a failed save never leaves half a week behind.</p>
+          <p>Most functions send one SQL statement through the driver, and each one maps to a single table.</p>
           <div class="step">Create lib/db/neon.ts</div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'

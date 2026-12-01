@@ -46,7 +46,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
           <p><code>ai</code> gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types. <code>zod</code> checks that data has the shape the code expects, such as a model's answer.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
-          <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here. The <code>snippets</code> scripts keep this tutorial in step with the app. They are maintainer tools, and you won't run them while you build.</p>
+          <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here.</p>
 <pre><code class="language-json" data-source="package.json">{
   "name": "fabulosa-scheduler",
   "version": "0.1.0",
@@ -81,7 +81,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
   }
 }</code></pre>
           <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases label the feature differently, so check the notes for the version you install.</p>
-          <p>The <code>db:setup</code> script runs a file that Part 8 creates. Save this file before the next step.</p>
+          <p>The <code>db:setup</code> script runs a file that Part 8 creates. Save package.json now. The file scripts/setup-db.ts comes in Part 8.</p>
           <div class="step">Install the packages</div>
           <ol>
             <li>Run <code>npm install</code> in the project folder.</li>
@@ -204,10 +204,10 @@ next-env.d.ts
           <p>The pull overwrites <code>.env.local</code>. The pull also removes the <code>MANAGER_PASSWORD</code> line, because it writes only Vercel's Development variables. Add that line back in the next step.</p>
           <div class="step">Add the password back</div>
           <p>Open <code>.env.local</code> and add this line, with the password you chose:</p>
-<pre><code class="language-bash">MANAGER_PASSWORD=choose-a-long-password</code></pre>
+<pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
           <div class="step">Add the database URL</div>
           <p>Open <code>.env.local</code> and add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:</p>
-<pre><code class="language-bash">DATABASE_URL=paste-the-pooled-connection-string</code></pre>
+<pre><code class="language-plaintext">DATABASE_URL=paste-the-pooled-connection-string</code></pre>
           <p>Checkpoint: <code>.env.local</code> has <code>VERCEL_OIDC_TOKEN</code>, <code>MANAGER_PASSWORD</code>, and <code>DATABASE_URL</code> if you created the database.</p>
         </div>
       </div>
