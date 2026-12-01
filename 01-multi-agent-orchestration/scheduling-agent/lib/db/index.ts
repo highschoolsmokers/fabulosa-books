@@ -6,7 +6,7 @@ import type { Repository } from './repository'
 export { standingKey } from './repository'
 
 // Without DATABASE_URL the app keeps its data in memory, seeded from lib/seed.ts, for development.
-// Restarting the server resets it. Production must set DATABASE_URL: the app won't start without it.
+// Restarting the server resets it. Production must set DATABASE_URL: without it, every page fails.
 let memory: Repository | undefined
 
 export function getRepository(): Repository {

@@ -88,6 +88,8 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 - A credit card on the Vercel team, for the model calls in Part 10 (see Part 3).
 - Some TypeScript and React. Parts 9 and 10 explain the pages.
 
+The local run needs only Node.js. The other accounts are for the optional model calls and the deployment in Part 10.
+
 ---
 
 ## Part 2: Designing the Scheduler
@@ -112,7 +114,7 @@ A shift belongs to a date. A holiday closes a particular date, and time off cove
 
 ### Changes after a week is published
 
-A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift, and the cover is recorded against the person who was out. Nothing rewrites the whole week.
+A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. Nothing rewrites the whole week.
 
 ### No chat
 
@@ -151,7 +153,7 @@ npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider
 ```
 
-`ai` gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. `@ai-sdk/provider` is for the tests only: they build a fake model from its types.
+`ai` gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. `@ai-sdk/provider` is for the tests only: they build a fake model from its types. `zod` checks that data has the shape the code expects, such as a model's answer.
 
 Checkpoint: both installs finish without errors, and the folder has a `node_modules` directory.
 
@@ -332,7 +334,7 @@ vercel link
 
 **Add a card to the AI Gateway**
 
-Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. If it persists, try another card, then contact Vercel support.
+Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [ASSUMPTION: confirm this error type on a new team.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. If it persists, try another card, then contact Vercel support.
 
 1. In the Vercel dashboard, open your team's **AI Gateway** page.
 2. Add a card.
@@ -353,7 +355,7 @@ Use a new, empty database. The tables from an earlier version of this app have d
 vercel env pull .env.local
 ```
 
-This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.
+This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.
 
 The pull overwrites `.env.local`. If `MANAGER_PASSWORD` or `DATABASE_URL` is gone afterward, add those lines back. Add `DATABASE_URL` by hand, with the connection string from the Neon step.
 
@@ -678,8 +680,8 @@ export const STAFF: Employee[] = [
 
 export const STANDING: StandingRule[] = [
   { employeeId: 'marcus', day: 0 }, // Sundays off
-  { employeeId: 'joel', day: 4 }, // Thursday class
-  { employeeId: 'dylan', day: 2, shifts: ['closing'] }, // Tuesday evenings
+  { employeeId: 'joel', day: 4 }, // Out on Thursdays
+  { employeeId: 'dylan', day: 2, shifts: ['closing'] }, // Out for Tuesday closing
   { employeeId: 'violet', day: 1 }, // Mondays off
   { employeeId: 'johnny', day: 5, shifts: ['mid', 'closing'] },
   { employeeId: 'johnny', day: 6, shifts: ['mid', 'closing'] },
@@ -708,7 +710,7 @@ The holidays at the end are examples. Thanksgiving closes the store. Christmas E
 - **One shift a day.** No one has two shifts on one date.
 - **Rest.** A person who closes can't open the next morning, including a Sunday after the week before.
 
-Each message is a sentence with names and dates. The manager sees these messages when a change is refused. The fill doesn't read them; it only asks whether a placement is legal. The model never sees the rules.
+Each message is a sentence with names and dates. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
 
 **Create lib/rules.ts**
 
@@ -1069,7 +1071,7 @@ The fill places one person on one slot at a time. It starts with the slot that h
 
 Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it cannot place someone the checker would reject. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.
 
-When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. If it can't fill the week, it places what it can and reports the rest as unfilled. It never breaks a rule to fill a slot.
+When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never breaks a rule to fill a slot.
 
 The fill is deterministic. The same inputs give the same week, so the tests can check exact results.
 
@@ -1397,7 +1399,7 @@ Checkpoint: Vitest reports no failures.
 
 ### One interface, two stores
 
-The app reaches storage only through the `Repository` interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, the app won't start without `DATABASE_URL`. The Neon version stores the data in Postgres.
+The app reaches storage only through the `Repository` interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, every page fails until `DATABASE_URL` is set. The Neon version stores the data in Postgres.
 
 `getRepository` picks the version from `DATABASE_URL`. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.
 
@@ -1902,7 +1904,7 @@ import type { Repository } from './repository'
 export { standingKey } from './repository'
 
 // Without DATABASE_URL the app keeps its data in memory, seeded from lib/seed.ts, for development.
-// Restarting the server resets it. Production must set DATABASE_URL: the app won't start without it.
+// Restarting the server resets it. Production must set DATABASE_URL: without it, every page fails.
 let memory: Repository | undefined
 
 export function getRepository(): Repository {
@@ -2017,7 +2019,7 @@ export async function requireManager(): Promise<void> {
 }
 ```
 
-### Optional: create the tables in Neon
+### Create the tables in Neon
 
 **Create scripts/setup-db.ts**
 
@@ -2075,7 +2077,11 @@ Run the setup only against the empty database from the optional section in Part 
 npm run db:setup
 ```
 
-The output reports the counts it loaded.
+The output ends with the counts it loaded:
+
+```plaintext
+Staff: 8. Standing rules: 6. Holidays: 3.
+```
 
 ### Test the repository
 
@@ -3091,9 +3097,9 @@ npm run dev
 ```
 
 1. Open `http://localhost:3000/login` and sign in with the password from `.env.local`.
-2. Open the week of Sunday, 2026-11-22. Choose **Fill** to fill the open shifts.
-3. Open a staff request at `http://localhost:3000/request`, then approve it on the requests page. The shifts that person held are open on the week page.
-4. Choose **Fill** again. The cover is marked "covering" the person they replace.
+2. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22. Choose **Fill** to fill the open shifts.
+3. Submit a sick report at `http://localhost:3000/request` for someone scheduled that week, then approve it on the requests page. The approval opens that person's shifts on the week page.
+4. Choose **Fill** again. A cover for a sick day is marked "covering" the person who was out.
 5. Choose **Publish**. The week appears on the home page.
 
 Checkpoint: the week page shows no open shifts and the week is published. Without `DATABASE_URL`, a restart of the server resets the data.
@@ -3203,7 +3209,7 @@ The reviewer is a subagent: a separate agent with its own short instructions and
 
 ### The announcement writer
 
-After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar, so the model supplies the wording, not the facts. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
+After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar. The model drafts the wording around those lines, and nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
 
 **Create lib/agents/announcement.ts**
 
@@ -3367,7 +3373,7 @@ Checkpoint: Vitest reports no failures across every test file.
 
 ### Reviewing the week
 
-The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers every error, so a database failure also shows the message about the AI Gateway.
+The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers only the two model calls. A database error shows the error page instead.
 
 **Create app/manager/week/[weekStart]/review/page.tsx**
 
@@ -3458,22 +3464,44 @@ npm test
 npm run build
 ```
 
+The test run ends with a summary like this:
+
+```plaintext
+Test Files  8 passed (8)
+     Tests  57 passed (57)
+```
+
 Checkpoint: all three commands finish without errors.
 
 ### Deploy to Vercel
 
-The app deploys from GitHub. Each push to the main branch builds and deploys Production. A deploy from your terminal doesn't work for this layout. The app sits in a subfolder, so a command-line upload from inside that folder fails with a Root Directory error. [Vercel's monorepo guide](https://vercel.com/docs/monorepos) also says to run the CLI from the repository root.
+The app deploys from GitHub. Each push to the main branch builds and deploys Production. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel.
+
+**Put the app on GitHub**
+
+1. Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.
+2. Run these commands in the project folder, with your repository's address in place of the example.
+
+```bash
+git init -b main
+git add .
+git commit -m "First commit"
+git remote add origin https://github.com/your-user/fabulosa-scheduler.git
+git push -u origin main
+```
+
+The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit.
 
 **Deploy the app**
 
-1. Import the repository in the Vercel dashboard.
-2. On the import screen, set the Root Directory to the folder that holds the app's `package.json`. If that's the top of the repository, leave it blank. You can change it later in the project's settings.
+1. Import the repository in the Vercel dashboard. [ASSUMPTION: confirm that the import offers the project that `vercel link` created in Part 3.]
+2. Leave Root Directory blank, because `package.json` is at the top of the repository.
 3. Create the tables in the new database. Run `npm run db:setup` with `DATABASE_URL` set to its connection string, as Part 8 describes.
 4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production.
 5. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
 6. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
 
-Checkpoint: the home page answers, and `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 again against it.
+Checkpoint: the home page answers, and `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 of the second group again against it.
 
 ### What's left before launch
 
@@ -3483,6 +3511,9 @@ The app is a working core, not a finished product. These gaps are the next work,
 2. **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.
 3. **Notifications and calendar export.** The app doesn't send staff anything, and it has no calendar file to subscribe to.
 4. **An audit log.** The records show what was approved. They don't show who changed a shift, or when.
-5. **Sign-in.** The login is the hash in the cookie, so copying the cookie gives access. There is no logout and no limit on wrong guesses. A session token kept on the server, with a logout and a limit, would fix this.
-6. **Review calls.** The review page calls the model twice on every view, and its error message covers any failure. A button that makes the calls on request, and an error message that names the actual error, would fix this.
-7. **Optimal fills.** The fill finds a legal week, but not the fairest one. The fairness review points out imbalance after the fact.
+5. **Review calls.** The review page calls the model twice on every view, and its error message covers only a failed model call. A button that makes the calls on request, and an error message that names the actual error, would fix this.
+6. **Optimal fills.** The fill finds a legal week, but not the fairest one. The fairness review points out imbalance after the fact.
+7. **Time-off covers.** Approved time off opens its shifts without recording who was out, so those covers are not labelled.
+8. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
+9. **Undo.** An approval can't be reversed in the app. Put the shifts back by hand.
+10. **Tests.** The tests cover the code in lib/. The pages and server actions have none.

@@ -892,9 +892,9 @@ export default async function HolidaysPage({
 <pre><code class="language-bash">npm run dev</code></pre>
           <ol>
             <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
-            <li>Open the week of Sunday, 2026-11-22. Choose <strong>Fill</strong> to fill the open shifts.</li>
-            <li>Open a staff request at <code>http://localhost:3000/request</code>, then approve it on the requests page. The shifts that person held are open on the week page.</li>
-            <li>Choose <strong>Fill</strong> again. The cover is marked "covering" the person they replace.</li>
+            <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Choose <strong>Fill</strong> to fill the open shifts.</li>
+            <li>Submit a sick report at <code>http://localhost:3000/request</code> for someone scheduled that week, then approve it on the requests page. The approval opens that person's shifts on the week page.</li>
+            <li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>
             <li>Choose <strong>Publish</strong>. The week appears on the home page.</li>
           </ol>
           <p>Checkpoint: the week page shows no open shifts and the week is published. Without <code>DATABASE_URL</code>, a restart of the server resets the data.</p>

@@ -111,7 +111,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
       <div class="section">
         <h2>The announcement writer</h2>
         <div class="section-content">
-          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar, so the model supplies the wording, not the facts. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
+          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar. The model drafts the wording around those lines, and nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
           <div class="step">Create lib/agents/announcement.ts</div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'
@@ -255,7 +255,7 @@ describe('draftAnnouncement', () =&gt; {
       <div class="section">
         <h2>Reviewing the week</h2>
         <div class="section-content">
-          <p>The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers every error, so a database failure also shows the message about the AI Gateway.</p>
+          <p>The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers only the two model calls. A database error shows the error page instead.</p>
           <div class="step">Create app/manager/week/[weekStart]/review/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/review/page.tsx">import { notFound } from 'next/navigation'
 import { draftAnnouncement } from '@/lib/agents/announcement'
@@ -334,23 +334,37 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
 <pre><code class="language-bash">npm run typecheck
 npm test
 npm run build</code></pre>
+          <p>The test run ends with a summary like this:</p>
+<pre><code class="language-plaintext">Test Files  8 passed (8)
+     Tests  57 passed (57)</code></pre>
           <p>Checkpoint: all three commands finish without errors.</p>
         </div>
       </div>
       <div class="section">
         <h2>Deploy to Vercel</h2>
         <div class="section-content">
-          <p>The app deploys from GitHub. Each push to the main branch builds and deploys Production. A deploy from your terminal doesn't work for this layout. The app sits in a subfolder, so a command-line upload from inside that folder fails with a Root Directory error. <a href="https://vercel.com/docs/monorepos">Vercel's monorepo guide</a> also says to run the CLI from the repository root.</p>
+          <p>The app deploys from GitHub. Each push to the main branch builds and deploys Production. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel.</p>
+          <div class="step">Put the app on GitHub</div>
+          <ol>
+            <li>Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.</li>
+            <li>Run these commands in the project folder, with your repository's address in place of the example.</li>
+          </ol>
+<pre><code class="language-bash">git init -b main
+git add .
+git commit -m "First commit"
+git remote add origin https://github.com/your-user/fabulosa-scheduler.git
+git push -u origin main</code></pre>
+          <p>The <code>.gitignore</code> from Part 3 keeps <code>.env.local</code> and <code>node_modules</code> out of the commit.</p>
           <div class="step">Deploy the app</div>
           <ol>
-            <li>Import the repository in the Vercel dashboard.</li>
-            <li>On the import screen, set the Root Directory to the folder that holds the app's <code>package.json</code>. If that's the top of the repository, leave it blank. You can change it later in the project's settings.</li>
+            <li>Import the repository in the Vercel dashboard. [ASSUMPTION: confirm that the import offers the project that <code>vercel link</code> created in Part 3.]</li>
+            <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
             <li>Create the tables in the new database. Run <code>npm run db:setup</code> with <code>DATABASE_URL</code> set to its connection string, as Part 8 describes.</li>
             <li>Open Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.</li>
           </ol>
-          <p>Checkpoint: the home page answers, and <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 again against it.</p>
+          <p>Checkpoint: the home page answers, and <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 of the second group again against it.</p>
         </div>
       </div>
       <div class="section">
@@ -362,9 +376,12 @@ npm run build</code></pre>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.</li>
             <li><strong>Notifications and calendar export.</strong> The app doesn't send staff anything, and it has no calendar file to subscribe to.</li>
             <li><strong>An audit log.</strong> The records show what was approved. They don't show who changed a shift, or when.</li>
-            <li><strong>Sign-in.</strong> The login is the hash in the cookie, so copying the cookie gives access. There is no logout and no limit on wrong guesses. A session token kept on the server, with a logout and a limit, would fix this.</li>
-            <li><strong>Review calls.</strong> The review page calls the model twice on every view, and its error message covers any failure. A button that makes the calls on request, and an error message that names the actual error, would fix this.</li>
+            <li><strong>Review calls.</strong> The review page calls the model twice on every view, and its error message covers only a failed model call. A button that makes the calls on request, and an error message that names the actual error, would fix this.</li>
             <li><strong>Optimal fills.</strong> The fill finds a legal week, but not the fairest one. The fairness review points out imbalance after the fact.</li>
+            <li><strong>Time-off covers.</strong> Approved time off opens its shifts without recording who was out, so those covers are not labelled.</li>
+            <li><strong>Concurrent saves.</strong> Two managers editing one week can overwrite each other. The last save wins.</li>
+            <li><strong>Undo.</strong> An approval can't be reversed in the app. Put the shifts back by hand.</li>
+            <li><strong>Tests.</strong> The tests cover the code in lib/. The pages and server actions have none.</li>
           </ol>
         </div>
       </div>

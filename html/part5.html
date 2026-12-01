@@ -45,8 +45,8 @@ export const STAFF: Employee[] = [
 
 export const STANDING: StandingRule[] = [
   { employeeId: 'marcus', day: 0 }, // Sundays off
-  { employeeId: 'joel', day: 4 }, // Thursday class
-  { employeeId: 'dylan', day: 2, shifts: ['closing'] }, // Tuesday evenings
+  { employeeId: 'joel', day: 4 }, // Out on Thursdays
+  { employeeId: 'dylan', day: 2, shifts: ['closing'] }, // Out for Tuesday closing
   { employeeId: 'violet', day: 1 }, // Mondays off
   { employeeId: 'johnny', day: 5, shifts: ['mid', 'closing'] },
   { employeeId: 'johnny', day: 6, shifts: ['mid', 'closing'] },
@@ -75,7 +75,7 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
             <li><strong>Rest.</strong> A person who closes can't open the next morning, including a Sunday after the week before.</li>
           </ul>
-          <p>Each message is a sentence with names and dates. The manager sees these messages when a change is refused. The fill doesn't read them; it only asks whether a placement is legal. The model never sees the rules.</p>
+          <p>Each message is a sentence with names and dates. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.</p>
           <div class="step">Create lib/rules.ts</div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'
