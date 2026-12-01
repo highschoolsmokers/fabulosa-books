@@ -10,6 +10,8 @@
 
 ### The store
 
+[ASSUMPTION: confirm the dates and events in this section with the store before publishing.]
+
 ![Fabulosa Books storefront in the Castro](../html/images/fabulosa-storefront.jpg)
 
 Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historical space a block away from the storefront of Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still sports obelisk-shaped door handles to this day.
@@ -18,7 +20,7 @@ A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s
 
 The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
-Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, we host author readings, an LGBT book club, and co-host a trans book club with Queer A.F., where we provide the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch. [ASSUMPTION: confirm the store's history and the dated events with the store before publishing.]
+Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, we host author readings, an LGBT book club, and co-host a trans book club with Queer A.F., where we provide the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
 
 Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.
 
@@ -66,7 +68,7 @@ That makes 21 shifts a week, and each one gets exactly one person.
 
 ### The staff
 
-Six regular staff and two on-call staff. Each has a weekly shift limit, and some have standing days they can't work.
+Six regular staff and two on-call staff. Each has a weekly shift limit, and some have standing days they can't work. These limits are examples.
 
 | Name | Kind | Keys | Max shifts | Can't work |
 | --- | --- | --- | --- | --- |
@@ -89,7 +91,7 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 - A credit card on the Vercel team, for the model calls in Part 10 (see Part 3).
 - Some TypeScript and React. Parts 9 and 10 explain the pages, and Part 9 explains the Next.js terms they use.
 
-The local run needs only Node.js. The other accounts are for the optional model calls and the deployment in Part 10.
+The local run needs Node.js and the MANAGER_PASSWORD line from Part 3. The other accounts are for the optional model calls and the deployment in Part 10.
 
 ---
 
@@ -107,7 +109,7 @@ This app puts the first kind in code. Code gives the same answer every time, so 
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff note from the calendar's facts. Nothing is sent.
-- **The manager** approves every change to the calendar. Staff send requests; the manager decides.
+- **The manager** makes every change to the calendar, and the rules refuse any change that adds a problem. Staff send requests; the manager decides.
 
 ### Dates, not weekdays
 
@@ -115,7 +117,7 @@ A shift belongs to a date. A holiday closes a particular date, and time off cove
 
 ### Changes after a week is published
 
-A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. Each save writes the whole week in one transaction, so a failed save leaves the old week in place.
+A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval still makes three separate writes.
 
 ### No chat
 
@@ -147,7 +149,7 @@ cd fabulosa-scheduler
 npm init -y
 ```
 
-**Install the packages**
+**Install the dependencies**
 
 ```bash
 npm install ai next react react-dom zod @neondatabase/serverless
@@ -203,7 +205,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
 
-The `snippets` and `snippets:check` scripts belong to the tutorial's own build, so the calendar doesn't use them. Leave them in place: they run only when you call them, and the file stays valid JSON. The `db:setup` script runs a file that Part 8 creates. Save this file before the next step.
+The `snippets` and `snippets:check` scripts belong to the tutorial's own build, so the calendar doesn't use them. Delete those two lines, and remove the comma at the end of the `db:setup` line so the file stays valid JSON. The `db:setup` script runs a file that Part 8 creates. Save this file before the next step.
 
 **Install the packages**
 
@@ -341,7 +343,7 @@ vercel link
 
 **Add a card to the AI Gateway**
 
-Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [ASSUMPTION: confirm this error type on a new team.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. If it persists, try another card, then contact Vercel support.
+Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [ASSUMPTION: confirm this error type on a new team.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. [ASSUMPTION: confirm how common this is before publishing.] If it persists, try another card, then contact Vercel support.
 
 1. In the Vercel dashboard, open your team's **AI Gateway** page.
 2. Add a card.
@@ -354,7 +356,7 @@ With a card on file, the gateway's free credit is available. [Vercel's pricing p
 2. Open the project's Connect dialog and leave connection pooling on.
 3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.
 
-Use a new, empty database. Create the database in Neon, not through a Vercel integration. If the project already has `DATABASE_` variables from another database, Vercel won't let a second integration use that prefix.
+Use a new, empty database. Create the database in Neon, not through a Vercel integration. If the project already has `DATABASE_` variables from another database, Vercel won't let a second integration use that prefix. [ASSUMPTION: confirm this limit on the current Vercel dashboard.]
 
 **Pull the environment**
 
@@ -394,7 +396,7 @@ The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10a
 
 ### Dates as strings
 
-Don't build date strings from a local time with `new Date().toISOString()`. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening. The `fromUTC` helper avoids this: it builds its date with `Date.UTC`, so the UTC date is the calendar date.
+Don't build date strings from a local time with `new Date().toISOString()`. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening. The code avoids this. The `toUTC` helper builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
 The code keeps every date as a `YYYY-MM-DD` string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.
 
@@ -2892,7 +2894,7 @@ Each cell lists the people who can legally take that shift, least-loaded first. 
 
 ### The other manager pages
 
-The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them and publish again.
+The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them and publish again. Staff see those shifts as Open on the public page until then.
 
 **Create app/manager/requests/page.tsx**
 
@@ -3125,7 +3127,7 @@ npm run dev
 ```
 
 1. Open `http://localhost:3000/login` and sign in with the password from `.env.local`.
-2. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22. Choose **Fill** to fill the open shifts.
+2. Open `http://localhost:3000/manager` and choose **This week**. Choose **Fill** to fill the open shifts.
 3. Submit a sick report at `http://localhost:3000/request` for someone scheduled on a day that week, then approve it on the requests page. The approval opens that person's shifts on the week page.
 4. Choose **Fill** again. A cover for a sick day is marked "covering" the person who was out.
 5. Choose **Publish**. The week appears on the home page while it is within 28 days of today.
@@ -3526,12 +3528,12 @@ The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the co
 
 1. Import the repository in the Vercel dashboard. [ASSUMPTION: confirm that the import offers the project that `vercel link` created in Part 3.]
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
-3. Create the tables in the new database. Add `DATABASE_URL` to `.env.local` (Part 3), then run `npm run db:setup`, as Part 8 describes.
-4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production.
+3. Create a separate, empty Neon database for production. Run `npm run db:setup` with its connection string set on the command line, as Part 8 describes.
+4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
 5. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
 6. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
 
-Checkpoint: the home page answers, and `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 of Deploy the app again against it.
+Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 of Deploy the app again against it.
 
 ### What's left before launch
 
@@ -3548,4 +3550,7 @@ The app is a working core, not a finished product. These gaps are the next work,
 9. **Undo.** An approval can't be reversed in the app. Put the shifts back by hand.
 10. **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
 11. **Approval writes.** Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.
-12. **Tests.** The tests cover the code in lib/. The pages and server actions have none.
+12. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
+13. **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.
+14. **Public open shifts.** Staff see open shifts on the published page until the manager fills and publishes again.
+15. **Tests.** The tests cover the code in lib/. The pages and server actions have none.

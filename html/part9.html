@@ -679,7 +679,7 @@ export default async function WeekPage({
       <div class="section">
         <h2>The other manager pages</h2>
         <div class="section-content">
-          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them and publish again.</p>
+          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them and publish again. Staff see those shifts as Open on the public page until then.</p>
           <div class="step">Create app/manager/requests/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
@@ -896,7 +896,7 @@ export default async function HolidaysPage({
 <pre><code class="language-bash">npm run dev</code></pre>
           <ol>
             <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
-            <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Choose <strong>Fill</strong> to fill the open shifts.</li>
+            <li>Open <code>http://localhost:3000/manager</code> and choose <strong>This week</strong>. Choose <strong>Fill</strong> to fill the open shifts.</li>
             <li>Submit a sick report at <code>http://localhost:3000/request</code> for someone scheduled on a day that week, then approve it on the requests page. The approval opens that person's shifts on the week page.</li>
             <li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>
             <li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today.</li>

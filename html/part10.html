@@ -360,12 +360,12 @@ git push -u origin main</code></pre>
           <ol>
             <li>Import the repository in the Vercel dashboard. [ASSUMPTION: confirm that the import offers the project that <code>vercel link</code> created in Part 3.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
-            <li>Create the tables in the new database. Add <code>DATABASE_URL</code> to <code>.env.local</code> (Part 3), then run <code>npm run db:setup</code>, as Part 8 describes.</li>
-            <li>Open Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production.</li>
+            <li>Create a separate, empty Neon database for production. Run <code>npm run db:setup</code> with its connection string set on the command line, as Part 8 describes.</li>
+            <li>Open Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.</li>
           </ol>
-          <p>Checkpoint: the home page answers, and <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 of Deploy the app again against it.</p>
+          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 of Deploy the app again against it.</p>
         </div>
       </div>
       <div class="section">
@@ -384,6 +384,9 @@ git push -u origin main</code></pre>
             <li><strong>Undo.</strong> An approval can't be reversed in the app. Put the shifts back by hand.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered shift by hand clears its "covering" label. Only the fill records covers.</li>
             <li><strong>Approval writes.</strong> Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.</li>
+            <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
+            <li><strong>Partial fills.</strong> Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.</li>
+            <li><strong>Public open shifts.</strong> Staff see open shifts on the published page until the manager fills and publishes again.</li>
             <li><strong>Tests.</strong> The tests cover the code in lib/. The pages and server actions have none.</li>
           </ol>
         </div>
