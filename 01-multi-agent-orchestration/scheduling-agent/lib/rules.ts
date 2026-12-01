@@ -1,123 +1,160 @@
-import { addDays } from './dates'
-import { DAY_NAMES, DAYS, needsKeyHolder, SHIFT_TYPES } from './store'
-import type { Day, Employee, Schedule, ShiftType, TimeOff, Unavailability } from './types'
+import { addDays, dayOfWeek } from './dates'
+import { slotLabel, sameSlot, slotsForWeek } from './calendar'
+import { needsKeyHolder } from './store'
+import type { Employee, Holiday, Schedule, ShiftType, SickCall, Slot, StandingRule, TimeOff } from './types'
 
-// #region violation
+// Every hard rule the store has. The fill and the manager's edits both go through here.
 export type Rule =
+  | 'closed-slot'
   | 'unfilled'
   | 'double-filled'
   | 'unknown-employee'
   | 'double-booked'
   | 'unavailable'
   | 'time-off'
+  | 'sick'
   | 'over-max'
   | 'needs-key-holder'
+  | 'rest-after-closing'
 
 export interface Violation {
   rule: Rule
   message: string
-  day?: Day
-  shift?: ShiftType
   employeeId?: string
+  date?: string
+  shift?: ShiftType
 }
 
 export interface RuleContext {
   staff: Employee[]
-  unavailability: Unavailability[]
+  standing: StandingRule[]
   timeOff: TimeOff[]
+  sickCalls: SickCall[]
+  holidays: Holiday[]
+  // Who closed the last day of the week before. They can't open the first day of this week.
+  previousClosings: string[]
 }
-// #endregion violation
 
-// #region validate
-// Every hard rule lives here, in code. The agent never decides whether a
-// schedule is legal; it proposes one and reads back the violations.
-export function validateSchedule(schedule: Schedule, ctx: RuleContext): Violation[] {
+export interface CheckOptions {
+  // When false, empty slots are allowed. The fill uses this while a week is being built.
+  complete?: boolean
+}
+
+function at(slot: Slot): Slot {
+  return { date: slot.date, shift: slot.shift }
+}
+
+export function validateSchedule(
+  schedule: Schedule,
+  ctx: RuleContext,
+  { complete = true }: CheckOptions = {},
+): Violation[] {
   const violations: Violation[] = []
+  const { assignments, weekStart } = schedule
+  const slots = slotsForWeek(weekStart, ctx.holidays)
   const staffById = new Map(ctx.staff.map((e) => [e.id, e]))
 
-  // Coverage: each of the 21 slots has exactly one person.
-  for (const day of DAYS) {
-    for (const shift of SHIFT_TYPES) {
-      const filled = schedule.assignments.filter((a) => a.day === day && a.shift === shift)
-      const label = `${DAY_NAMES[day]} ${shift}`
-      if (filled.length === 0) {
-        violations.push({ rule: 'unfilled', day, shift, message: `${label} has no one assigned.` })
-      } else if (filled.length > 1) {
-        violations.push({
-          rule: 'double-filled',
-          day,
-          shift,
-          message: `${label} has ${filled.length} people assigned; it needs exactly one.`,
-        })
-      }
+  // Coverage: each slot the store runs has exactly one person.
+  for (const slot of slots) {
+    const holders = assignments.filter((a) => sameSlot(a, slot))
+    const label = slotLabel(slot)
+    if (holders.length > 1) {
+      violations.push({
+        rule: 'double-filled',
+        ...at(slot),
+        message: `${label} has ${holders.length} people assigned; it needs exactly one.`,
+      })
+    }
+    if (holders.length === 0 && complete) {
+      violations.push({ rule: 'unfilled', ...at(slot), message: `${label} has no one assigned.` })
     }
   }
 
-  const shiftsPerEmployee = new Map<string, number>()
-  const seenPerDay = new Set<string>()
-
-  for (const a of schedule.assignments) {
-    const label = `${DAY_NAMES[a.day]} ${a.shift}`
+  // Each assignment, checked against the person it names.
+  for (const a of assignments) {
+    const label = slotLabel(a)
+    if (!slots.some((s) => sameSlot(s, a))) {
+      violations.push({
+        rule: 'closed-slot',
+        ...at(a),
+        employeeId: a.employeeId,
+        message: `${label} is not a shift the store runs.`,
+      })
+      continue
+    }
     const employee = staffById.get(a.employeeId)
     if (!employee) {
       violations.push({
         rule: 'unknown-employee',
-        ...a,
+        ...at(a),
         message: `${label}: no employee has the id "${a.employeeId}".`,
       })
       continue
     }
+    const name = employee.name
+    const day = dayOfWeek(a.date)
+    const yesterday = addDays(a.date, -1)
 
-    const dayKey = `${a.employeeId}:${a.day}`
-    if (seenPerDay.has(dayKey)) {
+    if (assignments.some((b) => b !== a && b.employeeId === a.employeeId && b.date === a.date)) {
       violations.push({
         rule: 'double-booked',
-        ...a,
-        message: `${employee.name} has more than one shift on ${DAY_NAMES[a.day]}.`,
+        ...at(a),
+        employeeId: a.employeeId,
+        message: `${name} has more than one shift on ${a.date}.`,
       })
     }
-    seenPerDay.add(dayKey)
-
-    const blocked = ctx.unavailability.some(
-      (u) =>
-        u.employeeId === a.employeeId &&
-        u.day === a.day &&
-        (!u.shifts || u.shifts.includes(a.shift)),
-    )
-    if (blocked) {
+    if (ctx.standing.some((r) => r.employeeId === a.employeeId && r.day === day && (!r.shifts || r.shifts.includes(a.shift)))) {
       violations.push({
         rule: 'unavailable',
-        ...a,
-        message: `${employee.name} is not available for ${label}.`,
+        ...at(a),
+        employeeId: a.employeeId,
+        message: `${name} is not available for ${label}.`,
       })
     }
-
-    const date = addDays(schedule.weekStart, a.day)
-    if (ctx.timeOff.some((t) => t.employeeId === a.employeeId && t.date === date)) {
+    if (ctx.timeOff.some((t) => t.employeeId === a.employeeId && t.from <= a.date && a.date <= t.to)) {
       violations.push({
         rule: 'time-off',
-        ...a,
-        message: `${employee.name} has the day off on ${date}.`,
+        ...at(a),
+        employeeId: a.employeeId,
+        message: `${name} is on approved time off on ${a.date}.`,
       })
     }
-
+    if (ctx.sickCalls.some((s) => s.employeeId === a.employeeId && s.date === a.date)) {
+      violations.push({
+        rule: 'sick',
+        ...at(a),
+        employeeId: a.employeeId,
+        message: `${name} was out sick on ${a.date}.`,
+      })
+    }
     if (needsKeyHolder(a.shift) && !employee.keyHolder) {
       violations.push({
         rule: 'needs-key-holder',
-        ...a,
-        message: `${label} needs a key holder; ${employee.name} is not one.`,
+        ...at(a),
+        employeeId: a.employeeId,
+        message: `${label} needs a key holder; ${name} is not one.`,
       })
     }
-
-    shiftsPerEmployee.set(a.employeeId, (shiftsPerEmployee.get(a.employeeId) ?? 0) + 1)
+    const closedYesterday =
+      assignments.some((b) => b.employeeId === a.employeeId && b.shift === 'closing' && b.date === yesterday) ||
+      (a.date === weekStart && ctx.previousClosings.includes(a.employeeId))
+    if (a.shift === 'opening' && closedYesterday) {
+      violations.push({
+        rule: 'rest-after-closing',
+        ...at(a),
+        employeeId: a.employeeId,
+        message: `${name} closed ${yesterday} and cannot open ${a.date}.`,
+      })
+    }
   }
 
-  for (const [employeeId, count] of shiftsPerEmployee) {
-    const employee = staffById.get(employeeId)
-    if (employee && count > employee.maxShiftsPerWeek) {
+  // Weekly limits.
+  for (const employee of ctx.staff) {
+    const count = assignments.filter((a) => a.employeeId === employee.id).length
+    if (count > employee.maxShiftsPerWeek) {
       violations.push({
         rule: 'over-max',
-        employeeId,
+        employeeId: employee.id,
         message: `${employee.name} has ${count} shifts; the limit is ${employee.maxShiftsPerWeek}.`,
       })
     }
@@ -125,4 +162,3 @@ export function validateSchedule(schedule: Schedule, ctx: RuleContext): Violatio
 
   return violations
 }
-// #endregion validate

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 8: Sick Calls and Trades</title>
+  <title>Part 8: Storage and Sign-In</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,230 +16,642 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part7.html">&larr; Previous</a>
-      <a href="part9.html">Next &rarr;</a>
+      <a href="part9.html">Next: The Manager's Calendar &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 8</div>
-      <h1>Sick Calls and Trades</h1>
+      <h1>Storage and Sign-In</h1>
     </header>
     <main id="main">
 
       <div class="section">
-        <h2>Two requests that change one shift</h2>
+        <h2>One interface, two stores</h2>
         <div class="section-content">
-          <p>In this part you add two requests to the chat. A sick call opens one shift and finds people who can cover it. A trade swaps the shifts of two people. Both use the rules from Part 4, so the agent can't save a cover or a trade that the rules reject.</p>
-          <p>Before you start, finish Part 7 and check that <code>npm test</code> passes.</p>
-          <p>The agent does three things:</p>
-          <ul>
-            <li><strong>Finds cover.</strong> <code>findCover</code> lists the people who can legally take the open shift, fewest shifts first.</li>
-            <li><strong>Checks a trade.</strong> <code>proposeSwap</code> swaps the two shifts and returns any violations.</li>
-            <li><strong>Proposes the week.</strong> The agent proposes the whole week with <code>proposeSchedule</code>, then waits for the manager's approval before <code>saveSchedule</code>.</li>
-          </ul>
-          <p>The app doesn't contact anyone. The manager makes the calls, and the chat is the only interface. This tutorial doesn't build a staff calendar.</p>
-        </div>
-      </div>
+          <p>The app reaches storage only through the <code>Repository</code> interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, the app won't start without <code>DATABASE_URL</code>. The Neon version stores the data in Postgres.</p>
+          <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.</p>
+          <div class="step">Create lib/db/repository.ts</div>
+<pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
-      <div class="section">
-        <h2>Find who can cover</h2>
-        <div class="section-content">
-          <p>Both features share one file. That file reuses <code>validateSchedule</code> instead of checking the rules a second time. The file assumes the saved week already passes the rules. If it doesn't, every candidate fails.</p>
-          <div class="step">Create lib/cover.ts</div>
-<pre><code class="language-ts" data-source="lib/cover.ts">import { type RuleContext, validateSchedule } from './rules'
-import type { Assignment, Day, Employee, Schedule, ShiftType } from './types'
-
-export interface Slot {
-  day: Day
-  shift: ShiftType
+// The app reaches storage only through this interface. Tests use the in-memory version; the app uses Neon.
+export interface Repository {
+  listStaff(): Promise&lt;Employee[]&gt;
+  saveEmployee(employee: Employee): Promise&lt;void&gt;
+  listStanding(): Promise&lt;StandingRule[]&gt;
+  addStanding(rule: StandingRule): Promise&lt;void&gt;
+  // Removes the rule for this person, day, and shifts. No shifts means the whole-day rule.
+  removeStanding(employeeId: string, day: Day, shifts?: ShiftType[]): Promise&lt;void&gt;
+  listHolidays(from: string, to: string): Promise&lt;Holiday[]&gt;
+  saveHoliday(holiday: Holiday): Promise&lt;void&gt;
+  deleteHoliday(date: string): Promise&lt;void&gt;
+  listTimeOff(from: string, to: string): Promise&lt;TimeOff[]&gt;
+  addTimeOff(timeOff: TimeOff): Promise&lt;void&gt;
+  listSickCalls(from: string, to: string): Promise&lt;SickCall[]&gt;
+  addSickCall(sickCall: SickCall): Promise&lt;void&gt;
+  listRequests(status?: Request['status']): Promise&lt;Request[]&gt;
+  getRequest(id: string): Promise&lt;Request | null&gt;
+  saveRequest(request: Request): Promise&lt;void&gt;
+  getSchedule(weekStart: string): Promise&lt;Schedule | null&gt;
+  saveSchedule(schedule: Schedule): Promise&lt;void&gt;
+  listSchedules(from: string, to: string): Promise&lt;Schedule[]&gt;
 }
 
-const sameSlot = (a: Slot, b: Slot) =&gt; a.day === b.day &amp;&amp; a.shift === b.shift
-
-// Who can take the shift that `out` held? Put each person in that slot and run
-// the same rules. Anyone who leaves the week with no violations can cover.
-export function coverCandidates(schedule: Schedule, out: Assignment, ctx: RuleContext): Employee[] {
-  const rest = schedule.assignments.filter((a) =&gt; !sameSlot(a, out))
-  const eligible = ctx.staff.filter((e) =&gt; {
-    if (e.id === out.employeeId) return false
-    const trial = { ...schedule, assignments: [...rest, { ...out, employeeId: e.id }] }
-    return validateSchedule(trial, ctx).length === 0
-  })
-  // Fewest shifts first, so the extra hours spread across the team.
-  const load = (id: string) =&gt; rest.filter((a) =&gt; a.employeeId === id).length
-  return eligible.sort((a, b) =&gt; load(a.id) - load(b.id) || a.name.localeCompare(b.name))
+export interface Seed {
+  staff: Employee[]
+  standing: StandingRule[]
+  holidays: Holiday[]
+  timeOff: TimeOff[]
+  sickCalls: SickCall[]
+  requests: Request[]
+  schedules: Schedule[]
 }
 
-// A trade: the two people swap the shifts they hold. Nobody else changes.
-// The rules decide whether the swapped week is allowed.
-export function swapShifts(schedule: Schedule, first: Slot, second: Slot): Schedule {
-  const holder = (slot: Slot) =&gt; schedule.assignments.find((a) =&gt; sameSlot(a, slot))?.employeeId ?? ''
-  const a = holder(first)
-  const b = holder(second)
+// A standing rule's shifts as one key: "all" for the whole day, otherwise the shifts joined.
+export function standingKey(shifts?: ShiftType[]): string {
+  return shifts?.length ? shifts.join(',') : 'all'
+}
+
+function overlaps(from: string, to: string, start: string, end: string): boolean {
+  return start &lt;= to &amp;&amp; end &gt;= from
+}
+
+export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Repository &amp; { saved: Schedule[] } {
+  const staff = new Map((seed.staff ?? []).map((e) =&gt; [e.id, e]))
+  let standing = [...(seed.standing ?? [])]
+  const holidays = new Map((seed.holidays ?? []).map((h) =&gt; [h.date, h]))
+  const timeOff = [...(seed.timeOff ?? [])]
+  const sickCalls = [...(seed.sickCalls ?? [])]
+  const requests = new Map((seed.requests ?? []).map((r) =&gt; [r.id, r]))
+  const schedules = new Map((seed.schedules ?? []).map((s) =&gt; [s.weekStart, s]))
+  const saved: Schedule[] = []
+
   return {
-    ...schedule,
-    assignments: schedule.assignments.map((x) =&gt; {
-      if (sameSlot(x, first)) return { ...x, employeeId: b }
-      if (sameSlot(x, second)) return { ...x, employeeId: a }
-      return x
-    }),
+    saved,
+    async listStaff() {
+      return [...staff.values()]
+    },
+    async saveEmployee(employee) {
+      staff.set(employee.id, employee)
+    },
+    async listStanding() {
+      return standing
+    },
+    async addStanding(rule) {
+      standing = [...standing, rule]
+    },
+    async removeStanding(employeeId, day, shifts) {
+      const key = standingKey(shifts)
+      standing = standing.filter(
+        (r) =&gt; !(r.employeeId === employeeId &amp;&amp; r.day === day &amp;&amp; standingKey(r.shifts) === key),
+      )
+    },
+    async listHolidays(from, to) {
+      return [...holidays.values()].filter((h) =&gt; h.date &gt;= from &amp;&amp; h.date &lt;= to)
+    },
+    async saveHoliday(holiday) {
+      holidays.set(holiday.date, holiday)
+    },
+    async deleteHoliday(date) {
+      holidays.delete(date)
+    },
+    async listTimeOff(from, to) {
+      return timeOff.filter((t) =&gt; overlaps(from, to, t.from, t.to))
+    },
+    async addTimeOff(entry) {
+      timeOff.push(entry)
+    },
+    async listSickCalls(from, to) {
+      return sickCalls.filter((s) =&gt; s.date &gt;= from &amp;&amp; s.date &lt;= to)
+    },
+    async addSickCall(entry) {
+      sickCalls.push(entry)
+    },
+    async listRequests(status) {
+      return [...requests.values()].filter((r) =&gt; !status || r.status === status).sort((a, b) =&gt; a.from.localeCompare(b.from))
+    },
+    async getRequest(id) {
+      return requests.get(id) ?? null
+    },
+    async saveRequest(request) {
+      requests.set(request.id, request)
+    },
+    async getSchedule(weekStart) {
+      return schedules.get(weekStart) ?? null
+    },
+    async saveSchedule(schedule) {
+      schedules.set(schedule.weekStart, schedule)
+      saved.push(schedule)
+    },
+    async listSchedules(from, to) {
+      return [...schedules.values()].filter((s) =&gt; s.weekStart &gt;= from &amp;&amp; s.weekStart &lt;= to)
+    },
   }
 }</code></pre>
-          <p><code>coverCandidates</code> tries each person in the open shift and runs the rules. Anyone who leaves the week with no violations can cover. The list is sorted by the shifts each person already has, so the extra hours go to the least-loaded person first.</p>
-          <p><code>swapShifts</code> builds the week after a trade. It changes only the two shifts. The rules then decide whether the result is allowed.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>Give the agent the tools</h2>
+        <h2>The Neon version</h2>
         <div class="section-content">
-          <div class="step">Add the cover tools to lib/agents/tools.ts</div>
-          <p>Put back the import you deleted in Part 5, at the top of the file: <code>import { coverCandidates, type Slot, swapShifts } from '../cover'</code>. Then add the block below to the end of the file.</p>
-<pre><code class="language-ts" data-source="lib/agents/tools.ts#cover-tools">// A day and a shift in a saved week, such as the shift a sick call leaves open.
-const slot = z.object({
-  day: z.number().int().min(0).max(6).describe('0 = Sunday … 6 = Saturday'),
-  shift: z.enum(['opening', 'mid', 'closing']),
-})
+          <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
+          <div class="step">Create lib/db/neon.ts</div>
+<pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
+import { neon } from '@neondatabase/serverless'
+import type { Assignment, Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
+import { standingKey, type Repository } from './repository'
 
-export function createCoverTools(repo: Repository) {
+// Dates are selected as text, so the driver never builds a JavaScript Date in the server's time zone.
+export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Repository {
+  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Run `vercel env pull`.')
+  const sql = neon(databaseUrl)
+
   return {
-    // Read-only. The rules decide who may take a shift; nothing is saved.
-    findCover: tool({
-      description:
-        'For a shift that just opened, such as a sick call, list the staff who can legally ' +
-        'take it, fewest shifts first. Give the day and the shift. Nothing is saved.',
-      inputSchema: z.object({ weekStart, ...slot.shape }),
-      execute: async ({ weekStart, day, shift }) =&gt; {
-        const schedule = await repo.getSchedule(weekStart)
-        const out = schedule?.assignments.find((a) =&gt; a.day === day &amp;&amp; a.shift === shift)
-        if (!schedule || !out) {
-          return { candidates: [], reason: 'Nobody is assigned to that shift in a saved week.' }
-        }
-        const eligible = coverCandidates(schedule, out, await ruleContext(repo, weekStart))
-        return { candidates: eligible.map((e) =&gt; ({ employeeId: e.id, name: e.name })) }
-      },
-    }),
+    async listStaff() {
+      const rows = (await sql`SELECT id, name, kind, key_holder, max_shifts FROM employees ORDER BY name`) as {
+        id: string
+        name: string
+        kind: Employee['kind']
+        key_holder: boolean
+        max_shifts: number
+      }[]
+      return rows.map((r) =&gt; ({ id: r.id, name: r.name, kind: r.kind, keyHolder: r.key_holder, maxShiftsPerWeek: r.max_shifts }))
+    },
 
-    // Dry run for a trade, like proposeSchedule: it returns the swapped week and
-    // the violations, and saves nothing.
-    proposeSwap: tool({
-      description:
-        'Check a trade in which the people on two shifts of a saved week swap places. ' +
-        'Returns the violations and the swapped week. Nothing is saved.',
-      inputSchema: z.object({ weekStart, first: slot, second: slot }),
-      execute: async ({ weekStart, first, second }) =&gt; {
-        const a = first as Slot // Zod checks the range; this narrows `number` to `Day`.
-        const b = second as Slot
-        const schedule = await repo.getSchedule(weekStart)
-        const held = (s: Slot) =&gt;
-          schedule?.assignments.some((x) =&gt; x.day === s.day &amp;&amp; x.shift === s.shift) ?? false
-        if (!schedule || !held(a) || !held(b)) {
-          return { valid: false, violations: [], reason: 'Both shifts need someone assigned in a saved week.' }
-        }
-        const week = swapShifts(schedule, a, b)
-        const violations = validateSchedule(week, await ruleContext(repo, weekStart))
-        return { valid: violations.length === 0, violations, week }
-      },
-    }),
+    async saveEmployee(e) {
+      await sql`
+        INSERT INTO employees (id, name, kind, key_holder, max_shifts)
+        VALUES (${e.id}, ${e.name}, ${e.kind}, ${e.keyHolder}, ${e.maxShiftsPerWeek})
+        ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, kind = EXCLUDED.kind,
+          key_holder = EXCLUDED.key_holder, max_shifts = EXCLUDED.max_shifts`
+    },
+
+    async listStanding() {
+      const rows = (await sql`SELECT employee_id, weekday, shifts FROM standing_rules`) as {
+        employee_id: string
+        weekday: number
+        shifts: ShiftType[] | null
+      }[]
+      return rows.map(
+        (r): StandingRule =&gt; ({
+          employeeId: r.employee_id,
+          day: r.weekday as Day,
+          ...(r.shifts ? { shifts: r.shifts } : {}),
+        }),
+      )
+    },
+
+    async addStanding(rule) {
+      await sql`INSERT INTO standing_rules (employee_id, weekday, shifts) VALUES (${rule.employeeId}, ${rule.day}, ${rule.shifts ?? null})`
+    },
+
+    async removeStanding(employeeId, day, shifts) {
+      await sql`
+        DELETE FROM standing_rules
+        WHERE employee_id = ${employeeId} AND weekday = ${day}
+          AND COALESCE(array_to_string(shifts, ','), 'all') = ${standingKey(shifts)}`
+    },
+
+    async listHolidays(from, to) {
+      const rows = (await sql`SELECT date::text AS date, name, shifts FROM holidays WHERE date BETWEEN ${from} AND ${to}`) as {
+        date: string
+        name: string
+        shifts: ShiftType[]
+      }[]
+      return rows.map((r): Holiday =&gt; ({ date: r.date, name: r.name, shifts: r.shifts }))
+    },
+
+    async saveHoliday(h) {
+      await sql`
+        INSERT INTO holidays (date, name, shifts) VALUES (${h.date}, ${h.name}, ${h.shifts})
+        ON CONFLICT (date) DO UPDATE SET name = EXCLUDED.name, shifts = EXCLUDED.shifts`
+    },
+
+    async deleteHoliday(date) {
+      await sql`DELETE FROM holidays WHERE date = ${date}`
+    },
+
+    async listTimeOff(from, to) {
+      const rows = (await sql`
+        SELECT employee_id, from_date::text AS from_date, to_date::text AS to_date, reason
+        FROM time_off WHERE to_date &gt;= ${from} AND from_date &lt;= ${to}`) as {
+        employee_id: string
+        from_date: string
+        to_date: string
+        reason: string | null
+      }[]
+      return rows.map(
+        (r): TimeOff =&gt; ({
+          employeeId: r.employee_id,
+          from: r.from_date,
+          to: r.to_date,
+          ...(r.reason ? { reason: r.reason } : {}),
+        }),
+      )
+    },
+
+    // Each leave gets its own id, so two leaves that start on the same day are both kept.
+    async addTimeOff(t) {
+      await sql`
+        INSERT INTO time_off (id, employee_id, from_date, to_date, reason)
+        VALUES (${randomUUID()}, ${t.employeeId}, ${t.from}, ${t.to}, ${t.reason ?? null})`
+    },
+
+    // Oldest first: the latest absence on a shift is the one that opened it.
+    async listSickCalls(from, to) {
+      const rows = (await sql`
+        SELECT id, employee_id, date::text AS date, shift, reason FROM sick_calls
+        WHERE date BETWEEN ${from} AND ${to}
+        ORDER BY recorded_at`) as {
+        id: string
+        employee_id: string
+        date: string
+        shift: ShiftType | null
+        reason: string | null
+      }[]
+      return rows.map(
+        (r): SickCall =&gt; ({
+          id: r.id,
+          employeeId: r.employee_id,
+          date: r.date,
+          ...(r.shift ? { shift: r.shift } : {}),
+          ...(r.reason ? { reason: r.reason } : {}),
+        }),
+      )
+    },
+
+    async addSickCall(s) {
+      await sql`
+        INSERT INTO sick_calls (id, employee_id, date, shift, reason)
+        VALUES (${s.id}, ${s.employeeId}, ${s.date}, ${s.shift ?? null}, ${s.reason ?? null})
+        ON CONFLICT (id) DO NOTHING`
+    },
+
+    async listRequests(status) {
+      const rows = status
+        ? await sql`
+            SELECT id, employee_id, kind, from_date::text AS from_date, to_date::text AS to_date, note, status
+            FROM requests WHERE status = ${status} ORDER BY from_date`
+        : await sql`
+            SELECT id, employee_id, kind, from_date::text AS from_date, to_date::text AS to_date, note, status
+            FROM requests ORDER BY from_date`
+      return (rows as RequestRow[]).map(toRequest)
+    },
+
+    async getRequest(id) {
+      const [row] = (await sql`
+        SELECT id, employee_id, kind, from_date::text AS from_date, to_date::text AS to_date, note, status
+        FROM requests WHERE id = ${id}`) as RequestRow[]
+      return row ? toRequest(row) : null
+    },
+
+    async saveRequest(r) {
+      await sql`
+        INSERT INTO requests (id, employee_id, kind, from_date, to_date, note, status)
+        VALUES (${r.id}, ${r.employeeId}, ${r.kind}, ${r.from}, ${r.to}, ${r.note ?? null}, ${r.status})
+        ON CONFLICT (id) DO UPDATE SET status = EXCLUDED.status`
+    },
+
+    async getSchedule(weekStart) {
+      const [header] = (await sql`SELECT status FROM schedules WHERE week_start = ${weekStart}`) as { status: Schedule['status'] }[]
+      const rows = (await sql`
+        SELECT date::text AS date, shift, employee_id, covered_for FROM assignments
+        WHERE date &gt;= ${weekStart} AND date &lt; (${weekStart}::date + 7)`) as {
+        date: string
+        shift: ShiftType
+        employee_id: string
+        covered_for: string | null
+      }[]
+      if (!header &amp;&amp; rows.length === 0) return null
+      const assignments: Assignment[] = rows.map((r) =&gt; ({
+        date: r.date,
+        shift: r.shift,
+        employeeId: r.employee_id,
+        ...(r.covered_for ? { coveredFor: r.covered_for } : {}),
+      }))
+      return { weekStart, status: header?.status ?? 'draft', assignments }
+    },
+
+    // Replace the whole week in one transaction, so a failed save never leaves half a week behind.
+    async saveSchedule(schedule) {
+      const { weekStart, status, assignments } = schedule
+      await sql.transaction([
+        sql`DELETE FROM assignments WHERE date &gt;= ${weekStart} AND date &lt; (${weekStart}::date + 7)`,
+        ...assignments.map(
+          (a) =&gt; sql`
+            INSERT INTO assignments (date, shift, employee_id, covered_for)
+            VALUES (${a.date}, ${a.shift}, ${a.employeeId}, ${a.coveredFor ?? null})`,
+        ),
+        sql`
+          INSERT INTO schedules (week_start, status) VALUES (${weekStart}, ${status})
+          ON CONFLICT (week_start) DO UPDATE SET status = EXCLUDED.status`,
+      ])
+    },
+
+    async listSchedules(from, to) {
+      const weeks = (await sql`SELECT week_start::text AS week_start FROM schedules WHERE week_start BETWEEN ${from} AND ${to} ORDER BY week_start`) as {
+        week_start: string
+      }[]
+      const found: Schedule[] = []
+      for (const w of weeks) {
+        const schedule = await this.getSchedule(w.week_start)
+        if (schedule) found.push(schedule)
+      }
+      return found
+    },
+  }
+}
+
+interface RequestRow {
+  id: string
+  employee_id: string
+  kind: Request['kind']
+  from_date: string
+  to_date: string
+  note: string | null
+  status: Request['status']
+}
+
+function toRequest(r: RequestRow): Request {
+  return {
+    id: r.id,
+    employeeId: r.employee_id,
+    kind: r.kind,
+    from: r.from_date,
+    to: r.to_date,
+    ...(r.note ? { note: r.note } : {}),
+    status: r.status,
   }
 }</code></pre>
-          <p><code>findCover</code> only reads. <code>proposeSwap</code> is a dry run, like <code>proposeSchedule</code>. It returns the violations and the swapped week, and it saves nothing. Saving still goes through <code>saveSchedule</code>, which needs the manager's approval.</p>
-          <div class="step">Register the tools in lib/agents/scheduler.ts</div>
-          <p>Import <code>createCoverTools</code> from <code>./tools</code>. Then add <code>...createCoverTools(repo),</code> to the <code>tools</code> object, after <code>...createWriteTools(repo),</code>.</p>
+          <div class="step">Create lib/db/schema.sql</div>
+<pre><code class="language-sql" data-source="lib/db/schema.sql">CREATE TABLE IF NOT EXISTS employees (
+  id          TEXT PRIMARY KEY,
+  name        TEXT NOT NULL,
+  kind        TEXT NOT NULL CHECK (kind IN ('regular', 'on-call')),
+  key_holder  BOOLEAN NOT NULL DEFAULT FALSE,
+  max_shifts  INTEGER NOT NULL CHECK (max_shifts BETWEEN 0 AND 7)
+);
+
+CREATE TABLE IF NOT EXISTS standing_rules (
+  employee_id TEXT NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+  weekday     SMALLINT NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+  shifts      TEXT[]          -- NULL means the whole day
+);
+
+CREATE TABLE IF NOT EXISTS holidays (
+  date        DATE PRIMARY KEY,
+  name        TEXT NOT NULL,
+  shifts      TEXT[] NOT NULL -- an empty list means closed
+);
+
+CREATE TABLE IF NOT EXISTS time_off (
+  id           TEXT PRIMARY KEY,
+  employee_id  TEXT NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+  from_date    DATE NOT NULL,
+  to_date      DATE NOT NULL CHECK (to_date &gt;= from_date),
+  reason       TEXT
+);
+
+CREATE TABLE IF NOT EXISTS sick_calls (
+  id           TEXT PRIMARY KEY,
+  employee_id  TEXT NOT NULL REFERENCES employees(id),
+  date         DATE NOT NULL,
+  shift        TEXT CHECK (shift IN ('opening', 'mid', 'closing')),
+  reason       TEXT,
+  recorded_at  TIMESTAMP NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS requests (
+  id           TEXT PRIMARY KEY,
+  employee_id  TEXT NOT NULL REFERENCES employees(id),
+  kind         TEXT NOT NULL CHECK (kind IN ('pto', 'sick')),
+  from_date    DATE NOT NULL,
+  to_date      DATE NOT NULL CHECK (to_date &gt;= from_date),
+  note         TEXT,
+  status       TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected'))
+);
+
+CREATE TABLE IF NOT EXISTS schedules (
+  week_start  DATE PRIMARY KEY CHECK (EXTRACT(DOW FROM week_start) = 0),
+  status      TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published'))
+);
+
+CREATE TABLE IF NOT EXISTS assignments (
+  date         DATE NOT NULL,
+  shift        TEXT NOT NULL CHECK (shift IN ('opening', 'mid', 'closing')),
+  employee_id  TEXT NOT NULL REFERENCES employees(id),
+  covered_for  TEXT REFERENCES employees(id),
+  PRIMARY KEY (date, shift)
+);</code></pre>
+          <p>The schema accepts only the kinds and statuses the code uses. A week starts on a Sunday, and each date and shift has one assignment.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>Teach the agent the two procedures</h2>
+        <h2>Choose the store</h2>
         <div class="section-content">
-          <div class="step">Add the procedures to lib/agents/scheduler.ts</div>
-<pre><code class="language-ts" data-source="lib/agents/scheduler.ts#cover-procedures">// Two requests that change one shift. The agent reads the rules; the manager
-// makes the calls and approves the save.
-const COVER_PROCEDURES = `To cover a sick call:
-1. Call findCover with the day and shift. It lists who can legally take it.
-2. Tell the manager who to contact, in the order listed.
-3. When the manager names someone, call getSchedule, put that person in the
-   shift, and call proposeSchedule with all 21 shifts. Then call saveSchedule.
+          <div class="step">Create lib/db/index.ts</div>
+<pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
+import { createNeonRepository } from './neon'
+import { createMemoryRepository } from './repository'
+import type { Repository } from './repository'
 
-To trade two shifts:
-1. Call proposeSwap with the two shifts.
-2. If it returns violations, tell the manager which rule the trade breaks.
-3. If it returns valid, call proposeSchedule with its week. Then call saveSchedule.`</code></pre>
-          <p>The constant sits outside the <code>instructions</code> template. In the instructions, put <code>${COVER_PROCEDURES}</code> after the five numbered steps. The model reads both procedures on every run. No eval covers this flow yet.</p>
-        </div>
-      </div>
+export { standingKey } from './repository'
 
-      <div class="section">
-        <h2>Test a sick call and a trade</h2>
-        <div class="section-content">
-          <div class="step">Create tests/cover.test.ts</div>
-<pre><code class="language-ts" data-source="tests/cover.test.ts">import { describe, expect, it } from 'vitest'
-import { coverCandidates, swapShifts } from '@/lib/cover'
-import { validateSchedule } from '@/lib/rules'
-import { ctx, validSchedule } from './fixtures'
+// Without DATABASE_URL the app keeps its data in memory, seeded from lib/seed.ts, for development.
+// Restarting the server resets it. Production must set DATABASE_URL: the app won't start without it.
+let memory: Repository | undefined
 
-describe('coverCandidates', () =&gt; {
-  it('lists only people who can legally take the shift, fewest shifts first', () =&gt; {
-    const schedule = validSchedule()
-    // Dylan has Wednesday closing. Violet is already on Wednesday mid, Joel on
-    // Wednesday opening, and Melissa and Johnny are not key holders.
-    const out = schedule.assignments.find((a) =&gt; a.day === 3 &amp;&amp; a.shift === 'closing')!
+export function getRepository(): Repository {
+  if (process.env.DATABASE_URL) return createNeonRepository(process.env.DATABASE_URL)
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('DATABASE_URL is not set. The in-memory store is for development only.')
+  }
+  memory ??= createMemoryRepository({ staff: STAFF, standing: STANDING, holidays: HOLIDAYS })
+  return memory
+}</code></pre>
+          <div class="step">Create lib/context.ts</div>
+<pre><code class="language-ts" data-source="lib/context.ts">import { addDays } from './dates'
+import type { Repository } from './db/repository'
+import type { RuleContext } from './rules'
+import type { Schedule } from './types'
 
-    const ids = coverCandidates(schedule, out, ctx).map((e) =&gt; e.id)
-    expect(ids).toEqual(['billy', 'marcus', 'alvin'])
-  })
-})
-
-describe('swapShifts', () =&gt; {
-  it('a trade that keeps every rule passes', () =&gt; {
-    // Melissa and Violet swap Friday and Saturday mid.
-    const swapped = swapShifts(validSchedule(), { day: 5, shift: 'mid' }, { day: 6, shift: 'mid' })
-    expect(validateSchedule(swapped, ctx)).toEqual([])
-  })
-
-  it('a trade that breaks a standing rule is caught', () =&gt; {
-    // Johnny takes Monday opening and Marcus takes Sunday mid. Marcus can't work Sundays.
-    const swapped = swapShifts(validSchedule(), { day: 0, shift: 'mid' }, { day: 1, shift: 'opening' })
-    expect(validateSchedule(swapped, ctx)).toContainEqual(
-      expect.objectContaining({ rule: 'unavailable', employeeId: 'marcus' }),
-    )
-  })
-})</code></pre>
-          <p>The first test covers Dylan's Wednesday closing. Violet and Joel already work that Wednesday, and Melissa and Johnny are not key holders. The expected list is Billy, then Marcus, then Alvin. The two swap tests show one trade that passes and one that breaks a standing rule.</p>
-          <div class="step">Add a sick-call test to tests/agent.test.ts</div>
-<pre><code class="language-ts" data-source="tests/agent.test.ts#sick-call-test">it('finds cover for a sick call and stops for approval before saving', async () =&gt; {
-  const store = createMemoryRepository({
-    staff: STAFF,
-    unavailability: UNAVAILABILITY,
-    schedules: [validSchedule()],
-  })
-  // Dylan is out on Wednesday closing. Alvin covers it, and Alvin has room for a fifth shift.
-  const cover = withAssignment(validSchedule(), 3, 'closing', 'alvin')
-  const { model, calls } = scriptedModel([
-    { toolCalls: [{ toolName: 'findCover', input: { weekStart: WEEK, day: 3, shift: 'closing' } }] },
-    { toolCalls: [{ toolName: 'proposeSchedule', input: cover }] },
-    { toolCalls: [{ toolName: 'saveSchedule', input: cover }] },
+// Everything the rules need for one week: the staff, the standing rules, the dated records,
+// and the closings at the end of the week before, which bind the first morning of this week.
+export async function loadContext(repo: Repository, weekStart: string): Promise&lt;RuleContext&gt; {
+  const to = addDays(weekStart, 6)
+  const lastDayBefore = addDays(weekStart, -1)
+  const [staff, standing, timeOff, sickCalls, holidays, previous] = await Promise.all([
+    repo.listStaff(),
+    repo.listStanding(),
+    repo.listTimeOff(weekStart, to),
+    repo.listSickCalls(weekStart, to),
+    repo.listHolidays(weekStart, to),
+    repo.getSchedule(addDays(weekStart, -7)),
   ])
-  const agent = createSchedulingAgent({ repo: store, today: TODAY, model })
-  const result = await agent.generate({ prompt: 'Dylan is sick Wednesday closing.' })
+  const previousClosings = (previous?.assignments ?? [])
+    .filter((a) =&gt; a.date === lastDayBefore &amp;&amp; a.shift === 'closing')
+    .map((a) =&gt; a.employeeId)
+  return { staff, standing, timeOff, sickCalls, holidays, previousClosings }
+}
 
-  expect(lastToolResult(calls[1])).toMatchObject({
-    type: 'json',
-    value: { candidates: expect.arrayContaining([{ employeeId: 'alvin', name: 'Alvin' }]) },
+// The saved week, or an empty draft.
+export async function loadSchedule(repo: Repository, weekStart: string): Promise&lt;Schedule&gt; {
+  return (await repo.getSchedule(weekStart)) ?? { weekStart, status: 'draft', assignments: [] }
+}</code></pre>
+          <p><code>loadContext</code> gathers everything the rules need for a week in one call. <code>loadSchedule</code> returns the saved week, or an empty draft.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Signing in</h2>
+        <div class="section-content">
+          <p>The manager signs in with the password from <code>.env.local</code>. The browser keeps a hash of the password in a cookie. Every manager page and action checks the cookie before it runs. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
+          <div class="step">Create lib/auth.ts</div>
+<pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, timingSafeEqual } from 'node:crypto'
+import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
+
+export const MANAGER_COOKIE = 'fabulosa-manager'
+
+function digest(text: string): Buffer {
+  return createHash('sha256').update(text).digest()
+}
+
+// The cookie holds a hash of the password, never the password itself.
+// With no MANAGER_PASSWORD set, nobody can sign in.
+export function managerToken(password = process.env.MANAGER_PASSWORD): string | null {
+  if (!password) return null
+  return digest(password).toString('hex')
+}
+
+// Compares in constant time, so a wrong guess takes as long as the right one would.
+export function passwordMatches(input: string, password = process.env.MANAGER_PASSWORD): boolean {
+  if (!password) return false
+  return timingSafeEqual(digest(input), digest(password))
+}
+
+export function isManagerToken(value: string | undefined): boolean {
+  const token = managerToken()
+  if (!token || !value || value.length !== token.length) return false
+  return timingSafeEqual(Buffer.from(value), Buffer.from(token))
+}
+
+// Call at the top of every manager page and every manager action.
+export async function requireManager(): Promise&lt;void&gt; {
+  const jar = await cookies()
+  if (!isManagerToken(jar.get(MANAGER_COOKIE)?.value)) redirect('/login')
+}</code></pre>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Optional: create the tables in Neon</h2>
+        <div class="section-content">
+          <div class="step">Create scripts/setup-db.ts</div>
+<pre><code class="language-ts" data-source="scripts/setup-db.ts">// Create the tables and load the starting staff, standing rules, and holidays.
+// Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
+// Safe to run again: it adds missing rows and never overwrites a manager's edits.
+import { readFile } from 'node:fs/promises'
+import { neon } from '@neondatabase/serverless'
+import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
+
+const url = process.env.DATABASE_URL
+if (!url) {
+  console.error('DATABASE_URL is not set. Run `vercel env pull .env.local` first.')
+  process.exit(1)
+}
+const sql = neon(url)
+
+const schema = await readFile(new URL('../lib/db/schema.sql', import.meta.url), 'utf8')
+for (const statement of schema.split(';').map((s) =&gt; s.replace(/--.*$/gm, '').trim()).filter(Boolean)) {
+  await sql.query(statement)
+}
+
+// The standing rules load only into an empty table, so a re-run keeps the manager's rules.
+const [{ count }] = (await sql`SELECT COUNT(*)::int AS count FROM standing_rules`) as { count: number }[]
+
+await sql.transaction([
+  ...STAFF.map(
+    (e) =&gt; sql`
+      INSERT INTO employees (id, name, kind, key_holder, max_shifts)
+      VALUES (${e.id}, ${e.name}, ${e.kind}, ${e.keyHolder}, ${e.maxShiftsPerWeek})
+      ON CONFLICT (id) DO NOTHING`,
+  ),
+  ...(count === 0
+    ? STANDING.map(
+        (r) =&gt; sql`
+          INSERT INTO standing_rules (employee_id, weekday, shifts)
+          VALUES (${r.employeeId}, ${r.day}, ${r.shifts ?? null})`,
+      )
+    : []),
+  ...HOLIDAYS.map(
+    (h) =&gt; sql`
+      INSERT INTO holidays (date, name, shifts) VALUES (${h.date}, ${h.name}, ${h.shifts})
+      ON CONFLICT (date) DO NOTHING`,
+  ),
+])
+
+console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
+          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. Running it again adds only what is missing, so the manager's edits are kept.</p>
+<pre><code class="language-bash">npm run db:setup</code></pre>
+          <p>The output reports the counts it loaded.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Test the repository</h2>
+        <div class="section-content">
+          <div class="step">Create tests/repository.test.ts</div>
+<pre><code class="language-ts" data-source="tests/repository.test.ts">import { describe, expect, it } from 'vitest'
+import { createMemoryRepository } from '@/lib/db/repository'
+import { loadContext, loadSchedule } from '@/lib/context'
+import { STAFF, STANDING } from '@/lib/seed'
+import { validSchedule, WEEK } from './fixtures'
+
+describe('repository', () =&gt; {
+  it('saves a week and reads it back', async () =&gt; {
+    const repo = createMemoryRepository({ staff: STAFF })
+    await repo.saveSchedule(validSchedule())
+    expect((await repo.getSchedule(WEEK))?.assignments).toHaveLength(21)
   })
-  const approvals = result.finalStep.content.filter((p) =&gt; p.type === 'tool-approval-request')
-  expect(approvals).toHaveLength(1)
-  expect(store.saved).toEqual([])
+
+  it('removes only the standing rule it names', async () =&gt; {
+    const repo = createMemoryRepository({ staff: STAFF, standing: STANDING })
+    await repo.addStanding({ employeeId: 'dylan', day: 2 }) // Tuesday, whole day
+    await repo.removeStanding('dylan', 2, ['closing'])
+    const left = (await repo.listStanding()).filter((r) =&gt; r.employeeId === 'dylan' &amp;&amp; r.day === 2)
+    expect(left).toEqual([{ employeeId: 'dylan', day: 2 }])
+  })
+
+  it('loads an empty draft for a week with nothing saved', async () =&gt; {
+    const repo = createMemoryRepository({ staff: STAFF })
+    expect(await loadSchedule(repo, WEEK)).toEqual({ weekStart: WEEK, status: 'draft', assignments: [] })
+  })
+
+  it('carries the closings of the week before into the context', async () =&gt; {
+    // Alvin closed Saturday 2026-11-21; he can't open Sunday 2026-11-22.
+    const previous = {
+      weekStart: '2026-11-15',
+      status: 'published' as const,
+      assignments: [{ date: '2026-11-21', shift: 'closing' as const, employeeId: 'alvin' }],
+    }
+    const repo = createMemoryRepository({ staff: STAFF, schedules: [previous] })
+    expect((await loadContext(repo, WEEK)).previousClosings).toEqual(['alvin'])
+  })
+
+  it('loads the rule context for a week, including time off that overlaps it', async () =&gt; {
+    const repo = createMemoryRepository({
+      staff: STAFF,
+      timeOff: [{ employeeId: 'joel', from: '2026-11-20', to: '2026-11-23' }],
+    })
+    const ctx = await loadContext(repo, WEEK)
+    expect(ctx.timeOff).toHaveLength(1)
+    expect(ctx.staff).toHaveLength(8)
+  })
 })</code></pre>
-          <p>The scripted model asks for cover, proposes the covered week, and then tries to save. The test checks that Alvin is among the candidates and that the save stops for approval. Nothing is written.</p>
-          <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures. The four new tests are the three in <code>tests/cover.test.ts</code> and the sick-call test.</p>
+          <p>Checkpoint: Vitest reports no failures. Every test so far runs without a database.</p>
         </div>
       </div>
 
     </main>
     <nav class="bottom-nav">
       <a href="part7.html">&larr; Previous</a>
-      <a href="part9.html">Next: Making It Real &rarr;</a>
+      <a href="part9.html">Next: The Manager's Calendar &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

@@ -16,7 +16,7 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part2.html">&larr; Previous</a>
-      <a href="part4.html">Next &rarr;</a>
+      <a href="part4.html">Next: Dates, Hours, and Holidays &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 3</div>
@@ -25,21 +25,30 @@
     <main id="main">
 
       <div class="section">
+        <h2>Check the prerequisites</h2>
+        <div class="section-content">
+          <p>This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, and for the model calls in Part 10.</p>
+          <div class="step">Check the Node version</div>
+<pre><code class="language-bash">node --version</code></pre>
+          <p>Checkpoint: the output is <code>v22.18</code> or later.</p>
+        </div>
+      </div>
+      <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <p>Run this command. The output must be <code>v22.18</code> or later.</p>
-<pre><code class="language-bash">node --version</code></pre>
-          <div class="step">Create the folder and install the packages</div>
-<pre><code class="language-bash">mkdir fabulosa-scheduler &amp;&amp; cd fabulosa-scheduler
-npm init -y
-npm install ai @ai-sdk/react next react react-dom zod @neondatabase/serverless
+          <div class="step">Create the project folder</div>
+<pre><code class="language-bash">mkdir fabulosa-scheduler
+cd fabulosa-scheduler
+npm init -y</code></pre>
+          <div class="step">Install the packages</div>
+<pre><code class="language-bash">npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
-          <p><code>ai</code> provides the agent, the tools, and streaming. <code>@ai-sdk/react</code> provides the <code>useChat</code> hook. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types.</p>
+          <p><code>ai</code> gives you the agent loop and the model calls. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
-          <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here. The two <code>snippets</code> scripts run the tutorial's maintenance tool from the app repository. Leave them in place; you won't run them while you build.</p>
+          <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here. The <code>snippets</code> scripts keep this tutorial in step with the app. They are maintainer tools, and you won't run them while you build.</p>
 <pre><code class="language-json" data-source="package.json">{
-  "name": "fabulosa-scheduling-agent",
+  "name": "fabulosa-scheduler",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -53,12 +62,10 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:setup": "node --env-file-if-exists=.env.local scripts/setup-db.ts",
-    "eval": "vitest run --config vitest.evals.config.ts",
     "snippets": "node scripts/snippets.ts",
     "snippets:check": "node scripts/snippets.ts --check"
   },
   "dependencies": {
-    "@ai-sdk/react": "^4.0.181",
     "@neondatabase/serverless": "^1.2.1",
     "ai": "^7.0.177",
     "next": "^16.4.6",
@@ -75,10 +82,9 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "vitest": "^5.1.1"
   }
 }</code></pre>
-          <p><code>"type": "module"</code> lets Node run the TypeScript scripts in <code>scripts/</code> directly. Node strips the types when it loads a file, so the scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]</p>
+          <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]</p>
         </div>
       </div>
-
       <div class="section">
         <h2>Configure TypeScript, Next.js, and Vitest</h2>
         <div class="section-content">
@@ -125,13 +131,14 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "node_modules"
   ]
 }</code></pre>
-          <p>The <code>@/*</code> path lets any file import from the project root, such as <code>@/lib/rules</code>. Next.js adds some of these settings itself the first time it builds. The file above already includes them, so it matches the app's.</p>
-          <div class="step">Create next.config.ts and vitest.config.ts</div>
+          <p>The <code>@/*</code> path lets any file import from the project root, such as <code>@/lib/rules</code>. Next.js adds some of these settings itself the first time it builds. The file above already includes them.</p>
+          <div class="step">Create next.config.ts</div>
 <pre><code class="language-ts" data-source="next.config.ts">import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {}
 
 export default nextConfig</code></pre>
+          <div class="step">Create vitest.config.ts</div>
 <pre><code class="language-ts" data-source="vitest.config.ts">import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
@@ -143,7 +150,7 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
   },
 })</code></pre>
-          <p>Vitest needs the same <code>@</code> alias as TypeScript. It runs the tests in <code>tests/</code>. The evals in Part 9 have their own config, so <code>npm test</code> never calls a real model.</p>
+          <p>Vitest needs the same <code>@</code> alias as TypeScript. It runs the tests in <code>tests/</code>.</p>
           <div class="step">Create .gitignore</div>
 <pre><code class="language-plaintext" data-source=".gitignore">node_modules/
 .next/
@@ -153,26 +160,26 @@ next-env.d.ts
 *.tsbuildinfo</code></pre>
         </div>
       </div>
-
       <div class="section">
-        <h2>Link Vercel, add Neon, pull the environment</h2>
+        <h2>Set the manager password</h2>
         <div class="section-content">
-          <p>The app needs two things from Vercel: a Postgres connection string and access to the AI Gateway. Neither goes in your code.</p>
+          <p>The manager signs in with one password. The app keeps a hash of it in the browser, never the password itself. Part 9 needs it, so set it now.</p>
+          <div class="step">Create .env.local</div>
+          <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
+<pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
+          <p>Checkpoint: <code>.env.local</code> has a <code>MANAGER_PASSWORD</code> line. The optional section below adds more lines; keep this one.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Optional: Vercel, the AI Gateway, and Neon</h2>
+        <div class="section-content">
+          <p>The calendar runs without this section. Skip it to keep the data in memory and to skip model calls. You need it for a database that survives a restart, and for the review page in Part 10.</p>
+          <p>The app calls models through the Vercel AI Gateway. It needs a token from Vercel, and it doesn't need a provider key in your code.</p>
+          <div class="step">Install the Vercel CLI</div>
+<pre><code class="language-bash">npm install -g vercel</code></pre>
           <div class="step">Link the folder to a Vercel project</div>
-<pre><code class="language-bash">npm install -g vercel
-vercel link</code></pre>
-          <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder. <code>.gitignore</code> already excludes that folder.</p>
-          <div class="step">Add a Neon database</div>
-          <ol>
-            <li>In the Vercel dashboard, open your project.</li>
-            <li>Open the database options for the project, under <strong>Storage</strong> or <strong>Marketplace</strong>.</li>
-            <li>Create a Neon Postgres database connected to the project. [ASSUMPTION: confirm this menu path; Vercel now offers databases through the Marketplace.]</li>
-          </ol>
-          <p>Vercel adds <code>DATABASE_URL</code> to the project's environment variables. Check that it appears there before you continue.</p>
-          <div class="step">Pull the environment</div>
-<pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>DATABASE_URL</code> and <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key.</p>
-          <p>The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. When the app runs on Vercel, the AI SDK reads the token from the platform, so you don't run this command there. [ASSUMPTION: confirm how the token reaches a deployed app.]</p>
+<pre><code class="language-bash">vercel link</code></pre>
+          <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes.</p>
           <div class="step">Add a card to the AI Gateway</div>
           <p>Add a card before you call a model. Without one, every model call fails with HTTP 403 and the error type <code>customer_verification_required</code>. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]</p>
           <ol>
@@ -180,89 +187,25 @@ vercel link</code></pre>
             <li>Add a card.</li>
           </ol>
           <p>Adding a card also unlocks the gateway's free credits. [ASSUMPTION: confirm the free credits before publishing.]</p>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2>Create the tables</h2>
-        <div class="section-content">
-          <div class="step">Create lib/db/schema.sql</div>
-<pre><code class="language-sql" data-source="lib/db/schema.sql#schema">CREATE TABLE IF NOT EXISTS employees (
-  id                  TEXT PRIMARY KEY,
-  name                TEXT NOT NULL,
-  kind                TEXT NOT NULL CHECK (kind IN ('regular', 'on-call')),
-  key_holder          BOOLEAN NOT NULL DEFAULT FALSE,
-  max_shifts_per_week INTEGER NOT NULL CHECK (max_shifts_per_week BETWEEN 0 AND 7)
-);
-
-CREATE TABLE IF NOT EXISTS unavailability (
-  employee_id TEXT NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
-  day         SMALLINT NOT NULL CHECK (day BETWEEN 0 AND 6),
-  shifts      TEXT[]          -- NULL means the whole day
-);
-
-CREATE TABLE IF NOT EXISTS time_off (
-  employee_id TEXT NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
-  date        DATE NOT NULL,
-  reason      TEXT,
-  PRIMARY KEY (employee_id, date)
-);
-
-CREATE TABLE IF NOT EXISTS assignments (
-  week_start  DATE NOT NULL CHECK (EXTRACT(DOW FROM week_start) = 0),
-  day         SMALLINT NOT NULL CHECK (day BETWEEN 0 AND 6),
-  shift       TEXT NOT NULL CHECK (shift IN ('opening', 'mid', 'closing')),
-  employee_id TEXT NOT NULL REFERENCES employees(id),
-  PRIMARY KEY (week_start, day, shift)
-);</code></pre>
-          <p>The schema enforces what it can. <code>CHECK</code> constraints reject a week start that isn't a Sunday and a shift that doesn't exist. The primary key on <code>assignments</code> allows one person per shift. Rules that span more than one row, such as weekly limits and availability, belong in <code>validateSchedule</code> (Part 4).</p>
-          <div class="step">Create scripts/setup-db.ts</div>
-          <p>This script creates the tables and loads the staff. It imports <code>lib/seed.ts</code>, which you create in Part 4. Don't run the script yet; Part 4 runs it.</p>
-<pre><code class="language-ts" data-source="scripts/setup-db.ts">// Create the tables and load the staff.
-// Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
-import { readFile } from 'node:fs/promises'
-import { neon } from '@neondatabase/serverless'
-import { STAFF, UNAVAILABILITY } from '../lib/seed.ts'
-
-const url = process.env.DATABASE_URL
-if (!url) {
-  console.error('DATABASE_URL is not set. Run `vercel env pull .env.local` first.')
-  process.exit(1)
-}
-const sql = neon(url)
-
-const schema = await readFile(new URL('../lib/db/schema.sql', import.meta.url), 'utf8')
-for (const statement of schema.split(';').map((s) =&gt; s.replace(/--.*$/gm, '').trim()).filter(Boolean)) {
-  await sql.query(statement)
-}
-
-await sql.transaction([
-  ...STAFF.map(
-    (e) =&gt; sql`
-      INSERT INTO employees (id, name, kind, key_holder, max_shifts_per_week)
-      VALUES (${e.id}, ${e.name}, ${e.kind}, ${e.keyHolder}, ${e.maxShiftsPerWeek})
-      ON CONFLICT (id) DO UPDATE SET
-        name = EXCLUDED.name, kind = EXCLUDED.kind,
-        key_holder = EXCLUDED.key_holder, max_shifts_per_week = EXCLUDED.max_shifts_per_week`,
-  ),
-  sql`DELETE FROM unavailability`,
-  ...UNAVAILABILITY.map(
-    (u) =&gt; sql`
-      INSERT INTO unavailability (employee_id, day, shifts)
-      VALUES (${u.employeeId}, ${u.day}, ${u.shifts ?? null})`,
-  ),
-])
-
-console.log(`Loaded ${STAFF.length} employees and ${UNAVAILABILITY.length} standing constraints.`)</code></pre>
-          <p>The script runs every insert in one transaction. Each employee upsert replaces its row, so running the script twice leaves the same data.</p>
-          <p>Checkpoint: the project has <code>lib/db/schema.sql</code>, <code>scripts/setup-db.ts</code>, and a <code>.env.local</code> with <code>DATABASE_URL</code>. You haven't run the script yet.</p>
+          <div class="step">Create a Neon database</div>
+          <ol>
+            <li>In the Vercel dashboard, open your project.</li>
+            <li>Open the database options for the project, under <strong>Storage</strong> or <strong>Marketplace</strong>.</li>
+            <li>Create a Neon Postgres database connected to the project. [ASSUMPTION: confirm this menu path; Vercel now offers databases through the Marketplace.]</li>
+          </ol>
+          <p>Use a new, empty database. The tables from an earlier version of this app have different columns.</p>
+          <div class="step">Pull the environment</div>
+<pre><code class="language-bash">vercel env pull .env.local</code></pre>
+          <p>This writes <code>VERCEL_OIDC_TOKEN</code> and, if you created the database, <code>DATABASE_URL</code> to <code>.env.local</code>. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]</p>
+          <p>The pull overwrites <code>.env.local</code>. If <code>MANAGER_PASSWORD</code> is gone afterward, add that line back.</p>
+          <p>Checkpoint: <code>.env.local</code> has <code>VERCEL_OIDC_TOKEN</code>, and <code>DATABASE_URL</code> if you created the database.</p>
         </div>
       </div>
 
     </main>
     <nav class="bottom-nav">
       <a href="part2.html">&larr; Previous</a>
-      <a href="part4.html">Next: Data and Rules &rarr;</a>
+      <a href="part4.html">Next: Dates, Hours, and Holidays &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

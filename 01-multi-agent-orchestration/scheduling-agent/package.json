@@ -1,5 +1,5 @@
 {
-  "name": "fabulosa-scheduling-agent",
+  "name": "fabulosa-scheduler",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -13,12 +13,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:setup": "node --env-file-if-exists=.env.local scripts/setup-db.ts",
-    "eval": "vitest run --config vitest.evals.config.ts",
     "snippets": "node scripts/snippets.ts",
     "snippets:check": "node scripts/snippets.ts --check"
   },
   "dependencies": {
-    "@ai-sdk/react": "^4.0.181",
     "@neondatabase/serverless": "^1.2.1",
     "ai": "^7.0.177",
     "next": "^16.4.6",
