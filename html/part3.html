@@ -82,7 +82,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "vitest": "^5.1.1"
   }
 }</code></pre>
-          <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]</p>
+          <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases label the feature differently, so check the notes for the version you install.</p>
         </div>
       </div>
       <div class="section">
@@ -181,22 +181,22 @@ next-env.d.ts
 <pre><code class="language-bash">vercel link</code></pre>
           <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes.</p>
           <div class="step">Add a card to the AI Gateway</div>
-          <p>Add a card before you call a model. Without one, every model call fails with HTTP 403 and the error type <code>customer_verification_required</code>. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]</p>
+          <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type <code>customer_verification_required</code>. <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. If it persists, try another card, then contact Vercel support.</p>
           <ol>
             <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page.</li>
             <li>Add a card.</li>
           </ol>
-          <p>Adding a card also unlocks the gateway's free credits. [ASSUMPTION: confirm the free credits before publishing.]</p>
+          <p>With a card on file, the gateway's free credit is available. <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request.</p>
           <div class="step">Create a Neon database</div>
           <ol>
-            <li>Sign in to the Neon console and create a project. Pick the US West region nearest Vercel's San Francisco region, sfo1. [ASSUMPTION: confirm the region names against Neon's current list.]</li>
+            <li>Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>. The region can't change after you create the project. <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
             <li>Open the project's Connect dialog and leave connection pooling on.</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
           <p>Use a new, empty database. The tables from an earlier version of this app have different columns. Create the database in Neon, not through a Vercel integration. If the project already has <code>DATABASE_</code> variables from another database, Vercel won't let a second integration use that prefix.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. [ASSUMPTION: confirm which environment the pull reads by default; Production variables may not come with it.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]</p>
+          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.</p>
           <p>The pull overwrites <code>.env.local</code>. If <code>MANAGER_PASSWORD</code> or <code>DATABASE_URL</code> is gone afterward, add those lines back. Add <code>DATABASE_URL</code> by hand, with the connection string from the Neon step.</p>
           <p>Checkpoint: <code>.env.local</code> has <code>VERCEL_OIDC_TOKEN</code>, and <code>DATABASE_URL</code> if you created the database.</p>
         </div>

@@ -196,7 +196,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 }
 ```
 
-`"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]
+`"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -328,16 +328,16 @@ vercel link
 
 **Add a card to the AI Gateway**
 
-Add a card before you call a model. Without one, every model call fails with HTTP 403 and the error type `customer_verification_required`. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]
+Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. If it persists, try another card, then contact Vercel support.
 
 1. In the Vercel dashboard, open your team's **AI Gateway** page.
 2. Add a card.
 
-Adding a card also unlocks the gateway's free credits. [ASSUMPTION: confirm the free credits before publishing.]
+With a card on file, the gateway's free credit is available. [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request.
 
 **Create a Neon database**
 
-1. Sign in to the Neon console and create a project. Pick the US West region nearest Vercel's San Francisco region, sfo1. [ASSUMPTION: confirm the region names against Neon's current list.]
+1. Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`. The region can't change after you create the project. [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
 2. Open the project's Connect dialog and leave connection pooling on.
 3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.
 
@@ -349,7 +349,7 @@ Use a new, empty database. The tables from an earlier version of this app have d
 vercel env pull .env.local
 ```
 
-This writes `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: confirm which environment the pull reads by default; Production variables may not come with it.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]
+This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.
 
 The pull overwrites `.env.local`. If `MANAGER_PASSWORD` or `DATABASE_URL` is gone afterward, add those lines back. Add `DATABASE_URL` by hand, with the connection string from the Neon step.
 
@@ -3356,16 +3356,16 @@ Checkpoint: all three commands finish without errors.
 
 ### Deploy to Vercel
 
-The app deploys from GitHub. Each push to the main branch builds and deploys Production. A deploy from your terminal doesn't work for this layout. The app sits in a subfolder, so a command-line upload from inside that folder fails with a Root Directory error.
+The app deploys from GitHub. Each push to the main branch builds and deploys Production. A deploy from your terminal doesn't work for this layout. The app sits in a subfolder, so a command-line upload from inside that folder fails with a Root Directory error. [Vercel's monorepo guide](https://vercel.com/docs/monorepos) also says to run the CLI from the repository root.
 
 **Deploy the app**
 
-1. Import the repository in the Vercel dashboard. [ASSUMPTION: confirm the import screen's field names.]
-2. Set the Root Directory to the folder that holds the app's `package.json`, such as `01-multi-agent-orchestration/scheduling-agent`.
+1. Import the repository in the Vercel dashboard.
+2. On the import screen, set the Root Directory to the folder that holds the app's `package.json`, such as `01-multi-agent-orchestration/scheduling-agent`. You can change it later in the project's settings.
 3. Create the tables in the new database. Run `npm run db:setup` with `DATABASE_URL` set to its connection string, as Part 8 describes.
 4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production.
 5. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
-6. Open Deployments, choose the latest Production build, and choose Redeploy. [ASSUMPTION: confirm the Redeploy menu label.] Variables reach a deployment only when it's built.
+6. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
 
 Checkpoint: the home page answers, and `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 again against it.
 

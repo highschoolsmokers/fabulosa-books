@@ -340,15 +340,15 @@ npm run build</code></pre>
       <div class="section">
         <h2>Deploy to Vercel</h2>
         <div class="section-content">
-          <p>The app deploys from GitHub. Each push to the main branch builds and deploys Production. A deploy from your terminal doesn't work for this layout. The app sits in a subfolder, so a command-line upload from inside that folder fails with a Root Directory error.</p>
+          <p>The app deploys from GitHub. Each push to the main branch builds and deploys Production. A deploy from your terminal doesn't work for this layout. The app sits in a subfolder, so a command-line upload from inside that folder fails with a Root Directory error. <a href="https://vercel.com/docs/monorepos">Vercel's monorepo guide</a> also says to run the CLI from the repository root.</p>
           <div class="step">Deploy the app</div>
           <ol>
-            <li>Import the repository in the Vercel dashboard. [ASSUMPTION: confirm the import screen's field names.]</li>
-            <li>Set the Root Directory to the folder that holds the app's <code>package.json</code>, such as <code>01-multi-agent-orchestration/scheduling-agent</code>.</li>
+            <li>Import the repository in the Vercel dashboard.</li>
+            <li>On the import screen, set the Root Directory to the folder that holds the app's <code>package.json</code>, such as <code>01-multi-agent-orchestration/scheduling-agent</code>. You can change it later in the project's settings.</li>
             <li>Create the tables in the new database. Run <code>npm run db:setup</code> with <code>DATABASE_URL</code> set to its connection string, as Part 8 describes.</li>
             <li>Open Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
-            <li>Open Deployments, choose the latest Production build, and choose Redeploy. [ASSUMPTION: confirm the Redeploy menu label.] Variables reach a deployment only when it's built.</li>
+            <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.</li>
           </ol>
           <p>Checkpoint: the home page answers, and <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 again against it.</p>
         </div>
