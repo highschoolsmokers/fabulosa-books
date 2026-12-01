@@ -83,7 +83,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
   }
 }</code></pre>
           <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases label the feature differently, so check the notes for the version you install.</p>
-          <p>The <code>snippets</code> and <code>snippets:check</code> scripts belong to the tutorial's own build, so the calendar doesn't use them. Delete those two lines. The <code>db:setup</code> script runs a file that Part 8 creates. After you save this file, run <code>npm install</code> again.</p>
+          <p>The <code>snippets</code> and <code>snippets:check</code> scripts belong to the tutorial's own build, so the calendar doesn't use them. Leave them in place: they run only when you call them, and the file stays valid JSON. The <code>db:setup</code> script runs a file that Part 8 creates. After you save this file, run <code>npm install</code> again.</p>
         </div>
       </div>
       <div class="section">
@@ -194,11 +194,14 @@ next-env.d.ts
             <li>Open the project's Connect dialog and leave connection pooling on.</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
-          <p>Use a new, empty database. The tables from an earlier version of this app have different columns. Create the database in Neon, not through a Vercel integration. If the project already has <code>DATABASE_</code> variables from another database, Vercel won't let a second integration use that prefix.</p>
+          <p>Use a new, empty database. Create the database in Neon, not through a Vercel integration. If the project already has <code>DATABASE_</code> variables from another database, Vercel won't let a second integration use that prefix.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.</p>
-          <p>The pull overwrites <code>.env.local</code>. If <code>MANAGER_PASSWORD</code> or <code>DATABASE_URL</code> is gone afterward, add those lines back. Add <code>DATABASE_URL</code> by hand, with the connection string from the Neon step.</p>
+          <p>The pull overwrites <code>.env.local</code>. If <code>MANAGER_PASSWORD</code> or <code>DATABASE_URL</code> is gone afterward, add those lines back.</p>
+          <div class="step">Add the database URL</div>
+          <p>Open <code>.env.local</code> and add this line, with the connection string from the Neon step:</p>
+<pre><code class="language-bash">DATABASE_URL=paste-the-pooled-connection-string</code></pre>
           <p>Checkpoint: <code>.env.local</code> has <code>VERCEL_OIDC_TOKEN</code>, and <code>DATABASE_URL</code> if you created the database.</p>
         </div>
       </div>

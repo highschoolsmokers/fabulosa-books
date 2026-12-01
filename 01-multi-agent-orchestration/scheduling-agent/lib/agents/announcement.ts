@@ -12,7 +12,7 @@ export interface AnnouncementInput {
   model?: LanguageModel
 }
 
-// The model writes the wording. The code writes each shift line, so the facts come from the calendar.
+// The code puts each shift line into the prompt, and the model writes the draft around them. Nothing checks the copy.
 export async function draftAnnouncement({
   weekStart,
   assignments,

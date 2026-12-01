@@ -16,7 +16,7 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part5.html">&larr; Previous</a>
-      <a href="part7.html">Next: Requests, Sick Days, and Cover &rarr;</a>
+      <a href="part7.html">Next: Requests, Sick Reports, and Cover &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 6</div>
@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>The fill places one person on one slot at a time. It starts with the slot that has the fewest legal candidates, so the hard slots get filled while there is still room. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.</p>
           <p>Every try goes through <code>validateSchedule</code> with <code>complete: false</code>. The fill asks the same rules the checker uses, so it cannot place someone the checker would reject. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.</p>
-          <p>When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never breaks a rule to fill a slot.</p>
+          <p>When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never adds a problem the week did not already have.</p>
           <p>The fill is deterministic. The same inputs give the same week, so the tests can check exact results.</p>
         </div>
       </div>
@@ -181,7 +181,7 @@ describe('fill', () =&gt; {
     const sickCtx = { ...ctx, sickCalls: [{ id: 's1', employeeId: 'dylan', date: '2026-11-25' }] }
     const base = validSchedule().assignments.filter((a) =&gt; !(a.date === '2026-11-25' &amp;&amp; a.shift === 'closing'))
     const ids = candidatesFor({ date: '2026-11-25', shift: 'closing' }, base, WEEK, sickCtx).map((e) =&gt; e.id)
-    // Alvin is out: he opens Thursday, so he can't close Wednesday.
+    // Alvin can't close Wednesday: he opens Thursday, and the rest rule forbids that.
     expect(ids).toEqual(['billy', 'marcus'])
   })
 
@@ -226,7 +226,7 @@ describe('fill', () =&gt; {
     </main>
     <nav class="bottom-nav">
       <a href="part5.html">&larr; Previous</a>
-      <a href="part7.html">Next: Requests, Sick Days, and Cover &rarr;</a>
+      <a href="part7.html">Next: Requests, Sick Reports, and Cover &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

@@ -111,7 +111,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
       <div class="section">
         <h2>The announcement writer</h2>
         <div class="section-content">
-          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar. The model drafts the wording around those lines, and nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
+          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
           <div class="step">Create lib/agents/announcement.ts</div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'
@@ -127,7 +127,7 @@ export interface AnnouncementInput {
   model?: LanguageModel
 }
 
-// The model writes the wording. The code writes each shift line, so the facts come from the calendar.
+// The code puts each shift line into the prompt, and the model writes the draft around them. Nothing checks the copy.
 export async function draftAnnouncement({
   weekStart,
   assignments,
@@ -335,8 +335,8 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
 npm test
 npm run build</code></pre>
           <p>The test run ends with a summary like this:</p>
-<pre><code class="language-plaintext">Test Files  8 passed (8)
-     Tests  57 passed (57)</code></pre>
+<pre><code class="language-plaintext">Test Files  7 passed (7)
+     Tests  43 passed (43)</code></pre>
           <p>Checkpoint: all three commands finish without errors.</p>
         </div>
       </div>
@@ -359,12 +359,12 @@ git push -u origin main</code></pre>
           <ol>
             <li>Import the repository in the Vercel dashboard. [ASSUMPTION: confirm that the import offers the project that <code>vercel link</code> created in Part 3.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
-            <li>Create the tables in the new database. Run <code>npm run db:setup</code> with <code>DATABASE_URL</code> set to its connection string, as Part 8 describes.</li>
+            <li>Create the tables in the new database. Add <code>DATABASE_URL</code> to <code>.env.local</code> (Part 3), then run <code>npm run db:setup</code>, as Part 8 describes.</li>
             <li>Open Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.</li>
           </ol>
-          <p>Checkpoint: the home page answers, and <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 of the second group again against it.</p>
+          <p>Checkpoint: the home page answers, and <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 of Deploy the app again against it.</p>
         </div>
       </div>
       <div class="section">
@@ -381,6 +381,8 @@ git push -u origin main</code></pre>
             <li><strong>Time-off covers.</strong> Approved time off opens its shifts without recording who was out, so those covers are not labelled.</li>
             <li><strong>Concurrent saves.</strong> Two managers editing one week can overwrite each other. The last save wins.</li>
             <li><strong>Undo.</strong> An approval can't be reversed in the app. Put the shifts back by hand.</li>
+            <li><strong>Hand-set covers.</strong> Setting a covered shift by hand clears its "covering" label. Only the fill records covers.</li>
+            <li><strong>Approval writes.</strong> Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.</li>
             <li><strong>Tests.</strong> The tests cover the code in lib/. The pages and server actions have none.</li>
           </ol>
         </div>

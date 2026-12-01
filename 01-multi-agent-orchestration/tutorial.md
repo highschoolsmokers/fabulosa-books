@@ -1,6 +1,6 @@
 # Building a Calendar Scheduler for Fabulosa Books
 
-### A ten-part tutorial: constraints in code, a fill that never breaks a rule, and a calendar the manager publishes. Next.js 16, AI SDK 7, Neon, and AI Gateway.
+### A ten-part tutorial: constraints in code, a fill that checks every placement, and a calendar the manager publishes. Next.js 16, AI SDK 7, Neon, and AI Gateway.
 
 *Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro. The same tutorial is in [`html/`](../html/index.html), and the app it builds is in [`scheduling-agent/`](scheduling-agent/).*
 
@@ -18,7 +18,7 @@ A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s
 
 The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
-Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, we host author readings, an LGBT book club, and co-host a trans book club with Queer A.F., where we provide the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
+Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, we host author readings, an LGBT book club, and co-host a trans book club with Queer A.F., where we provide the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch. [ASSUMPTION: confirm the store's history and the dated events with the store before publishing.]
 
 Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.
 
@@ -34,9 +34,9 @@ Writing the names in was the easy part. Alvin also had to keep in mind everythin
 
 ### What you'll build
 
-You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The calendar fills itself from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.
+You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.
 
-Staff send requests for time off and sick days. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. The calendar records each cover against the person they cover.
+Staff send requests for time off and sick days. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. The fill records each cover against the person it replaces. Setting a covered shift by hand clears that label.
 
 Nothing is published until every shift has one person and no rule is broken. Staff see the published week on a read-only page.
 
@@ -114,7 +114,7 @@ A shift belongs to a date. A holiday closes a particular date, and time off cove
 
 ### Changes after a week is published
 
-A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. Nothing rewrites the whole week.
+A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. Each save writes the whole week in one transaction, so a failed save leaves the old week in place.
 
 ### No chat
 
@@ -202,7 +202,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
 
-The `snippets` and `snippets:check` scripts belong to the tutorial's own build, so the calendar doesn't use them. Delete those two lines. The `db:setup` script runs a file that Part 8 creates. After you save this file, run `npm install` again.
+The `snippets` and `snippets:check` scripts belong to the tutorial's own build, so the calendar doesn't use them. Leave them in place: they run only when you call them, and the file stays valid JSON. The `db:setup` script runs a file that Part 8 creates. After you save this file, run `npm install` again.
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -347,7 +347,7 @@ With a card on file, the gateway's free credit is available. [Vercel's pricing p
 2. Open the project's Connect dialog and leave connection pooling on.
 3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.
 
-Use a new, empty database. The tables from an earlier version of this app have different columns. Create the database in Neon, not through a Vercel integration. If the project already has `DATABASE_` variables from another database, Vercel won't let a second integration use that prefix.
+Use a new, empty database. Create the database in Neon, not through a Vercel integration. If the project already has `DATABASE_` variables from another database, Vercel won't let a second integration use that prefix.
 
 **Pull the environment**
 
@@ -357,7 +357,15 @@ vercel env pull .env.local
 
 This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.
 
-The pull overwrites `.env.local`. If `MANAGER_PASSWORD` or `DATABASE_URL` is gone afterward, add those lines back. Add `DATABASE_URL` by hand, with the connection string from the Neon step.
+The pull overwrites `.env.local`. If `MANAGER_PASSWORD` or `DATABASE_URL` is gone afterward, add those lines back.
+
+**Add the database URL**
+
+Open `.env.local` and add this line, with the connection string from the Neon step:
+
+```bash
+DATABASE_URL=paste-the-pooled-connection-string
+```
 
 Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, and `DATABASE_URL` if you created the database.
 
@@ -1071,7 +1079,7 @@ The fill places one person on one slot at a time. It starts with the slot that h
 
 Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it cannot place someone the checker would reject. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.
 
-When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never breaks a rule to fill a slot.
+When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never adds a problem the week did not already have.
 
 The fill is deterministic. The same inputs give the same week, so the tests can check exact results.
 
@@ -1228,7 +1236,7 @@ describe('fill', () => {
     const sickCtx = { ...ctx, sickCalls: [{ id: 's1', employeeId: 'dylan', date: '2026-11-25' }] }
     const base = validSchedule().assignments.filter((a) => !(a.date === '2026-11-25' && a.shift === 'closing'))
     const ids = candidatesFor({ date: '2026-11-25', shift: 'closing' }, base, WEEK, sickCtx).map((e) => e.id)
-    // Alvin is out: he opens Thursday, so he can't close Wednesday.
+    // Alvin can't close Wednesday: he opens Thursday, and the rest rule forbids that.
     expect(ids).toEqual(['billy', 'marcus'])
   })
 
@@ -1275,11 +1283,11 @@ Checkpoint: Vitest reports no failures. The fill places 21 people in the fixture
 
 ---
 
-## Part 7: Requests, Sick Days, and Cover
+## Part 7: Requests, Sick Reports, and Cover
 
 ### Requests
 
-Staff send two kinds of request. Time off covers a range of dates. A sick report covers one date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.
+Staff send two kinds of request. Time off covers a range of dates. A sick report, the request a staff member sends, covers one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.
 
 A request must fall within one week, from Sunday to Saturday. That keeps each approval to a single schedule.
 
@@ -1409,7 +1417,7 @@ The app reaches storage only through the `Repository` interface. Two versions im
 ```ts
 import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
-// The app reaches storage only through this interface. Tests use the in-memory version; the app uses Neon.
+// The app reaches storage only through this interface. Tests use the in-memory version. The app uses Neon when DATABASE_URL is set, and the in-memory version otherwise.
 export interface Repository {
   listStaff(): Promise<Employee[]>
   saveEmployee(employee: Employee): Promise<void>
@@ -2166,7 +2174,7 @@ Checkpoint: Vitest reports no failures. Every test so far runs without a databas
 
 ### Shared pieces
 
-Four pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.
+These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.
 
 **Create components/Calendar.tsx**
 
@@ -2837,6 +2845,9 @@ export default async function WeekPage({
         renderCell={(slot, assignment) => {
           const others = schedule.assignments.filter((a) => !sameSlot(a, slot))
           const options = candidatesFor(slot, others, weekStart, ctx)
+          // The current person stays in the list even when a rule would now refuse them, so the select shows them.
+          const current = ctx.staff.find((e) => e.id === assignment?.employeeId)
+          const choices = current && !options.some((e) => e.id === current.id) ? [current, ...options] : options
           return (
             <form action={setShift}>
               <input type="hidden" name="weekStart" value={weekStart} />
@@ -2844,7 +2855,7 @@ export default async function WeekPage({
               <input type="hidden" name="shift" value={slot.shift} />
               <select name="employeeId" defaultValue={assignment?.employeeId ?? ''} aria-label="Person for this shift">
                 <option value="">Open</option>
-                {options.map((e) => (
+                {choices.map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.name}
                   </option>
@@ -3100,7 +3111,7 @@ npm run dev
 2. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22. Choose **Fill** to fill the open shifts.
 3. Submit a sick report at `http://localhost:3000/request` for someone scheduled that week, then approve it on the requests page. The approval opens that person's shifts on the week page.
 4. Choose **Fill** again. A cover for a sick day is marked "covering" the person who was out.
-5. Choose **Publish**. The week appears on the home page.
+5. Choose **Publish**. The week appears on the home page while it is within 28 days of today.
 
 Checkpoint: the week page shows no open shifts and the week is published. Without `DATABASE_URL`, a restart of the server resets the data.
 
@@ -3209,7 +3220,7 @@ The reviewer is a subagent: a separate agent with its own short instructions and
 
 ### The announcement writer
 
-After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar. The model drafts the wording around those lines, and nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
+After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
 
 **Create lib/agents/announcement.ts**
 
@@ -3229,7 +3240,7 @@ export interface AnnouncementInput {
   model?: LanguageModel
 }
 
-// The model writes the wording. The code writes each shift line, so the facts come from the calendar.
+// The code puts each shift line into the prompt, and the model writes the draft around them. Nothing checks the copy.
 export async function draftAnnouncement({
   weekStart,
   assignments,
@@ -3467,8 +3478,8 @@ npm run build
 The test run ends with a summary like this:
 
 ```plaintext
-Test Files  8 passed (8)
-     Tests  57 passed (57)
+Test Files  7 passed (7)
+     Tests  43 passed (43)
 ```
 
 Checkpoint: all three commands finish without errors.
@@ -3496,12 +3507,12 @@ The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the co
 
 1. Import the repository in the Vercel dashboard. [ASSUMPTION: confirm that the import offers the project that `vercel link` created in Part 3.]
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
-3. Create the tables in the new database. Run `npm run db:setup` with `DATABASE_URL` set to its connection string, as Part 8 describes.
+3. Create the tables in the new database. Add `DATABASE_URL` to `.env.local` (Part 3), then run `npm run db:setup`, as Part 8 describes.
 4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production.
 5. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
 6. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
 
-Checkpoint: the home page answers, and `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 of the second group again against it.
+Checkpoint: the home page answers, and `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 of Deploy the app again against it.
 
 ### What's left before launch
 
@@ -3516,4 +3527,6 @@ The app is a working core, not a finished product. These gaps are the next work,
 7. **Time-off covers.** Approved time off opens its shifts without recording who was out, so those covers are not labelled.
 8. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
 9. **Undo.** An approval can't be reversed in the app. Put the shifts back by hand.
-10. **Tests.** The tests cover the code in lib/. The pages and server actions have none.
+10. **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
+11. **Approval writes.** Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.
+12. **Tests.** The tests cover the code in lib/. The pages and server actions have none.

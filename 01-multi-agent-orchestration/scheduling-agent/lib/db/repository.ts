@@ -1,6 +1,6 @@
 import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
-// The app reaches storage only through this interface. Tests use the in-memory version; the app uses Neon.
+// The app reaches storage only through this interface. Tests use the in-memory version. The app uses Neon when DATABASE_URL is set, and the in-memory version otherwise.
 export interface Repository {
   listStaff(): Promise<Employee[]>
   saveEmployee(employee: Employee): Promise<void>
