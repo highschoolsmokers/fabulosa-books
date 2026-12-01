@@ -21,6 +21,12 @@ export interface Repository {
   getSchedule(weekStart: string): Promise<Schedule | null>
   saveSchedule(schedule: Schedule): Promise<void>
   listSchedules(from: string, to: string): Promise<Schedule[]>
+  // Manager sign-in. Sessions are kept as hashes. Times are milliseconds since the epoch.
+  createSession(tokenHash: string, expiresAt: number): Promise<void>
+  findSession(tokenHash: string): Promise<number | null>
+  deleteSession(tokenHash: string): Promise<void>
+  recordFailedLogin(): Promise<void>
+  countFailedLogins(since: number): Promise<number>
 }
 
 export interface Seed {
@@ -51,6 +57,8 @@ export function createMemoryRepository(seed: Partial<Seed> = {}): Repository & {
   const requests = new Map((seed.requests ?? []).map((r) => [r.id, r]))
   const schedules = new Map((seed.schedules ?? []).map((s) => [s.weekStart, s]))
   const saved: Schedule[] = []
+  const sessions = new Map<string, number>()
+  const failedLogins: number[] = []
 
   return {
     saved,
@@ -108,6 +116,21 @@ export function createMemoryRepository(seed: Partial<Seed> = {}): Repository & {
     async saveSchedule(schedule) {
       schedules.set(schedule.weekStart, schedule)
       saved.push(schedule)
+    },
+    async createSession(tokenHash, expiresAt) {
+      sessions.set(tokenHash, expiresAt)
+    },
+    async findSession(tokenHash) {
+      return sessions.get(tokenHash) ?? null
+    },
+    async deleteSession(tokenHash) {
+      sessions.delete(tokenHash)
+    },
+    async recordFailedLogin() {
+      failedLogins.push(Date.now())
+    },
+    async countFailedLogins(since) {
+      return failedLogins.filter((t) => t >= since).length
     },
     async listSchedules(from, to) {
       return [...schedules.values()].filter((s) => s.weekStart >= from && s.weekStart <= to)
