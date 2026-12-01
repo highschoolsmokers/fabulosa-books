@@ -540,7 +540,7 @@ export async function requireManager(): Promise&lt;void&gt; {
         </div>
       </div>
       <div class="section">
-        <h2>Create the tables</h2>
+        <h2>Optional: create the tables in Neon</h2>
         <div class="section-content">
           <div class="step">Create scripts/setup-db.ts</div>
 <pre><code class="language-ts" data-source="scripts/setup-db.ts">// Create the tables and load the starting staff, standing rules, and holidays.
@@ -587,7 +587,7 @@ await sql.transaction([
 ])
 
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
-          <p>Run the setup only against the empty database from Part 3. It creates the tables, then loads the starting staff, standing rules, and holidays. Running it again adds only what is missing, so the manager's edits are kept.</p>
+          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. Running it again adds only what is missing, so the manager's edits are kept.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
           <p>The output reports the counts it loaded.</p>
         </div>

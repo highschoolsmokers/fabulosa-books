@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Check the prerequisites</h2>
         <div class="section-content">
-          <p>This part needs Node.js 22.18 or later, a Vercel account and team, and a credit card on the team (see the AI Gateway step below).</p>
+          <p>This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, and for the model calls in Part 10.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
           <p>Checkpoint: the output is <code>v22.18</code> or later.</p>
@@ -36,10 +36,12 @@
       <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <div class="step">Create the folder and install the packages</div>
-<pre><code class="language-bash">mkdir fabulosa-scheduler &amp;&amp; cd fabulosa-scheduler
-npm init -y
-npm install ai next react react-dom zod @neondatabase/serverless
+          <div class="step">Create the project folder</div>
+<pre><code class="language-bash">mkdir fabulosa-scheduler
+cd fabulosa-scheduler
+npm init -y</code></pre>
+          <div class="step">Install the packages</div>
+<pre><code class="language-bash">npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
           <p><code>ai</code> gives you the agent loop and the model calls. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
@@ -80,7 +82,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "vitest": "^5.1.1"
   }
 }</code></pre>
-          <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]</p>
+          <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. [ASSUMPTION: confirm the stability label on nodejs.org; secondary sources disagree.]</p>
         </div>
       </div>
       <div class="section">
@@ -130,12 +132,13 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
   ]
 }</code></pre>
           <p>The <code>@/*</code> path lets any file import from the project root, such as <code>@/lib/rules</code>. Next.js adds some of these settings itself the first time it builds. The file above already includes them.</p>
-          <div class="step">Create next.config.ts and vitest.config.ts</div>
+          <div class="step">Create next.config.ts</div>
 <pre><code class="language-ts" data-source="next.config.ts">import type { NextConfig } from 'next'
 
 const nextConfig: NextConfig = {}
 
 export default nextConfig</code></pre>
+          <div class="step">Create vitest.config.ts</div>
 <pre><code class="language-ts" data-source="vitest.config.ts">import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
@@ -158,12 +161,24 @@ next-env.d.ts
         </div>
       </div>
       <div class="section">
-        <h2>Link Vercel and add the AI Gateway</h2>
+        <h2>Set the manager password</h2>
         <div class="section-content">
+          <p>The manager signs in with one password. The app keeps a hash of it in the browser, never the password itself. Part 9 needs it, so set it now.</p>
+          <div class="step">Create .env.local</div>
+          <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
+<pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
+          <p>Checkpoint: <code>.env.local</code> has a <code>MANAGER_PASSWORD</code> line. The optional section below adds more lines; keep this one.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Optional: Vercel, the AI Gateway, and Neon</h2>
+        <div class="section-content">
+          <p>The calendar runs without this section. Skip it to keep the data in memory and to skip model calls. You need it for a database that survives a restart, and for the review page in Part 10.</p>
           <p>The app calls models through the Vercel AI Gateway. It needs a token from Vercel, and it doesn't need a provider key in your code.</p>
+          <div class="step">Install the Vercel CLI</div>
+<pre><code class="language-bash">npm install -g vercel</code></pre>
           <div class="step">Link the folder to a Vercel project</div>
-<pre><code class="language-bash">npm install -g vercel
-vercel link</code></pre>
+<pre><code class="language-bash">vercel link</code></pre>
           <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes.</p>
           <div class="step">Add a card to the AI Gateway</div>
           <p>Add a card before you call a model. Without one, every model call fails with HTTP 403 and the error type <code>customer_verification_required</code>. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]</p>
@@ -172,12 +187,6 @@ vercel link</code></pre>
             <li>Add a card.</li>
           </ol>
           <p>Adding a card also unlocks the gateway's free credits. [ASSUMPTION: confirm the free credits before publishing.]</p>
-        </div>
-      </div>
-      <div class="section">
-        <h2>Add a database (optional)</h2>
-        <div class="section-content">
-          <p>The app stores its data in Neon when <code>DATABASE_URL</code> is set. Without it, the app keeps its data in memory and starts with the seed data from Part 5. That works only in development: the app refuses to start in production without a database. You can skip this section and come back to it in Part 8.</p>
           <div class="step">Create a Neon database</div>
           <ol>
             <li>In the Vercel dashboard, open your project.</li>
@@ -187,16 +196,9 @@ vercel link</code></pre>
           <p>Use a new, empty database. The tables from an earlier version of this app have different columns.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>DATABASE_URL</code> and <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]</p>
-        </div>
-      </div>
-      <div class="section">
-        <h2>Set the manager password</h2>
-        <div class="section-content">
-          <div class="step">Add a password to .env.local</div>
-          <p>The manager signs in with one password. The app keeps a hash of it in the browser, never the password itself. Add this line to <code>.env.local</code>, with a password you choose. Run this after <code>vercel env pull</code>, because the pull overwrites the file.</p>
-<pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
-          <p>Checkpoint: <code>.env.local</code> has a <code>MANAGER_PASSWORD</code> line, and a <code>DATABASE_URL</code> line if you added the database.</p>
+          <p>This writes <code>VERCEL_OIDC_TOKEN</code> and, if you created the database, <code>DATABASE_URL</code> to <code>.env.local</code>. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]</p>
+          <p>The pull overwrites <code>.env.local</code>. If <code>MANAGER_PASSWORD</code> is gone afterward, add that line back.</p>
+          <p>Checkpoint: <code>.env.local</code> has <code>VERCEL_OIDC_TOKEN</code>, and <code>DATABASE_URL</code> if you created the database.</p>
         </div>
       </div>
 

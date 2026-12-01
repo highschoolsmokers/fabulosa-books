@@ -322,7 +322,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The page needs AI Gateway credentials, so run <code>vercel env pull .env.local</code> first (Part 3). Without them, the model calls fail and the page shows an error.</p>
+          <p>The page needs the AI Gateway from the optional section in Part 3. Without it, the page shows a message. The rest of this part still works.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open a week that has shifts, then choose <strong>Review fairness and draft the announcement</strong>.</p>
         </div>
@@ -330,6 +330,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
       <div class="section">
         <h2>Check the whole app</h2>
         <div class="section-content">
+          <p>These commands don't call the model, so they work without the AI Gateway.</p>
 <pre><code class="language-bash">npm run typecheck
 npm test
 npm run build</code></pre>

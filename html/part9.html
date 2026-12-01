@@ -95,7 +95,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
   )
 }</code></pre>
           <p>The grid takes an optional <code>renderCell</code> function. The manager page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.</p>
-          <div class="step">Create app/layout.tsx and app/globals.css</div>
+          <div class="step">Create app/layout.tsx</div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import './globals.css'
@@ -125,6 +125,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     &lt;/html&gt;
   )
 }</code></pre>
+          <div class="step">Create app/globals.css</div>
 <pre><code class="language-plaintext" data-source="app/globals.css">:root { color-scheme: light dark; font-family: Geist, system-ui, sans-serif; line-height: 1.5; }
 body { margin: 0; }
 header.site { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; border-bottom: 1px solid #8884; }
@@ -666,7 +667,219 @@ export default async function WeekPage({
   )
 }</code></pre>
           <p>Each cell lists the people who can legally take that shift, least-loaded first. Choosing "Open" clears the shift. The page shows the number of open shifts and the problems that block publishing.</p>
-          <p>The requests page, the staff page, and the holidays page follow the same pattern. Their code is in the app repository, in <code>app/manager/requests</code>, <code>app/manager/staff</code>, and <code>app/manager/holidays</code>.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>The other manager pages</h2>
+        <div class="section-content">
+          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures.</p>
+          <div class="step">Create app/manager/requests/page.tsx</div>
+<pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
+import { getRepository } from '@/lib/db'
+import { decideRequest } from '../actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function RequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise&lt;{ notice?: string; error?: string }&gt;
+}) {
+  await requireManager()
+  const { notice, error } = await searchParams
+  const repo = getRepository()
+  const [pending, staff] = await Promise.all([repo.listRequests('pending'), repo.listStaff()])
+  const name = new Map(staff.map((e) =&gt; [e.id, e.name]))
+  return (
+    &lt;&gt;
+      &lt;h1&gt;Requests&lt;/h1&gt;
+      {notice &amp;&amp; &lt;p className="notice"&gt;{notice}&lt;/p&gt;}
+      {error &amp;&amp; &lt;p className="error"&gt;{error}&lt;/p&gt;}
+      {pending.length === 0 &amp;&amp; &lt;p&gt;No requests are waiting.&lt;/p&gt;}
+      &lt;ul&gt;
+        {pending.map((r) =&gt; (
+          &lt;li key={r.id}&gt;
+            &lt;strong&gt;{name.get(r.employeeId)}&lt;/strong&gt;: {r.kind === 'sick' ? 'sick on' : 'time off'} {r.from}
+            {r.kind === 'pto' &amp;&amp; r.to !== r.from ? ` to ${r.to}` : ''}
+            {r.note ? ` (${r.note})` : ''}
+            &lt;form action={decideRequest}&gt;
+              &lt;input type="hidden" name="id" value={r.id} /&gt;
+              &lt;button type="submit" name="decision" value="approve"&gt;
+                Approve
+              &lt;/button&gt;
+              &lt;button type="submit" name="decision" value="reject"&gt;
+                Reject
+              &lt;/button&gt;
+            &lt;/form&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+    &lt;/&gt;
+  )
+}</code></pre>
+          <div class="step">Create app/manager/staff/page.tsx</div>
+<pre><code class="language-tsx" data-source="app/manager/staff/page.tsx">import { requireManager } from '@/lib/auth'
+import { getRepository, standingKey } from '@/lib/db'
+import { DAY_NAMES } from '@/lib/store'
+import { addStanding, removeStanding, saveEmployee } from '../actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function StaffPage({
+  searchParams,
+}: {
+  searchParams: Promise&lt;{ notice?: string; error?: string }&gt;
+}) {
+  await requireManager()
+  const { notice, error } = await searchParams
+  const repo = getRepository()
+  const [staff, standing] = await Promise.all([repo.listStaff(), repo.listStanding()])
+  const name = new Map(staff.map((e) =&gt; [e.id, e.name]))
+  return (
+    &lt;&gt;
+      &lt;h1&gt;Staff and constraints&lt;/h1&gt;
+      {notice &amp;&amp; &lt;p className="notice"&gt;{notice}&lt;/p&gt;}
+      {error &amp;&amp; &lt;p className="error"&gt;{error}&lt;/p&gt;}
+
+      &lt;h2&gt;Limits&lt;/h2&gt;
+      &lt;table&gt;
+        &lt;thead&gt;
+          &lt;tr&gt;
+            &lt;th scope="col"&gt;Name&lt;/th&gt;
+            &lt;th scope="col"&gt;Weekly limit&lt;/th&gt;
+            &lt;th scope="col"&gt;Key holder&lt;/th&gt;
+            &lt;th scope="col"&gt;&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          {staff.map((e) =&gt; (
+            &lt;tr key={e.id}&gt;
+              &lt;td&gt;{e.name}&lt;/td&gt;
+              &lt;td colSpan={3}&gt;
+                &lt;form action={saveEmployee}&gt;
+                  &lt;input type="hidden" name="id" value={e.id} /&gt;
+                  &lt;input type="number" name="maxShifts" min={0} max={7} defaultValue={e.maxShiftsPerWeek} aria-label={`Weekly limit for ${e.name}`} /&gt;
+                  &lt;label&gt;
+                    &lt;input type="checkbox" name="keyHolder" defaultChecked={e.keyHolder} /&gt; Key holder
+                  &lt;/label&gt;
+                  &lt;button type="submit"&gt;Save&lt;/button&gt;
+                &lt;/form&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;
+          ))}
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+
+      &lt;h2&gt;Standing rules&lt;/h2&gt;
+      &lt;p&gt;A standing rule repeats every week. Add one for each day a person can’t work.&lt;/p&gt;
+      &lt;ul&gt;
+        {standing.map((r) =&gt; (
+          &lt;li key={`${r.employeeId}-${r.day}-${standingKey(r.shifts)}`}&gt;
+            {name.get(r.employeeId)} · {DAY_NAMES[r.day]} · {r.shifts ? r.shifts.join(', ') : 'all day'}
+            &lt;form action={removeStanding}&gt;
+              &lt;input type="hidden" name="employeeId" value={r.employeeId} /&gt;
+              &lt;input type="hidden" name="day" value={r.day} /&gt;
+              &lt;input type="hidden" name="shifts" value={standingKey(r.shifts)} /&gt;
+              &lt;button type="submit"&gt;Remove&lt;/button&gt;
+            &lt;/form&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+      &lt;form action={addStanding}&gt;
+        &lt;label&gt;
+          Person
+          &lt;select name="employeeId"&gt;
+            {staff.map((e) =&gt; (
+              &lt;option key={e.id} value={e.id}&gt;
+                {e.name}
+              &lt;/option&gt;
+            ))}
+          &lt;/select&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Day
+          &lt;select name="day"&gt;
+            {DAY_NAMES.map((d, i) =&gt; (
+              &lt;option key={d} value={i}&gt;
+                {d}
+              &lt;/option&gt;
+            ))}
+          &lt;/select&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Shift
+          &lt;select name="shift"&gt;
+            &lt;option value="all"&gt;All day&lt;/option&gt;
+            &lt;option value="opening"&gt;Opening&lt;/option&gt;
+            &lt;option value="mid"&gt;Mid&lt;/option&gt;
+            &lt;option value="closing"&gt;Closing&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/label&gt;
+        &lt;button type="submit"&gt;Add rule&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/&gt;
+  )
+}</code></pre>
+          <div class="step">Create app/manager/holidays/page.tsx</div>
+<pre><code class="language-tsx" data-source="app/manager/holidays/page.tsx">import { requireManager } from '@/lib/auth'
+import { getRepository } from '@/lib/db'
+import { addDays, storeToday } from '@/lib/dates'
+import { deleteHoliday, saveHoliday } from '../actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function HolidaysPage({
+  searchParams,
+}: {
+  searchParams: Promise&lt;{ notice?: string; error?: string }&gt;
+}) {
+  await requireManager()
+  const { notice, error } = await searchParams
+  const today = storeToday()
+  const holidays = await getRepository().listHolidays(addDays(today, -365), addDays(today, 365))
+  return (
+    &lt;&gt;
+      &lt;h1&gt;Holidays&lt;/h1&gt;
+      &lt;p&gt;Uncheck every shift to close the store that day. Uncheck one to drop that shift.&lt;/p&gt;
+      {notice &amp;&amp; &lt;p className="notice"&gt;{notice}&lt;/p&gt;}
+      {error &amp;&amp; &lt;p className="error"&gt;{error}&lt;/p&gt;}
+      &lt;ul&gt;
+        {holidays.map((h) =&gt; (
+          &lt;li key={h.date}&gt;
+            {h.date} · {h.name} · {h.shifts.length === 0 ? 'closed' : h.shifts.join(', ')}
+            &lt;form action={deleteHoliday}&gt;
+              &lt;input type="hidden" name="date" value={h.date} /&gt;
+              &lt;button type="submit"&gt;Remove&lt;/button&gt;
+            &lt;/form&gt;
+          &lt;/li&gt;
+        ))}
+      &lt;/ul&gt;
+      &lt;form action={saveHoliday}&gt;
+        &lt;label&gt;
+          Date
+          &lt;input type="date" name="date" required /&gt;
+        &lt;/label&gt;
+        &lt;label&gt;
+          Name
+          &lt;input name="name" maxLength={60} /&gt;
+        &lt;/label&gt;
+        &lt;fieldset&gt;
+          &lt;legend&gt;Shifts that run&lt;/legend&gt;
+          &lt;label&gt;
+            &lt;input type="checkbox" name="shift" value="opening" defaultChecked /&gt; Opening
+          &lt;/label&gt;
+          &lt;label&gt;
+            &lt;input type="checkbox" name="shift" value="mid" defaultChecked /&gt; Mid
+          &lt;/label&gt;
+          &lt;label&gt;
+            &lt;input type="checkbox" name="shift" value="closing" defaultChecked /&gt; Closing
+          &lt;/label&gt;
+        &lt;/fieldset&gt;
+        &lt;button type="submit"&gt;Save holiday&lt;/button&gt;
+      &lt;/form&gt;
+    &lt;/&gt;
+  )
+}</code></pre>
         </div>
       </div>
       <div class="section">

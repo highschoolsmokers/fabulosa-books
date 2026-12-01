@@ -122,7 +122,7 @@ The manager works in the calendar. The app doesn't need a conversation to build 
 
 ### Check the prerequisites
 
-This part needs Node.js 22.18 or later, a Vercel account and team, and a credit card on the team (see the AI Gateway step below).
+This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, and for the model calls in Part 10.
 
 **Check the Node version**
 
@@ -134,11 +134,17 @@ Checkpoint: the output is `v22.18` or later.
 
 ### Create the project
 
-**Create the folder and install the packages**
+**Create the project folder**
 
 ```bash
-mkdir fabulosa-scheduler && cd fabulosa-scheduler
+mkdir fabulosa-scheduler
+cd fabulosa-scheduler
 npm init -y
+```
+
+**Install the packages**
+
+```bash
 npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider
 ```
@@ -244,7 +250,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 The `@/*` path lets any file import from the project root, such as `@/lib/rules`. Next.js adds some of these settings itself the first time it builds. The file above already includes them.
 
-**Create next.config.ts and vitest.config.ts**
+**Create next.config.ts**
 
 <!-- source: next.config.ts -->
 ```ts
@@ -254,6 +260,8 @@ const nextConfig: NextConfig = {}
 
 export default nextConfig
 ```
+
+**Create vitest.config.ts**
 
 <!-- source: vitest.config.ts -->
 ```ts
@@ -284,14 +292,35 @@ next-env.d.ts
 *.tsbuildinfo
 ```
 
-### Link Vercel and add the AI Gateway
+### Set the manager password
+
+The manager signs in with one password. The app keeps a hash of it in the browser, never the password itself. Part 9 needs it, so set it now.
+
+**Create .env.local**
+
+Create `.env.local` in the project folder, and add this line with a password you choose.
+
+```plaintext
+MANAGER_PASSWORD=choose-a-long-password
+```
+
+Checkpoint: `.env.local` has a `MANAGER_PASSWORD` line. The optional section below adds more lines; keep this one.
+
+### Optional: Vercel, the AI Gateway, and Neon
+
+The calendar runs without this section. Skip it to keep the data in memory and to skip model calls. You need it for a database that survives a restart, and for the review page in Part 10.
 
 The app calls models through the Vercel AI Gateway. It needs a token from Vercel, and it doesn't need a provider key in your code.
+
+**Install the Vercel CLI**
+
+```bash
+npm install -g vercel
+```
 
 **Link the folder to a Vercel project**
 
 ```bash
-npm install -g vercel
 vercel link
 ```
 
@@ -305,10 +334,6 @@ Add a card before you call a model. Without one, every model call fails with HTT
 2. Add a card.
 
 Adding a card also unlocks the gateway's free credits. [ASSUMPTION: confirm the free credits before publishing.]
-
-### Add a database (optional)
-
-The app stores its data in Neon when `DATABASE_URL` is set. Without it, the app keeps its data in memory and starts with the seed data from Part 5. That works only in development: the app refuses to start in production without a database. You can skip this section and come back to it in Part 8.
 
 **Create a Neon database**
 
@@ -324,19 +349,11 @@ Use a new, empty database. The tables from an earlier version of this app have d
 vercel env pull .env.local
 ```
 
-This writes `DATABASE_URL` and `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]
+This writes `VERCEL_OIDC_TOKEN` and, if you created the database, `DATABASE_URL` to `.env.local`. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]
 
-### Set the manager password
+The pull overwrites `.env.local`. If `MANAGER_PASSWORD` is gone afterward, add that line back.
 
-**Add a password to .env.local**
-
-The manager signs in with one password. The app keeps a hash of it in the browser, never the password itself. Add this line to `.env.local`, with a password you choose. Run this after `vercel env pull`, because the pull overwrites the file.
-
-```plaintext
-MANAGER_PASSWORD=choose-a-long-password
-```
-
-Checkpoint: `.env.local` has a `MANAGER_PASSWORD` line, and a `DATABASE_URL` line if you added the database.
+Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, and `DATABASE_URL` if you created the database.
 
 ---
 
@@ -1913,7 +1930,7 @@ export async function requireManager(): Promise<void> {
 }
 ```
 
-### Create the tables
+### Optional: create the tables in Neon
 
 **Create scripts/setup-db.ts**
 
@@ -1965,7 +1982,7 @@ await sql.transaction([
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)
 ```
 
-Run the setup only against the empty database from Part 3. It creates the tables, then loads the starting staff, standing rules, and holidays. Running it again adds only what is missing, so the manager's edits are kept.
+Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. Running it again adds only what is missing, so the manager's edits are kept.
 
 ```bash
 npm run db:setup
@@ -2115,7 +2132,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
 
 The grid takes an optional `renderCell` function. The manager page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.
 
-**Create app/layout.tsx and app/globals.css**
+**Create app/layout.tsx**
 
 <!-- source: app/layout.tsx -->
 ```tsx
@@ -2149,6 +2166,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   )
 }
 ```
+
+**Create app/globals.css**
 
 <!-- source: app/globals.css -->
 ```plaintext
@@ -2731,7 +2750,231 @@ export default async function WeekPage({
 
 Each cell lists the people who can legally take that shift, least-loaded first. Choosing "Open" clears the shift. The page shows the number of open shifts and the problems that block publishing.
 
-The requests page, the staff page, and the holidays page follow the same pattern. Their code is in the app repository, in `app/manager/requests`, `app/manager/staff`, and `app/manager/holidays`.
+### The other manager pages
+
+The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures.
+
+**Create app/manager/requests/page.tsx**
+
+<!-- source: app/manager/requests/page.tsx -->
+```tsx
+import { requireManager } from '@/lib/auth'
+import { getRepository } from '@/lib/db'
+import { decideRequest } from '../actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function RequestsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string; error?: string }>
+}) {
+  await requireManager()
+  const { notice, error } = await searchParams
+  const repo = getRepository()
+  const [pending, staff] = await Promise.all([repo.listRequests('pending'), repo.listStaff()])
+  const name = new Map(staff.map((e) => [e.id, e.name]))
+  return (
+    <>
+      <h1>Requests</h1>
+      {notice && <p className="notice">{notice}</p>}
+      {error && <p className="error">{error}</p>}
+      {pending.length === 0 && <p>No requests are waiting.</p>}
+      <ul>
+        {pending.map((r) => (
+          <li key={r.id}>
+            <strong>{name.get(r.employeeId)}</strong>: {r.kind === 'sick' ? 'sick on' : 'time off'} {r.from}
+            {r.kind === 'pto' && r.to !== r.from ? ` to ${r.to}` : ''}
+            {r.note ? ` (${r.note})` : ''}
+            <form action={decideRequest}>
+              <input type="hidden" name="id" value={r.id} />
+              <button type="submit" name="decision" value="approve">
+                Approve
+              </button>
+              <button type="submit" name="decision" value="reject">
+                Reject
+              </button>
+            </form>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+```
+
+**Create app/manager/staff/page.tsx**
+
+<!-- source: app/manager/staff/page.tsx -->
+```tsx
+import { requireManager } from '@/lib/auth'
+import { getRepository, standingKey } from '@/lib/db'
+import { DAY_NAMES } from '@/lib/store'
+import { addStanding, removeStanding, saveEmployee } from '../actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function StaffPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string; error?: string }>
+}) {
+  await requireManager()
+  const { notice, error } = await searchParams
+  const repo = getRepository()
+  const [staff, standing] = await Promise.all([repo.listStaff(), repo.listStanding()])
+  const name = new Map(staff.map((e) => [e.id, e.name]))
+  return (
+    <>
+      <h1>Staff and constraints</h1>
+      {notice && <p className="notice">{notice}</p>}
+      {error && <p className="error">{error}</p>}
+
+      <h2>Limits</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Weekly limit</th>
+            <th scope="col">Key holder</th>
+            <th scope="col"></th>
+          </tr>
+        </thead>
+        <tbody>
+          {staff.map((e) => (
+            <tr key={e.id}>
+              <td>{e.name}</td>
+              <td colSpan={3}>
+                <form action={saveEmployee}>
+                  <input type="hidden" name="id" value={e.id} />
+                  <input type="number" name="maxShifts" min={0} max={7} defaultValue={e.maxShiftsPerWeek} aria-label={`Weekly limit for ${e.name}`} />
+                  <label>
+                    <input type="checkbox" name="keyHolder" defaultChecked={e.keyHolder} /> Key holder
+                  </label>
+                  <button type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>Standing rules</h2>
+      <p>A standing rule repeats every week. Add one for each day a person can’t work.</p>
+      <ul>
+        {standing.map((r) => (
+          <li key={`${r.employeeId}-${r.day}-${standingKey(r.shifts)}`}>
+            {name.get(r.employeeId)} · {DAY_NAMES[r.day]} · {r.shifts ? r.shifts.join(', ') : 'all day'}
+            <form action={removeStanding}>
+              <input type="hidden" name="employeeId" value={r.employeeId} />
+              <input type="hidden" name="day" value={r.day} />
+              <input type="hidden" name="shifts" value={standingKey(r.shifts)} />
+              <button type="submit">Remove</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+      <form action={addStanding}>
+        <label>
+          Person
+          <select name="employeeId">
+            {staff.map((e) => (
+              <option key={e.id} value={e.id}>
+                {e.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Day
+          <select name="day">
+            {DAY_NAMES.map((d, i) => (
+              <option key={d} value={i}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Shift
+          <select name="shift">
+            <option value="all">All day</option>
+            <option value="opening">Opening</option>
+            <option value="mid">Mid</option>
+            <option value="closing">Closing</option>
+          </select>
+        </label>
+        <button type="submit">Add rule</button>
+      </form>
+    </>
+  )
+}
+```
+
+**Create app/manager/holidays/page.tsx**
+
+<!-- source: app/manager/holidays/page.tsx -->
+```tsx
+import { requireManager } from '@/lib/auth'
+import { getRepository } from '@/lib/db'
+import { addDays, storeToday } from '@/lib/dates'
+import { deleteHoliday, saveHoliday } from '../actions'
+
+export const dynamic = 'force-dynamic'
+
+export default async function HolidaysPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ notice?: string; error?: string }>
+}) {
+  await requireManager()
+  const { notice, error } = await searchParams
+  const today = storeToday()
+  const holidays = await getRepository().listHolidays(addDays(today, -365), addDays(today, 365))
+  return (
+    <>
+      <h1>Holidays</h1>
+      <p>Uncheck every shift to close the store that day. Uncheck one to drop that shift.</p>
+      {notice && <p className="notice">{notice}</p>}
+      {error && <p className="error">{error}</p>}
+      <ul>
+        {holidays.map((h) => (
+          <li key={h.date}>
+            {h.date} · {h.name} · {h.shifts.length === 0 ? 'closed' : h.shifts.join(', ')}
+            <form action={deleteHoliday}>
+              <input type="hidden" name="date" value={h.date} />
+              <button type="submit">Remove</button>
+            </form>
+          </li>
+        ))}
+      </ul>
+      <form action={saveHoliday}>
+        <label>
+          Date
+          <input type="date" name="date" required />
+        </label>
+        <label>
+          Name
+          <input name="name" maxLength={60} />
+        </label>
+        <fieldset>
+          <legend>Shifts that run</legend>
+          <label>
+            <input type="checkbox" name="shift" value="opening" defaultChecked /> Opening
+          </label>
+          <label>
+            <input type="checkbox" name="shift" value="mid" defaultChecked /> Mid
+          </label>
+          <label>
+            <input type="checkbox" name="shift" value="closing" defaultChecked /> Closing
+          </label>
+        </fieldset>
+        <button type="submit">Save holiday</button>
+      </form>
+    </>
+  )
+}
+```
 
 ### Run the calendar
 
@@ -3091,7 +3334,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
 }
 ```
 
-The page needs AI Gateway credentials, so run `vercel env pull .env.local` first (Part 3). Without them, the model calls fail and the page shows an error.
+The page needs the AI Gateway from the optional section in Part 3. Without it, the page shows a message. The rest of this part still works.
 
 ```bash
 npm run dev
@@ -3100,6 +3343,8 @@ npm run dev
 Open a week that has shifts, then choose **Review fairness and draft the announcement**.
 
 ### Check the whole app
+
+These commands don't call the model, so they work without the AI Gateway.
 
 ```bash
 npm run typecheck
