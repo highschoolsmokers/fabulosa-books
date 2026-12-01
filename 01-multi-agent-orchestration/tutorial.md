@@ -1792,7 +1792,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 
 `loadContext` gathers everything the rules need for a week in one call. `loadSchedule` returns the saved week, or an empty draft.
 
-### Sign-in
+### Signing in
 
 The manager signs in with the password from `.env.local`. The browser keeps a hash of the password in a cookie. Every manager page and action checks the cookie before it runs. If `MANAGER_PASSWORD` is not set, nobody can sign in.
 
