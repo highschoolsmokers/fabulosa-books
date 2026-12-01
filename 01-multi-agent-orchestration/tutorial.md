@@ -163,7 +163,7 @@ This tutorial needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.j
 node --version
 ```
 
-Checkpoint: the output is `v22.18` or later.
+Checkpoint: the output is `v22.18` or later in the v22 line, or `v24` or later.
 
 ### Create the project
 
@@ -202,7 +202,7 @@ Replace the generated `package.json` with this file. Your generated versions may
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=22.18 <23 || >=24"
   },
   "scripts": {
     "dev": "next dev",
@@ -395,6 +395,8 @@ With a card on file, the gateway's free credit is available. [Vercel's pricing p
 Use a new, empty database. Create the database in Neon, not through a Vercel integration.
 
 **Pull the environment**
+
+Before you run the pull, copy `.env.local` to a backup, because the pull replaces the file.
 
 ```bash
 vercel env pull .env.local
@@ -2926,7 +2928,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
 }
 ```
 
-The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result. The select lists the people that candidatesFor allows, least-loaded first, and it keeps the current person in the list even when a rule would now refuse them.
+The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result. The select lists the people that candidatesFor allows, in the order it returns them, and it keeps the current person in the list even when a rule would now refuse them.
 
 **Create app/manager/week/[weekStart]/page.tsx**
 
@@ -3022,7 +3024,7 @@ export default async function WeekPage({
 }
 ```
 
-Each cell lists the people who can legally take that shift, least-loaded first. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.
+Each cell lists the people who can legally take that shift, in the order candidatesFor returns them. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.
 
 ### Requests, staff, and holidays
 
@@ -3278,12 +3280,12 @@ Checkpoint: the terminal shows the local address and keeps running. Leave it ope
 
 1. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22.
 2. Read the **Fill** button label. On this week it reads Fill 18 open shift(s), because the store closes on Thanksgiving.
-3. Choose **Fill** to place people in those shifts. If the page reports shifts that could not be filled, check the limits and standing days on the Staff page, then choose **Fill** again.
+3. Choose **Fill** to place people in those shifts. If the page reports shifts that could not be filled, change a limit or a standing day on the Staff page, then choose **Fill** again.
 
 **Record a sick day**
 
 1. Open `http://localhost:3000/request`.
-2. Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill.
+2. Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill. On the example data this is Billy.
 3. Select **Sick** and enter `2026-11-25` as the first day.
 4. Submit the form.
 
@@ -3353,7 +3355,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 
 **Create lib/models.ts**
 
-The model id is a gateway string, read from the code below. [ASSUMPTION: the model id is not checked against the gateway's model list.]
+The model id is a gateway string, read from the code below. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in lib/models.ts.]
 
 <!-- source: lib/models.ts -->
 ```ts
@@ -3412,7 +3414,9 @@ The writer uses `generateText`, which sends one prompt and returns the text it g
 
 After a week is published, the manager posts a note to the staff chat. This section writes the model job that drafts that note. The code writes each shift line from the calendar, and the model writes the wording around those lines.
 
-The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
+The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
+
+Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
 
 **Create lib/agents/announcement.ts**
 
@@ -3622,8 +3626,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
       reviewFairness(fairnessStats(schedule.assignments, history, ctx.staff)),
       draftAnnouncement({ weekStart, assignments: schedule.assignments, staff: ctx.staff }),
     ])
-  } catch {
-    failure = 'The model call failed. Check the AI Gateway credentials (see Part 3), then reload this page.'
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'unknown error'
+    failure = `The model call failed: ${detail}. Check the AI Gateway credentials (see Part 3), then reload this page.`
   }
 
   const name = new Map(ctx.staff.map((e) => [e.id, e.name]))
@@ -3664,7 +3669,7 @@ npm run dev
 
 Open a week that has shifts, then choose **Review fairness and draft the announcement**.
 
-Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, it shows the model-call message instead.
+Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.
 
 ### Check the whole app
 
@@ -3695,7 +3700,7 @@ The app deploys from GitHub. In this project, each push to the main branch build
 
 **Put the app on GitHub**
 
-A repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.
+A Git repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.
 
 2. Set your Git name and email once, if you have not already, with your own values:
 
@@ -3759,9 +3764,12 @@ The app is a working core, not a finished product. These gaps are the next work:
 13. **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.
 14. **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
 15. **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
-16. **Manual schema changes.** The app has no migrations. A change to the tables means editing lib/db/schema.sql and running the new statements by hand.
-17. **Message matching.** The fill identifies a problem by its message text, so rewording a message changes what the fill accepts.
-18. **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
-19. **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
-20. **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
-21. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. No test checks any shift's hours, so lib/store.ts is checked only by reading it, and staff, limit and standing-rule saves skip the rules check.
+16. **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in lib/store.ts. Changing the store's hours means editing that file.
+17. **One shared password.** Anyone who knows the manager password is the manager. The app has no separate accounts.
+18. **No rate limit on requests.** The request form accepts any number of requests from anyone.
+19. **Manual schema changes.** The app has no migrations. A change to the tables means editing lib/db/schema.sql and running the new statements by hand.
+20. **Message matching.** The fill identifies a problem by its message text, so rewording a message changes what the fill accepts.
+21. **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
+22. **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
+23. **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
+24. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. No test checks any shift's hours, so lib/store.ts is checked only by reading it, and staff, limit and standing-rule saves skip the rules check.

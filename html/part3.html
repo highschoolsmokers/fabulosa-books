@@ -32,7 +32,7 @@
           <p>This tutorial needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
-          <p>Checkpoint: the output is <code>v22.18</code> or later.</p>
+          <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later.</p>
         </div>
       </div>
       <div class="section">
@@ -57,7 +57,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
   "private": true,
   "type": "module",
   "engines": {
-    "node": "&gt;=22.18"
+    "node": "&gt;=22.18 &lt;23 || &gt;=24"
   },
   "scripts": {
     "dev": "next dev",
@@ -207,6 +207,7 @@ next-env.d.ts
           </ol>
           <p>Use a new, empty database. Create the database in Neon, not through a Vercel integration.</p>
           <div class="step">Pull the environment</div>
+          <p>Before you run the pull, copy <code>.env.local</code> to a backup, because the pull replaces the file.</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]</p>
           <p>The pull overwrites <code>.env.local</code>. Each pull also removes the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines, because it writes only Vercel's Development variables. Check the file with <code>grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local</code>. It prints nothing, because the pull removed both lines. Add them back in the next two steps.</p>
