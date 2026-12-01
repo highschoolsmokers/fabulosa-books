@@ -43,7 +43,7 @@ npm init -y</code></pre>
           <div class="step">Install the packages</div>
 <pre><code class="language-bash">npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
-          <p><code>ai</code> gives you the agent loop and the model calls. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types.</p>
+          <p><code>ai</code> gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
           <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here. The <code>snippets</code> scripts keep this tutorial in step with the app. They are maintainer tools, and you won't run them while you build.</p>
@@ -83,6 +83,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
   }
 }</code></pre>
           <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases label the feature differently, so check the notes for the version you install.</p>
+          <p>The <code>snippets</code> and <code>snippets:check</code> scripts belong to the tutorial's own build, so the calendar doesn't use them. Delete those two lines. The <code>db:setup</code> script runs a file that Part 8 creates. After you save this file, run <code>npm install</code> again.</p>
         </div>
       </div>
       <div class="section">
@@ -163,7 +164,7 @@ next-env.d.ts
       <div class="section">
         <h2>Set the manager password</h2>
         <div class="section-content">
-          <p>The manager signs in with one password. The app keeps a hash of it in the browser, never the password itself. Part 9 needs it, so set it now.</p>
+          <p>The manager signs in with one password. The browser keeps a SHA-256 hash of it in a cookie, and that hash is the login. Anyone who copies the cookie can sign in, so keep the password private. Part 9 needs it, so set it now.</p>
           <div class="step">Create .env.local</div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>

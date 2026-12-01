@@ -82,8 +82,10 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 ### What you need
 
 - Node.js 22.18 or later.
-- A Vercel account and team, for the AI Gateway and, optionally, the Neon database.
-- A credit card on the Vercel team, for model calls (see Part 3).
+- A Vercel account and team, for the AI Gateway and for deploying the app.
+- A GitHub account, for deploying the app in Part 10.
+- A Neon account, for the database. Part 3 covers it, and the deployed app needs one.
+- A credit card on the Vercel team, for the model calls in Part 10 (see Part 3).
 - Some TypeScript and React. Parts 9 and 10 explain the pages.
 
 ---
@@ -98,7 +100,7 @@ This app puts the first kind in code. Code gives the same answer every time, so 
 
 ### Where each piece runs
 
-- **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Nothing saves a week that breaks one.
+- **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it cannot place someone the checker would reject.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff note from the calendar's facts. Nothing is sent.
@@ -114,7 +116,7 @@ A published week can change. An approved sick day or time off removes the affect
 
 ### No chat
 
-The manager works in the calendar. The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, behind buttons the manager presses.
+The manager works in the calendar. The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page the manager opens.
 
 ---
 
@@ -149,7 +151,7 @@ npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider
 ```
 
-`ai` gives you the agent loop and the model calls. `@ai-sdk/provider` is for the tests only: they build a fake model from its types.
+`ai` gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. `@ai-sdk/provider` is for the tests only: they build a fake model from its types.
 
 Checkpoint: both installs finish without errors, and the folder has a `node_modules` directory.
 
@@ -197,6 +199,8 @@ Replace the generated `package.json` with this file. Your generated versions may
 ```
 
 `"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
+
+The `snippets` and `snippets:check` scripts belong to the tutorial's own build, so the calendar doesn't use them. Delete those two lines. The `db:setup` script runs a file that Part 8 creates. After you save this file, run `npm install` again.
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -294,7 +298,7 @@ next-env.d.ts
 
 ### Set the manager password
 
-The manager signs in with one password. The app keeps a hash of it in the browser, never the password itself. Part 9 needs it, so set it now.
+The manager signs in with one password. The browser keeps a SHA-256 hash of it in a cookie, and that hash is the login. Anyone who copies the cookie can sign in, so keep the password private. Part 9 needs it, so set it now.
 
 **Create .env.local**
 
@@ -1888,7 +1892,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 
 ### Signing in
 
-The manager signs in with the password from `.env.local`. The browser keeps a hash of the password in a cookie. Every manager page and action checks the cookie before it runs. If `MANAGER_PASSWORD` is not set, nobody can sign in.
+The manager signs in with the password from `.env.local`. The browser keeps a SHA-256 hash of the password in a cookie, and that hash is the login. Anyone who copies the cookie can sign in. The login has no logout and no limit on wrong guesses. Part 10 lists both as open. Every manager page and action checks the cookie before it runs. If `MANAGER_PASSWORD` is not set, nobody can sign in.
 
 **Create lib/auth.ts**
 
@@ -2057,7 +2061,7 @@ Checkpoint: Vitest reports no failures. Every test so far runs without a databas
 
 ### Shared pieces
 
-Three pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.
+Four pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.
 
 **Create components/Calendar.tsx**
 
@@ -2752,7 +2756,7 @@ Each cell lists the people who can legally take that shift, least-loaded first. 
 
 ### The other manager pages
 
-The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures.
+The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them and publish again.
 
 **Create app/manager/requests/page.tsx**
 
@@ -3261,7 +3265,7 @@ Checkpoint: Vitest reports no failures across every test file.
 
 ### Reviewing the week
 
-The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat.
+The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers every error, so a database failure also shows the message about the AI Gateway.
 
 **Create app/manager/week/[weekStart]/review/page.tsx**
 
@@ -3361,7 +3365,7 @@ The app deploys from GitHub. Each push to the main branch builds and deploys Pro
 **Deploy the app**
 
 1. Import the repository in the Vercel dashboard.
-2. On the import screen, set the Root Directory to the folder that holds the app's `package.json`, such as `01-multi-agent-orchestration/scheduling-agent`. You can change it later in the project's settings.
+2. On the import screen, set the Root Directory to the folder that holds the app's `package.json`. If that's the top of the repository, leave it blank. You can change it later in the project's settings.
 3. Create the tables in the new database. Run `npm run db:setup` with `DATABASE_URL` set to its connection string, as Part 8 describes.
 4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production.
 5. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
@@ -3373,8 +3377,10 @@ Checkpoint: the home page answers, and `/login` accepts your manager password. I
 
 The app is a working core, not a finished product. These gaps are the next work, in priority order:
 
-1. **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted. [ASSUMPTION: confirm the approach for staff accounts before building it.]
+1. **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.
 2. **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.
 3. **Notifications and calendar export.** The app doesn't send staff anything, and it has no calendar file to subscribe to.
 4. **An audit log.** The records show what was approved. They don't show who changed a shift, or when.
-5. **Optimal fills.** The fill finds a legal week, but not the fairest one. The fairness review points out imbalance after the fact.
+5. **Sign-in.** The login is the hash in the cookie, so copying the cookie gives access. There is no logout and no limit on wrong guesses. A session token kept on the server, with a logout and a limit, would fix this.
+6. **Review calls.** The review page calls the model twice on every view, and its error message covers any failure. A button that makes the calls on request, and an error message that names the actual error, would fix this.
+7. **Optimal fills.** The fill finds a legal week, but not the fairest one. The fairness review points out imbalance after the fact.
