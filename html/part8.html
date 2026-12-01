@@ -42,7 +42,7 @@
       <div class="section">
         <h2>Find who can cover</h2>
         <div class="section-content">
-          <p>Both features share one file. It reuses <code>validateSchedule</code> instead of checking the rules a second time. It assumes the saved week already passes the rules. If it doesn't, every candidate fails.</p>
+          <p>Both features share one file. That file reuses <code>validateSchedule</code> instead of checking the rules a second time. The file assumes the saved week already passes the rules. If it doesn't, every candidate fails.</p>
           <div class="step">Create lib/cover.ts</div>
 <pre><code class="language-ts" data-source="lib/cover.ts">import { type RuleContext, validateSchedule } from './rules'
 import type { Assignment, Day, Employee, Schedule, ShiftType } from './types'

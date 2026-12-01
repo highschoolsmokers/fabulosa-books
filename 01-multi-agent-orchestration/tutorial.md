@@ -61,7 +61,7 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 
 ### What you'll build
 
-You build a web app where Alvin can fill in the schedule for each week, based on availability. If someone calls in sick, the app works out who to contact to cover the shift. If staff want to trade or switch shifts, they do it through a simple calendar system.
+You build a web app where Alvin can fill in the schedule for each week, based on availability. If someone calls in sick, the app works out who to contact to cover the shift. If staff want to trade or switch shifts, Alvin checks each swap in the chat before he approves it.
 
 Agents handle the parts that need judgment. The chat runs one scheduling agent with nine tools, and a fairness reviewer runs as a second agent. Each feature uses them as follows:
 
@@ -96,7 +96,7 @@ Each code block that names a source file is copied from the finished app. A test
 
 This part explains the design. Parts 3 to 9 build it.
 
-Building a schedule involves two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, Melissa has a limit of two shifts. Some of it is judgment: whether Dylan has closed too often lately, or whether calling in an on-call person beats giving Violet a fifth shift.
+Building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, Melissa has a limit of two shifts. Some of it is judgment: whether Dylan has closed too often lately, or whether calling in an on-call person beats giving Violet a fifth shift.
 
 This app puts the first kind in code and gives the second kind to the model. A function called `validateSchedule` checks every rule and returns a list of violations. The model never decides whether a week is legal. It proposes a week, reads the violations, and tries again.
 
@@ -179,7 +179,7 @@ Checkpoint: both installs finish without errors, and the folder has a `node_modu
 
 **Set up package.json**
 
-Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here. The two snippets scripts run the tutorial's maintenance tool from the app repository. Leave them in place; you won't run them while you build.
+Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here. The two `snippets` scripts run the tutorial's maintenance tool from the app repository. Leave them in place; you won't run them while you build.
 
 <!-- source: package.json -->
 ```json
@@ -345,11 +345,11 @@ vercel env pull .env.local
 
 This writes `DATABASE_URL` and `VERCEL_OIDC_TOKEN` to `.env.local`. The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key.
 
-The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. On Vercel, each request carries a token that Vercel rotates, and the AI SDK reads it for you.
+The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. When the app runs on Vercel, the AI SDK reads the token from the platform, so you don't run this command there. [ASSUMPTION: confirm how the token reaches a deployed app.]
 
 **Add a card to the AI Gateway**
 
-Without a card on the team, every model call fails with HTTP 403 and the error type `customer_verification_required`. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]
+Add a card before you call a model. Without one, every model call fails with HTTP 403 and the error type `customer_verification_required`. The AI Gateway serves requests only after your Vercel team has a credit card on file. [ASSUMPTION: confirm this error and the card requirement against the current AI Gateway docs.]
 
 1. In the Vercel dashboard, open your team's **AI Gateway** page.
 2. Add a card.
@@ -490,7 +490,7 @@ export interface Schedule {
 }
 ```
 
-Days are numbers: 0 is Sunday and 6 is Saturday. That matches JavaScript's `getDay()` and Postgres's `DOW`. This tutorial's prose says *staff* for the people; the code says *employees*. Each employee has a short id such as `"alvin"`. The model writes these ids into schedules.
+Days are numbers: 0 is Sunday and 6 is Saturday. That matches JavaScript's `getDay()` and Postgres's `DOW`. The prose says *staff* for the people; the code says *employees*. Each employee has a short id such as `"alvin"`. The model writes these ids into schedules.
 
 Availability comes in two forms. `Unavailability` repeats every week ("Marcus can't work Sundays"). `TimeOff` is a single date ("Joel has a dentist appointment on the 25th").
 
@@ -1105,7 +1105,7 @@ Checkpoint: `npm test` reports no failures, and `npm run typecheck` reports no e
 
 ### Schemas and shared helpers
 
-A tool has a description, an input schema, and an `execute` function. The AI SDK sends the description and a JSON Schema version of the input schema to the model. When the model calls the tool, the SDK checks the input against the schema before `execute` runs. Input that fails the check never reaches your code; the model gets the error message and can try again.
+This section builds the agent's tools. A tool has a description, an input schema, and an `execute` function. The AI SDK sends the description and a JSON Schema version of the input schema to the model. When the model calls the tool, the SDK checks the input against the schema before `execute` runs. Input that fails the check never reaches your code; the model gets the error message and can try again.
 
 **Create lib/agents/tools.ts**
 
@@ -1214,7 +1214,13 @@ The tools come from a function that takes a repository. The file never imports t
 
 **Create lib/agents/scheduler.ts**
 
-This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for `reviewFairness` and `draftAnnouncement` and their two imports, `createAnnouncementTool` and `createFairnessTool` (Part 7); the `createWriteTools` name in the import from `./tools` and its spread line in the tools (Part 6); and the `createCoverTools` name in the import from `./tools`, its spread line in the tools, and the `COVER_PROCEDURES` constant with its line in the instructions (Part 8). Step 4 of the instructions names reviewFairness; leave that line until Part 7, since nothing in the tests depends on it.
+This is the finished agent, and it includes lines from Parts 6 to 8. Delete these lines until you build those parts:
+
+- Part 6: the `createWriteTools` name in the import from `./tools`, and its spread line in the tools.
+- Part 7: the tool lines for `reviewFairness` and `draftAnnouncement`, and their two imports, `createAnnouncementTool` and `createFairnessTool`.
+- Part 8: the `createCoverTools` name in the import from `./tools`, its spread line in the tools, and the `COVER_PROCEDURES` constant with its line in the instructions.
+
+Step 4 of the instructions names reviewFairness. Leave that line until Part 7; nothing in the tests depends on it.
 
 <!-- source: lib/agents/scheduler.ts -->
 ```ts
@@ -1357,7 +1363,7 @@ The route builds a new agent on every request, so `today` is never stale. `creat
 
 **Create vercel.json**
 
-Vercel ends a route's run when the browser disconnects only for routes that opt in. This file opts in the chat route, so closing the tab stops the agent's run.
+This file opts in the chat route, so closing the tab stops the agent's run.
 
 <!-- source: vercel.json -->
 ```json
@@ -2266,7 +2272,7 @@ The app doesn't contact anyone. The manager makes the calls, and the chat is the
 
 ### Find who can cover
 
-Both features share one file. It reuses `validateSchedule` instead of checking the rules a second time. It assumes the saved week already passes the rules. If it doesn't, every candidate fails.
+Both features share one file. That file reuses `validateSchedule` instead of checking the rules a second time. The file assumes the saved week already passes the rules. If it doesn't, every candidate fails.
 
 **Create lib/cover.ts**
 

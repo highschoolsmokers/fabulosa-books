@@ -64,7 +64,7 @@ export interface Schedule {
   weekStart: string // YYYY-MM-DD, always a Sunday
   assignments: Assignment[]
 }</code></pre>
-          <p>Days are numbers: 0 is Sunday and 6 is Saturday. That matches JavaScript's <code>getDay()</code> and Postgres's <code>DOW</code>. This tutorial's prose says <em>staff</em> for the people; the code says <em>employees</em>. Each employee has a short id such as <code>"alvin"</code>. The model writes these ids into schedules.</p>
+          <p>Days are numbers: 0 is Sunday and 6 is Saturday. That matches JavaScript's <code>getDay()</code> and Postgres's <code>DOW</code>. The prose says <em>staff</em> for the people; the code says <em>employees</em>. Each employee has a short id such as <code>"alvin"</code>. The model writes these ids into schedules.</p>
           <p>Availability comes in two forms. <code>Unavailability</code> repeats every week ("Marcus can't work Sundays"). <code>TimeOff</code> is a single date ("Joel has a dentist appointment on the 25th").</p>
         </div>
       </div>

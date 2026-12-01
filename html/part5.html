@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Schemas and shared helpers</h2>
         <div class="section-content">
-          <p>A tool has a description, an input schema, and an <code>execute</code> function. The AI SDK sends the description and a JSON Schema version of the input schema to the model. When the model calls the tool, the SDK checks the input against the schema before <code>execute</code> runs. Input that fails the check never reaches your code; the model gets the error message and can try again.</p>
+          <p>This section builds the agent's tools. A tool has a description, an input schema, and an <code>execute</code> function. The AI SDK sends the description and a JSON Schema version of the input schema to the model. When the model calls the tool, the SDK checks the input against the schema before <code>execute</code> runs. Input that fails the check never reaches your code; the model gets the error message and can try again.</p>
           <div class="step">Create lib/agents/tools.ts</div>
           <p>Start with the imports, the shared schemas, and a helper that loads everything <code>validateSchedule</code> needs for one week. The import from <code>../cover</code> comes with Part 8, so delete that line until then:</p>
 <pre><code class="language-ts" data-source="lib/agents/tools.ts#tools-top">import { tool } from 'ai'
@@ -128,7 +128,13 @@ export async function ruleContext(repo: Repository, week: string): Promise&lt;Ru
         <h2>The agent</h2>
         <div class="section-content">
           <div class="step">Create lib/agents/scheduler.ts</div>
-          <p>This is the finished agent, and it includes lines from Parts 7 and 8. Until you build those parts, delete these lines: the tool lines for <code>reviewFairness</code> and <code>draftAnnouncement</code> and their two imports, <code>createAnnouncementTool</code> and <code>createFairnessTool</code> (Part 7); the <code>createWriteTools</code> name in the import from <code>./tools</code> and its spread line in the tools (Part 6); and the <code>createCoverTools</code> name in the import from <code>./tools</code>, its spread line in the tools, and the <code>COVER_PROCEDURES</code> constant with its line in the instructions (Part 8). Step 4 of the instructions names reviewFairness; leave that line until Part 7, since nothing in the tests depends on it.</p>
+          <p>This is the finished agent, and it includes lines from Parts 6 to 8. Delete these lines until you build those parts:</p>
+          <ul>
+            <li>Part 6: the <code>createWriteTools</code> name in the import from <code>./tools</code>, and its spread line in the tools.</li>
+            <li>Part 7: the tool lines for <code>reviewFairness</code> and <code>draftAnnouncement</code>, and their two imports, <code>createAnnouncementTool</code> and <code>createFairnessTool</code>.</li>
+            <li>Part 8: the <code>createCoverTools</code> name in the import from <code>./tools</code>, its spread line in the tools, and the <code>COVER_PROCEDURES</code> constant with its line in the instructions.</li>
+          </ul>
+          <p>Step 4 of the instructions names reviewFairness. Leave that line until Part 7; nothing in the tests depends on it.</p>
 <pre><code class="language-ts" data-source="lib/agents/scheduler.ts">import { type InferAgentUIMessage, isStepCount, type LanguageModel, ToolLoopAgent } from 'ai'
 import type { Repository } from '../db/repository'
 import { addDays, dayOfWeek, weekStartFor } from '../dates'
@@ -264,7 +270,7 @@ export async function POST(request: Request) {
         <h2>Turn on cancellation</h2>
         <div class="section-content">
           <div class="step">Create vercel.json</div>
-          <p>Vercel ends a route's run when the browser disconnects only for routes that opt in. This file opts in the chat route, so closing the tab stops the agent's run.</p>
+          <p>This file opts in the chat route, so closing the tab stops the agent's run.</p>
 <pre><code class="language-json" data-source="vercel.json">{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
