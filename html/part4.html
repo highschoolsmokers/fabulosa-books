@@ -43,7 +43,7 @@
         <h2>Types</h2>
         <div class="section-content">
           <p>Before the rules can be written, the app needs names for its data: a shift, a slot, an assignment and so on. This section defines those types in one file. TypeScript then checks that every part of the app uses them the same way.</p>
-          <div class="step">Create lib/types.ts</div>
+          <div class="step">Create <code>lib/types.ts</code></div>
 <pre><code class="language-ts" data-source="lib/types.ts">// The shared shapes. A date is a YYYY-MM-DD string; a week starts on a Sunday.
 export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
 export type ShiftType = 'opening' | 'mid' | 'closing'
@@ -122,8 +122,8 @@ export interface Request {
       <div class="section">
         <h2>Store hours</h2>
         <div class="section-content">
-          <p>You'll write the store-hours code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. No test checks the hours. Checkpoint: in <code>shiftTimes</code>, the Friday closing shift starts at 15 and ends at 21, which matches the table in Part 1.</p>
-          <div class="step">Create lib/store.ts</div>
+          <p>You'll write the store-hours code. The store's hours decide which shifts exist, so every later part depends on this code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. The tests at the end of this part check the week's dates and slot counts, not the hours.</p>
+          <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 
 export const STORE_TIME_ZONE = 'America/Los_Angeles'
@@ -170,6 +170,7 @@ export function shiftHours(day: Day, shift: ShiftType): string {
   const t = shiftTimes(day, shift)
   return `${formatHour(t.start)}–${formatHour(t.end)}`
 }</code></pre>
+          <p>Checkpoint: in <code>shiftTimes</code>, the Friday closing shift starts at 15 and ends at 21, which matches the table in Part 1.</p>
           <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
         </div>
       </div>
@@ -177,7 +178,7 @@ export function shiftHours(day: Day, shift: ShiftType): string {
         <h2>Date helpers</h2>
         <div class="section-content">
           <p>You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.</p>
-          <div class="step">Create lib/dates.ts</div>
+          <div class="step">Create <code>lib/dates.ts</code></div>
 <pre><code class="language-ts" data-source="lib/dates.ts">import { STORE_TIME_ZONE } from './store'
 import type { Day } from './types'
 
@@ -236,7 +237,7 @@ export function weekDates(weekStart: string): string[] {
         <h2>Slots for a week</h2>
         <div class="section-content">
           <p>A slot is one shift on one date, and a week has 21 of them. This section writes the function that lists a week's slots and removes any that a holiday closes. The fill in Part 6 places one person in each slot.</p>
-          <div class="step">Create lib/calendar.ts</div>
+          <div class="step">Create <code>lib/calendar.ts</code></div>
 <pre><code class="language-ts" data-source="lib/calendar.ts">import { dayOfWeek, weekDates } from './dates'
 import { DAY_NAMES, SHIFT_TYPES } from './store'
 import type { Holiday, ShiftType, Slot } from './types'
@@ -266,7 +267,7 @@ export function slotLabel(slot: Slot): string {
         <h2>Test the dates and slots</h2>
         <div class="section-content">
           <p>A test is a short program that runs the code with a known input and checks the output. This section writes the first tests, for the date helpers and the slot list. When they pass, the foundation works, and you can build on it.</p>
-          <div class="step">Create tests/dates.test.ts</div>
+          <div class="step">Create <code>tests/dates.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/dates.test.ts">import { describe, expect, it } from 'vitest'
 import { slotsForWeek, shiftsOn } from '@/lib/calendar'
 import { addDays, isWeekStart, weekDates, weekStartFor } from '@/lib/dates'

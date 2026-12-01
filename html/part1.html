@@ -32,7 +32,7 @@
           <p>Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historical space a block away from the storefront of Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still sports obelisk-shaped door handles to this day.</p>
           <p>A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.</p>
           <p>The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.</p>
-          <p>Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, we host author readings, an LGBT book club, and co-host a trans book club with Queer A.F., where we provide the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.</p>
+          <p>Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, the store hosts author readings, an LGBT book club, and co-hosts a trans book club with Queer A.F., where it provides the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.</p>
           <p>Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.</p>
           <p>The scheduler was built for the store by a member of its staff. This tutorial walks through the same build, one file at a time.</p>
           <p>The staff are the real crew, by first name. Their availability in the examples is made up; the store's hours and its scheduling problem are real.</p>
@@ -42,7 +42,7 @@
         <h2>A cat calendar on the wall</h2>
         <div class="section-content">
           <p>The problem the app replaces is the calendar on the wall. The store used a paper calendar, and the person who wrote it had to remember the limits, holidays, time off and sick days that the paper couldn't show. The app's job is to hold all of that in one place, so the schedule can build itself from the rules.</p>
-          <p>The schedule was a cat calendar. Every week, Alvin wrote names by hand and, to see a shift, the staff had to come into the store and read the wall. To trade one, we crossed out a name and put another in its place.</p>
+          <p>The schedule was a cat calendar. Every week, Alvin wrote names by hand and, to see a shift, the staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.</p>
           <p>Writing the names in was the easy part. Alvin also had to keep in mind everything the calendar could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.</p>
         </div>
       </div>
@@ -51,7 +51,7 @@
         <div class="section-content">
           <p>The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model calls: one reviews fairness, and one drafts the staff note. Each sends a prompt to the model. Each later part builds one of these pieces.</p>
           <p>You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.</p>
-          <p>Staff send requests for time off and sick days. A sick report is the request; a sick call is the absence the manager approves. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. The fill records each cover against the person it replaces. Setting a covered shift by hand clears that label.</p>
+          <p>Staff send requests for time off and sick days. A sick report is the request; a sick call is the absence the manager approves. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. A cover is the person who takes a shift while someone is out. The fill records each cover against the person it replaces. Setting a covered shift by hand clears that label.</p>
           <p>Nothing is published until every shift has one person and no rule is broken. Staff see the published week on a read-only page.</p>
           <p>A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and nothing is sent without the manager.</p>
           <p>The stack:</p>
@@ -69,7 +69,7 @@
         <h2>Hours and shifts</h2>
         <div class="section-content">
           <p>Every schedule starts from the store's hours, so this section sets them out first. Each day has three six-hour shifts, and the app creates one slot for each shift on each date. That makes 21 slots a week. You'll use this table as the reference for Parts 4 and 5.</p>
-          <p>The store is open 10am&ndash;8pm Sunday through Thursday, 10am&ndash;9pm Friday, and 10am&ndash;10pm Saturday. Each day has three six-hour shifts. Closing ends when the store closes.</p>
+          <p>The store is open 10am&ndash;8pm Sunday through Thursday, 10am&ndash;9pm Friday, and 10am&ndash;10pm Saturday. Closing ends when the store closes.</p>
           <div class="table-wrap">
           <table>
             <thead>
@@ -82,7 +82,7 @@
             </tbody>
           </table>
           </div>
-          <p>That makes 21 slots a week, and each one gets exactly one person.</p>
+          <p>Each slot gets exactly one person.</p>
         </div>
       </div>
       <div class="section">
@@ -101,7 +101,7 @@
               <tr><td>Dylan</td><td>Regular</td><td>Yes</td><td>5</td><td>Tuesday closing</td></tr>
               <tr><td>Joel</td><td>Regular</td><td>Yes</td><td>4</td><td>Thursdays</td></tr>
               <tr><td>Violet</td><td>Regular</td><td>No</td><td>5</td><td>Mondays</td></tr>
-              <tr><td>Johnny</td><td>Regular</td><td>No</td><td>4</td><td>Friday and Saturday after noon</td></tr>
+              <tr><td>Johnny</td><td>Regular</td><td>No</td><td>4</td><td>Friday and Saturday, from noon</td></tr>
               <tr><td>Melissa</td><td>On-call</td><td>No</td><td>2</td><td>&nbsp;</td></tr>
               <tr><td>Billy</td><td>On-call</td><td>Yes</td><td>2</td><td>&nbsp;</td></tr>
             </tbody>
@@ -112,7 +112,7 @@
       <div class="section">
         <h2>What you need</h2>
         <div class="section-content">
-          <p>This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Git, Neon and a credit card are optional. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.</p>
+          <p>This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Neon and a credit card are optional, and Git is an optional tool. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.</p>
           <ul>
             <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later.</li>
             <li>A code editor, such as VS Code.</li>
@@ -124,7 +124,6 @@
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
             <li>Some TypeScript and React. You know the basics of Next.js. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
           </ul>
-        <p>The local run needs Node.js and the MANAGER_PASSWORD line from Part 3. The other accounts are for a database that survives a restart, the optional model calls, and deployment in Part 10.</p>
         </div>
       </div>
 

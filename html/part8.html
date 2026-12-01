@@ -30,7 +30,7 @@
           <p>The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. The name Repository, used below, is that list for storage. A Promise is a value that arrives later, which is why the functions use await. A Map is a built-in store that pairs keys with values.</p>
           <p>The app reaches storage only through the <code>Repository</code> interface. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. In production, every page that reads data fails until <code>DATABASE_URL</code> is set. The Neon version stores the data in Postgres.</p>
           <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.</p>
-          <div class="step">Create lib/db/repository.ts</div>
+          <div class="step">Create <code>lib/db/repository.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
 // The app reaches storage only through this interface. Tests use the in-memory version. The app uses Neon when DATABASE_URL is set, and the in-memory version otherwise.
@@ -180,8 +180,8 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
           <p>Three of them carry the main work. <code>getSchedule</code> reads one week's assignments. <code>saveSchedule</code> rewrites that week in one transaction. <code>listSchedules</code> runs one query for the list of weeks in a date range, then two queries for each week through <code>getSchedule</code>.</p>
           <p>Two details recur across the functions. A value written inside a <code>sql</code> template, such as <code>${tokenHash}</code>, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. <code>ON CONFLICT DO UPDATE</code> inserts a row, or updates it when a row with the same key already exists, which is how saves work. <code>ON CONFLICT DO NOTHING</code> is used by <code>addSickCall</code>, which skips a duplicate. <code>::text</code>, <code>::date</code>, <code>::float8</code> and <code>::int</code> are casts that convert a value to the named type. <code>COALESCE</code> returns the first value that is not null, which is how a missing shift becomes the whole-day rule.</p>
           <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
-          <p>Most functions send one SQL statement through the driver and touch a single table. The getSchedule and saveSchedule functions touch two tables. listSchedules touches them through getSchedule, and createSession sends two statements: one clears expired sessions, and one inserts the new one.</p>
-          <div class="step">Create lib/db/neon.ts</div>
+          <p>Most functions send one SQL statement through the driver and touch a single table. The <code>getSchedule</code> and <code>saveSchedule</code> functions touch two tables. <code>listSchedules</code> touches them through <code>getSchedule</code>, and <code>createSession</code> sends two statements: one clears expired sessions, and one inserts the new one.</p>
+          <div class="step">Create <code>lib/db/neon.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import type { Assignment, Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
@@ -438,7 +438,7 @@ function toRequest(r: RequestRow): Request {
     status: r.status,
   }
 }</code></pre>
-          <div class="step">Create lib/db/schema.sql</div>
+          <div class="step">Create <code>lib/db/schema.sql</code></div>
 <pre><code class="language-sql" data-source="lib/db/schema.sql">CREATE TABLE IF NOT EXISTS employees (
   id          TEXT PRIMARY KEY,
   name        TEXT NOT NULL,
@@ -513,8 +513,8 @@ CREATE TABLE IF NOT EXISTS login_attempts (
       <div class="section">
         <h2>Choose the store and load a week</h2>
         <div class="section-content">
-          <p>The app picks its store each time a page needs one. The manager pages load a week through loadContext and loadSchedule, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
-          <div class="step">Create lib/db/index.ts</div>
+          <p>The app picks its store each time a page needs one. The manager pages load a week through <code>loadContext</code> and <code>loadSchedule</code>, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
+          <div class="step">Create <code>lib/db/index.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
 import { createNeonRepository } from './neon'
 import { createMemoryRepository } from './repository'
@@ -534,7 +534,7 @@ export function getRepository(): Repository {
   memory ??= createMemoryRepository({ staff: STAFF, standing: STANDING, holidays: HOLIDAYS })
   return memory
 }</code></pre>
-          <div class="step">Create lib/context.ts</div>
+          <div class="step">Create <code>lib/context.ts</code></div>
 <pre><code class="language-ts" data-source="lib/context.ts">import { addDays } from './dates'
 import type { Repository } from './db/repository'
 import type { RuleContext } from './rules'
@@ -570,8 +570,8 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
         <h2>Signing in</h2>
         <div class="section-content">
           <p>The manager signs in once with the password. This section writes the sign-in code. The password is checked, the browser gets a random session token in a cookie, and the server keeps a record of that session. The section also covers sign-out and a limit on wrong guesses.</p>
-          <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
-          <div class="step">Create lib/auth.ts</div>
+          <p>The manager signs in with the password from <code>.env.local</code>. The session works as Part 3 describes, and it lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
+          <div class="step">Create <code>lib/auth.ts</code></div>
 <pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -634,7 +634,7 @@ export async function requireManager(): Promise&lt;void&gt; {
         <h2>Optional: create the tables in Neon</h2>
         <div class="section-content">
           <p>This section is optional for local work and required before you deploy. It creates the database tables and loads the example data. Run it only against a new, empty database.</p>
-          <div class="step">Create scripts/setup-db.ts</div>
+          <div class="step">Create <code>scripts/setup-db.ts</code></div>
 <pre><code class="language-ts" data-source="scripts/setup-db.ts">// Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
 // Run once per database. A re-run re-adds any seed holiday or staff row that was deleted. Standing rules load only into an empty table.
@@ -679,7 +679,7 @@ await sql.transaction([
 ])
 
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
-          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5, as Part 10 describes. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.</p>
+          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
           <p>The output ends with the counts it loaded:</p>
 <pre><code class="language-plaintext">Staff: 8. Standing rules: 6. Holidays: 3.</code></pre>
@@ -689,7 +689,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
         <h2>Test the repository</h2>
         <div class="section-content">
           <p>You'll test the memory store, the context loader, and the sign-in records. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.</p>
-          <div class="step">Create tests/repository.test.ts</div>
+          <div class="step">Create <code>tests/repository.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/repository.test.ts">import { describe, expect, it } from 'vitest'
 import { createMemoryRepository } from '@/lib/db/repository'
 import { loadContext, loadSchedule } from '@/lib/context'

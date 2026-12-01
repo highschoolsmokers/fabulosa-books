@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>You'll write the data for the people: their shift limits, whether they hold keys, and the days they can't work. These are the example staff the app starts with. The rules in the next section check each week against this data. Edits to limits and standing rules save without that check.</p>
           <p>Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The seed data gives the crew of Fabulosa Books first names and example limits. The real limits belong to the manager, and the staff page in Part 9 edits them.</p>
-          <div class="step">Create lib/seed.ts</div>
+          <div class="step">Create <code>lib/seed.ts</code></div>
 <pre><code class="language-ts" data-source="lib/seed.ts">import type { Employee, Holiday, StandingRule } from './types'
 
 // The real Fabulosa crew, by first name. Availability, limits, and holidays are examples.
@@ -66,7 +66,6 @@ export const HOLIDAYS: Holiday[] = [
         <h2>Every hard rule, in code</h2>
         <div class="section-content">
           <p>A hard rule is one a schedule must never break, such as one person in each shift, or no one working two shifts at once. This section writes each rule as code that returns the problems it finds. The fill and the manager's shift edits both rely on these checks.</p>
-          <p>The rules below also cover one more case: every assignment must name someone on staff, and the unknown-employee rule checks that.</p>
           <p><code>validateSchedule</code> checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick days, and holidays. It returns every violation, so the fix can happen in one pass.</p>
           <ul>
             <li><strong>Coverage.</strong> Every slot the store runs has exactly one person.</li>
@@ -75,11 +74,12 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>Time off and sick days.</strong> A person on approved leave, or out sick, can't be placed on that date.</li>
             <li><strong>Limits.</strong> No one goes over the weekly maximum.</li>
             <li><strong>Keys.</strong> Opening and closing need a key holder.</li>
+            <li><strong>Known staff.</strong> Every assignment names someone on the staff list.</li>
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
             <li><strong>Rest.</strong> A person who closes can't open the next morning, including a Sunday after the week before.</li>
           </ul>
           <p>Each message is a sentence with names and dates. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.</p>
-          <div class="step">Create lib/rules.ts</div>
+          <div class="step">Create <code>lib/rules.ts</code></div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'
 import { needsKeyHolder } from './store'
@@ -252,7 +252,7 @@ export function validateSchedule(
         <div class="section-content">
           <p>You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. Three check that a legal week passes. A rule that doesn't fail when it should has a bug, so these tests matter.</p>
           <p>The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.</p>
-          <div class="step">Create tests/fixtures.ts</div>
+          <div class="step">Create <code>tests/fixtures.ts</code></div>
 <pre><code class="language-ts" data-source="tests/fixtures.ts">import { addDays } from '@/lib/dates'
 import type { RuleContext } from '@/lib/rules'
 import { STAFF, STANDING } from '@/lib/seed'
@@ -301,7 +301,7 @@ export const ctx: RuleContext = {
   holidays: [],
   previousClosings: [],
 }</code></pre>
-          <div class="step">Create tests/rules.test.ts</div>
+          <div class="step">Create <code>tests/rules.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/rules.test.ts">import { describe, expect, it } from 'vitest'
 import { validateSchedule, type RuleContext, type Violation } from '@/lib/rules'
 import type { Holiday } from '@/lib/types'

@@ -20,7 +20,7 @@ A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s
 
 The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
-Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, we host author readings, an LGBT book club, and co-host a trans book club with Queer A.F., where we provide the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
+Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, the store hosts author readings, an LGBT book club, and co-hosts a trans book club with Queer A.F., where it provides the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
 
 Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.
 
@@ -32,7 +32,7 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 The problem the app replaces is the calendar on the wall. The store used a paper calendar, and the person who wrote it had to remember the limits, holidays, time off and sick days that the paper couldn't show. The app's job is to hold all of that in one place, so the schedule can build itself from the rules.
 
-The schedule was a cat calendar. Every week, Alvin wrote names by hand and, to see a shift, the staff had to come into the store and read the wall. To trade one, we crossed out a name and put another in its place.
+The schedule was a cat calendar. Every week, Alvin wrote names by hand and, to see a shift, the staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
 
 Writing the names in was the easy part. Alvin also had to keep in mind everything the calendar could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.
 
@@ -42,7 +42,7 @@ The finished app is described here, so you know the goal before you write any co
 
 You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.
 
-Staff send requests for time off and sick days. A sick report is the request; a sick call is the absence the manager approves. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. The fill records each cover against the person it replaces. Setting a covered shift by hand clears that label.
+Staff send requests for time off and sick days. A sick report is the request; a sick call is the absence the manager approves. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. A cover is the person who takes a shift while someone is out. The fill records each cover against the person it replaces. Setting a covered shift by hand clears that label.
 
 Nothing is published until every shift has one person and no rule is broken. Staff see the published week on a read-only page.
 
@@ -62,7 +62,7 @@ Each code block that names a source file is copied from the finished app. Shell 
 
 Every schedule starts from the store's hours, so this section sets them out first. Each day has three six-hour shifts, and the app creates one slot for each shift on each date. That makes 21 slots a week. You'll use this table as the reference for Parts 4 and 5.
 
-The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10am–10pm Saturday. Each day has three six-hour shifts. Closing ends when the store closes.
+The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10am–10pm Saturday. Closing ends when the store closes.
 
 | Shift | Sun–Thu | Fri | Sat | Needs keys |
 | --- | --- | --- | --- | --- |
@@ -70,7 +70,7 @@ The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10a
 | Mid | 12pm–6pm | 12pm–6pm | 12pm–6pm | No |
 | Closing | 2pm–8pm | 3pm–9pm | 4pm–10pm | Yes |
 
-That makes 21 slots a week, and each one gets exactly one person.
+Each slot gets exactly one person.
 
 ### The staff
 
@@ -85,13 +85,13 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 | Dylan | Regular | Yes | 5 | Tuesday closing |
 | Joel | Regular | Yes | 4 | Thursdays |
 | Violet | Regular | No | 5 | Mondays |
-| Johnny | Regular | No | 4 | Friday and Saturday after noon |
+| Johnny | Regular | No | 4 | Friday and Saturday, from noon |
 | Melissa | On-call | No | 2 |   |
 | Billy | On-call | Yes | 2 |   |
 
 ### What you need
 
-This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Git, Neon and a credit card are optional. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.
+This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Neon and a credit card are optional, and Git is an optional tool. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.
 
 - Node.js 22.18 or later in the 22 line, or Node.js 24 or later.
 - A code editor, such as VS Code.
@@ -102,8 +102,6 @@ This tutorial is for people who have never built an app but know Next.js. Check 
 - A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3).
 - A macOS or Linux terminal. The commands use bash syntax.
 - Some TypeScript and React. You know the basics of Next.js. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.
-
-The local run needs Node.js and the MANAGER_PASSWORD line from Part 3. The other accounts are for a database that survives a restart, the optional model calls, and deployment in Part 10.
 
 ---
 
@@ -119,7 +117,7 @@ This app puts the first kind in code. Code gives the same answer every time, so 
 
 ### What each piece does
 
-Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. Three words recur, as Part 1 set out: a sick report, a sick call, and a cover. A cover is the person who takes a shift while someone is out.
+Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. Three words recur, as Part 1 set out: a sick report, a sick call, and a cover.
 
 - **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.
@@ -143,7 +141,7 @@ A published week can change. An approved sick day or time off removes the affect
 
 The manager works in a calendar, not a chat. Here is why. A calendar shows the whole week at once, and every change is a visible, checked edit. The model never decides the schedule on its own, so the manager stays in control.
 
-The manager works in the calendar. The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page the manager opens.
+The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page the manager opens.
 
 ---
 
@@ -233,7 +231,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
 
-The `db:setup` script runs a file that Part 8 creates. Save package.json now. The file scripts/setup-db.ts comes in Part 8.
+The `db:setup` script runs a file that Part 8 creates. Save package.json now. The file `scripts/setup-db.ts` comes in Part 8.
 
 **Install the packages**
 
@@ -373,13 +371,13 @@ npm install -g vercel
 vercel link
 ```
 
-`vercel link` asks for your team, then creates a project or links an existing one. If the CLI asks you to sign in, run `vercel login` first. It writes a `.vercel` folder, which `.gitignore` already excludes.
+`vercel link` asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run `vercel login` first. It writes a `.vercel` folder, which `.gitignore` already excludes.
 
 **Add a card to the AI Gateway**
 
 Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.
 
-1. In the Vercel dashboard, open your team's **AI Gateway** page.
+1. In the Vercel dashboard, open your team's **AI Gateway** page. [ASSUMPTION: the page name is from the Vercel dashboard at the time of writing.]
 2. Add a card.
 
 With a card on file, the gateway's free credit is available. [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request.
@@ -390,23 +388,27 @@ With a card on file, the gateway's free credit is available. [Vercel's pricing p
 2. Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them.
 3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.
 
-Use a new, empty database. Create the database in Neon, not through a Vercel integration.
+Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added DATABASE_ variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab.
 
 **Pull the environment**
 
-Before you run the pull, copy `.env.local` to a backup, because the pull replaces the file.
+Before you run the pull, copy `.env.local` to your home folder, from the project folder. The pull replaces the file, and a copy outside the project keeps Git from committing it.
+
+```bash
+cp .env.local ~/env-local-backup.txt
+```
 
 ```bash
 vercel env pull .env.local
 ```
 
-This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
+This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
 
-When we ran the pull, it also removed the `MANAGER_PASSWORD` and `DATABASE_URL` lines from `.env.local`. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] Open `.env.local` and confirm that both lines are gone; if either is still there, leave it. The next two steps add them back.
+In testing, the pull also removed the `MANAGER_PASSWORD` and `DATABASE_URL` lines from `.env.local`. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
 
 **Add the password back**
 
-Open `.env.local` and add this line, with the password you chose:
+If `.env.local` has no `MANAGER_PASSWORD` line, add this line, with the password you chose:
 
 ```plaintext
 MANAGER_PASSWORD=choose-a-long-password
@@ -414,7 +416,7 @@ MANAGER_PASSWORD=choose-a-long-password
 
 **Add the database URL**
 
-Open `.env.local` and add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
+If `.env.local` has no `DATABASE_URL` line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
 
 ```plaintext
 DATABASE_URL=paste-the-pooled-connection-string
@@ -444,7 +446,7 @@ The code keeps every date as a `YYYY-MM-DD` string and does its arithmetic in UT
 
 Before the rules can be written, the app needs names for its data: a shift, a slot, an assignment and so on. This section defines those types in one file. TypeScript then checks that every part of the app uses them the same way.
 
-**Create lib/types.ts**
+**Create `lib/types.ts`**
 
 <!-- source: lib/types.ts -->
 ```ts
@@ -527,9 +529,9 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store-hours code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. No test checks the hours. Checkpoint: in `shiftTimes`, the Friday closing shift starts at 15 and ends at 21, which matches the table in Part 1.
+You'll write the store-hours code. The store's hours decide which shifts exist, so every later part depends on this code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. The tests at the end of this part check the week's dates and slot counts, not the hours.
 
-**Create lib/store.ts**
+**Create `lib/store.ts`**
 
 <!-- source: lib/store.ts -->
 ```ts
@@ -581,13 +583,15 @@ export function shiftHours(day: Day, shift: ShiftType): string {
 }
 ```
 
+Checkpoint: in `shiftTimes`, the Friday closing shift starts at 15 and ends at 21, which matches the table in Part 1.
+
 `shiftTimes` returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. `shiftHours` formats them for the calendar.
 
 ### Date helpers
 
 You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.
 
-**Create lib/dates.ts**
+**Create `lib/dates.ts`**
 
 <!-- source: lib/dates.ts -->
 ```ts
@@ -650,7 +654,7 @@ export function weekDates(weekStart: string): string[] {
 
 A slot is one shift on one date, and a week has 21 of them. This section writes the function that lists a week's slots and removes any that a holiday closes. The fill in Part 6 places one person in each slot.
 
-**Create lib/calendar.ts**
+**Create `lib/calendar.ts`**
 
 <!-- source: lib/calendar.ts -->
 ```ts
@@ -684,7 +688,7 @@ export function slotLabel(slot: Slot): string {
 
 A test is a short program that runs the code with a known input and checks the output. This section writes the first tests, for the date helpers and the slot list. When they pass, the foundation works, and you can build on it.
 
-**Create tests/dates.test.ts**
+**Create `tests/dates.test.ts`**
 
 <!-- source: tests/dates.test.ts -->
 ```ts
@@ -739,7 +743,7 @@ You'll write the data for the people: their shift limits, whether they hold keys
 
 Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The seed data gives the crew of Fabulosa Books first names and example limits. The real limits belong to the manager, and the staff page in Part 9 edits them.
 
-**Create lib/seed.ts**
+**Create `lib/seed.ts`**
 
 <!-- source: lib/seed.ts -->
 ```ts
@@ -780,8 +784,6 @@ The holidays at the end are examples. Thanksgiving closes the store. Christmas E
 
 A hard rule is one a schedule must never break, such as one person in each shift, or no one working two shifts at once. This section writes each rule as code that returns the problems it finds. The fill and the manager's shift edits both rely on these checks.
 
-The rules below also cover one more case: every assignment must name someone on staff, and the unknown-employee rule checks that.
-
 `validateSchedule` checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick days, and holidays. It returns every violation, so the fix can happen in one pass.
 
 - **Coverage.** Every slot the store runs has exactly one person.
@@ -790,12 +792,13 @@ The rules below also cover one more case: every assignment must name someone on 
 - **Time off and sick days.** A person on approved leave, or out sick, can't be placed on that date.
 - **Limits.** No one goes over the weekly maximum.
 - **Keys.** Opening and closing need a key holder.
+- **Known staff.** Every assignment names someone on the staff list.
 - **One shift a day.** No one has two shifts on one date.
 - **Rest.** A person who closes can't open the next morning, including a Sunday after the week before.
 
 Each message is a sentence with names and dates. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
 
-**Create lib/rules.ts**
+**Create `lib/rules.ts`**
 
 <!-- source: lib/rules.ts -->
 ```ts
@@ -973,7 +976,7 @@ You'll test the rules against a fixture, which is a full week made for testing. 
 
 The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.
 
-**Create tests/fixtures.ts**
+**Create `tests/fixtures.ts`**
 
 <!-- source: tests/fixtures.ts -->
 ```ts
@@ -1027,7 +1030,7 @@ export const ctx: RuleContext = {
 }
 ```
 
-**Create tests/rules.test.ts**
+**Create `tests/rules.test.ts`**
 
 <!-- source: tests/rules.test.ts -->
 ```ts
@@ -1168,7 +1171,7 @@ The fill is deterministic. The same inputs give the same week, so the tests can 
 
 You'll write the fill itself. For each slot it tries people in a set order. When a choice leads nowhere, it backs up and tries another. It stops after a fixed number of steps, so a hard week can't run forever.
 
-**Create lib/fill.ts**
+**Create `lib/fill.ts`**
 
 <!-- source: lib/fill.ts -->
 ```ts
@@ -1269,7 +1272,7 @@ A new assignment in a slot that a recorded absence opened is marked as a cover o
 
 You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill. The cover test is artificial: it records a sick day for someone who never held that shift, so it isolates the rule that the latest absence decides who covered it.
 
-**Create tests/fill.test.ts**
+**Create `tests/fill.test.ts`**
 
 <!-- source: tests/fill.test.ts -->
 ```ts
@@ -1374,7 +1377,7 @@ Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed
 
 ### Requests
 
-Staff send requests for time off or a sick day, and the manager decides on each one. This section explains what a request is and how a request moves from pending to approved. The approval logic in lib/requests.ts comes in the next section. The one-week rule for requests is enforced in submitRequest, which Part 9 covers.
+Staff send requests for time off or a sick day, and the manager decides on each one. This section explains what a request is and how a request moves from pending to approved. The approval logic in `lib/requests.ts` comes in the next section. The one-week rule for requests is enforced in `submitRequest`, which Part 9 covers.
 
 Staff send two kinds of request. Time off covers a range of dates. A sick report applies to one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.
 
@@ -1382,13 +1385,13 @@ A request must fall within one week, from Sunday to Saturday. That keeps each ap
 
 ### Approving a request
 
-Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. approvePto (PTO means paid time off) and approveSick take a request and that week's assignments, and return the record to save and the shifts to keep. In Part 9, decideRequest makes three separate saves: the record, the week, and the request. For a sick day, the person who takes over a shift is recorded against the person who was out, so the schedule shows who is covering for whom.
+Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. `approvePto` (PTO means paid time off) and `approveSick` take a request and that week's assignments, and return the record to save and the shifts to keep. For a sick day, the person who takes over a shift is recorded against the person who was out, so the schedule shows who is covering for whom.
 
 Approving time off records the leave, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.
 
-The functions return the shifts they remove and the shifts they keep. In Part 9, decideRequest saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.
+The functions return the shifts they remove and the shifts they keep. In Part 9, `decideRequest` saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.
 
-**Create lib/requests.ts**
+**Create `lib/requests.ts`**
 
 <!-- source: lib/requests.ts -->
 ```ts
@@ -1436,11 +1439,11 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
 
 ### Test the requests
 
-You'll test approval. Each test checks that a request removes the right shifts and records the right absence. Read the expected results carefully.
+You'll test approval. Approval changes a week that staff can already see, so each test checks that a request removes the right shifts and records the right absence.
 
 The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that exactly one shift was removed.
 
-**Create tests/requests.test.ts**
+**Create `tests/requests.test.ts`**
 
 <!-- source: tests/requests.test.ts -->
 ```ts
@@ -1508,7 +1511,7 @@ The app reaches storage only through the `Repository` interface. Two versions im
 
 `getRepository` picks the version from `DATABASE_URL`. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.
 
-**Create lib/db/repository.ts**
+**Create `lib/db/repository.ts`**
 
 <!-- source: lib/db/repository.ts -->
 ```ts
@@ -1665,9 +1668,9 @@ Two details recur across the functions. A value written inside a `sql` template,
 
 The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
-Most functions send one SQL statement through the driver and touch a single table. The getSchedule and saveSchedule functions touch two tables. listSchedules touches them through getSchedule, and createSession sends two statements: one clears expired sessions, and one inserts the new one.
+Most functions send one SQL statement through the driver and touch a single table. The `getSchedule` and `saveSchedule` functions touch two tables. `listSchedules` touches them through `getSchedule`, and `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
 
-**Create lib/db/neon.ts**
+**Create `lib/db/neon.ts`**
 
 <!-- source: lib/db/neon.ts -->
 ```ts
@@ -1929,7 +1932,7 @@ function toRequest(r: RequestRow): Request {
 }
 ```
 
-**Create lib/db/schema.sql**
+**Create `lib/db/schema.sql`**
 
 <!-- source: lib/db/schema.sql -->
 ```sql
@@ -2007,9 +2010,9 @@ The schema accepts only the kinds and statuses the code uses. A week starts on a
 
 ### Choose the store and load a week
 
-The app picks its store each time a page needs one. The manager pages load a week through loadContext and loadSchedule, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.
+The app picks its store each time a page needs one. The manager pages load a week through `loadContext` and `loadSchedule`, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.
 
-**Create lib/db/index.ts**
+**Create `lib/db/index.ts`**
 
 <!-- source: lib/db/index.ts -->
 ```ts
@@ -2034,7 +2037,7 @@ export function getRepository(): Repository {
 }
 ```
 
-**Create lib/context.ts**
+**Create `lib/context.ts`**
 
 <!-- source: lib/context.ts -->
 ```ts
@@ -2074,9 +2077,9 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 
 The manager signs in once with the password. This section writes the sign-in code. The password is checked, the browser gets a random session token in a cookie, and the server keeps a record of that session. The section also covers sign-out and a limit on wrong guesses.
 
-The manager signs in with the password from `.env.local`. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If `MANAGER_PASSWORD` is not set, nobody can sign in.
+The manager signs in with the password from `.env.local`. The session works as Part 3 describes, and it lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If `MANAGER_PASSWORD` is not set, nobody can sign in.
 
-**Create lib/auth.ts**
+**Create `lib/auth.ts`**
 
 <!-- source: lib/auth.ts -->
 ```ts
@@ -2142,7 +2145,7 @@ export async function requireManager(): Promise<void> {
 
 This section is optional for local work and required before you deploy. It creates the database tables and loads the example data. Run it only against a new, empty database.
 
-**Create scripts/setup-db.ts**
+**Create `scripts/setup-db.ts`**
 
 <!-- source: scripts/setup-db.ts -->
 ```ts
@@ -2192,7 +2195,7 @@ await sql.transaction([
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)
 ```
 
-Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5, as Part 10 describes. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.
+Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.
 
 ```bash
 npm run db:setup
@@ -2208,7 +2211,7 @@ Staff: 8. Standing rules: 6. Holidays: 3.
 
 You'll test the memory store, the context loader, and the sign-in records. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.
 
-**Create tests/repository.test.ts**
+**Create `tests/repository.test.ts`**
 
 <!-- source: tests/repository.test.ts -->
 ```ts
@@ -2297,7 +2300,7 @@ These pieces are shared across the pages. The calendar draws a week as a grid. T
 
 Next.js terms used below: a file that starts with `'use server'` exports functions that run on the server when a form posts to them. A function passed to a form's `action` attribute runs when the form submits. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` arrives as a promise, so each page awaits it.
 
-**Create components/Calendar.tsx**
+**Create `components/Calendar.tsx`**
 
 <!-- source: components/Calendar.tsx -->
 ```tsx
@@ -2372,7 +2375,7 @@ The grid takes an optional `renderCell` function. The manager page uses it to dr
 
 The layout wraps every page with the same header. Next.js renders it around each page, so each page only writes its own content.
 
-**Create app/layout.tsx**
+**Create `app/layout.tsx`**
 
 <!-- source: app/layout.tsx -->
 ```tsx
@@ -2409,7 +2412,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 This file holds the app's styles. Every page uses the same stylesheet, so the look stays consistent without per-page styling.
 
-**Create app/globals.css**
+**Create `app/globals.css`**
 
 <!-- source: app/globals.css -->
 ```plaintext
@@ -2439,15 +2442,15 @@ td select { max-width: 100%; }
 
 ### The actions
 
-Actions are the server functions that run when a form submits. This section writes them. Each manager action calls requireManager first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call requireManager.
+Actions are the server functions that run when a form submits. This section writes them. Each manager action calls `requireManager` first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call `requireManager`.
 
-Server actions run when a form is submitted. The public actions sign the manager in and accept staff requests. The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists. Each manager action calls `requireManager` first, then redirects back with a short message.
+Server actions run when a form is submitted. The public actions sign the manager in and accept staff requests. The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists.
 
 The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.
 
 The public actions do the two things that need no manager cookie: signing in and sending a staff request. Login checks the password. A request is checked for a real person and for valid dates.
 
-**Create app/actions.ts**
+**Create `app/actions.ts`**
 
 <!-- source: app/actions.ts -->
 ```ts
@@ -2501,11 +2504,11 @@ export async function submitRequest(formData: FormData) {
 }
 ```
 
-Each manager action in app/manager/actions.ts calls requireManager first, then reads the week, changes it, and redirects. login, logout and submitRequest are public. A redirect carries the result back to the page: a `?notice=` or `?error=` query, which the page reads and shows. For example, `decideRequest` loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice. decideRequest has two branches. A rejection only changes the request. An approval removes the affected shifts, records the absence, and saves the week and the request.
+The manager actions in `app/manager/actions.ts` follow the order from the start of this section. login, logout and `submitRequest` are public. A redirect carries the result back to the page: a `?notice=` or `?error=` query, which the page reads and shows. For example, `decideRequest` loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.
 
-setShift refuses only the changes that add a problem. It checks the week before the change and after it, collects the problem messages from each, and refuses the change if the after list has a message the before list lacks. A problem that was already there does not block an unrelated edit.
+`setShift` refuses only the changes that add a problem. It checks the week before the change and after it, collects the problem messages from each, and refuses the change if the after list has a message the before list lacks. A problem that was already there does not block an unrelated edit.
 
-**Create app/manager/actions.ts**
+**Create `app/manager/actions.ts`**
 
 <!-- source: app/manager/actions.ts -->
 ```ts
@@ -2714,7 +2717,7 @@ A published week opens on a read-only page, and the request form lets staff send
 
 The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.
 
-**Create app/page.tsx**
+**Create `app/page.tsx`**
 
 <!-- source: app/page.tsx -->
 ```tsx
@@ -2750,7 +2753,7 @@ export default async function Home() {
 
 This page shows one published week to anyone with the link. It reads the saved week and shows each shift, or Open when no one holds it.
 
-**Create app/published/[weekStart]/page.tsx**
+**Create `app/published/[`weekStart`]/page.tsx`**
 
 <!-- source: app/published/[weekStart]/page.tsx -->
 ```tsx
@@ -2778,9 +2781,9 @@ export default async function PublishedWeek({ params }: { params: Promise<{ week
 }
 ```
 
-This is the request form. Staff pick their name and dates, and the form posts to submitRequest. The page reads no schedule data. It lists the people and shows any error from the action.
+This is the request form. Staff pick their name and dates, and the form posts to `submitRequest`. The page reads no schedule data. It lists the people and shows any error from the action.
 
-**Create app/request/page.tsx**
+**Create `app/request/page.tsx`**
 
 <!-- source: app/request/page.tsx -->
 ```tsx
@@ -2846,7 +2849,7 @@ export default async function RequestPage({
 
 This is the manager's sign-in form. It posts the password to login and shows the wrong-password or too-many-attempts message from the URL.
 
-**Create app/login/page.tsx**
+**Create `app/login/page.tsx`**
 
 <!-- source: app/login/page.tsx -->
 ```tsx
@@ -2878,9 +2881,9 @@ The manager pages show the week grid. The review link on the week page opens a p
 
 The manager home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.
 
-The manager home page checks the manager with requireManager first, and it shows any error from the URL.
+The manager home page checks the manager with `requireManager` first, and it shows any error from the URL.
 
-**Create app/manager/page.tsx**
+**Create `app/manager/page.tsx`**
 
 <!-- source: app/manager/page.tsx -->
 ```tsx
@@ -2926,9 +2929,9 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
 }
 ```
 
-The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result. The select lists the people that candidatesFor allows, in the order it returns them, and it keeps the current person in the list even when a rule would now refuse them.
+The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result. The select lists the people that `candidatesFor` allows, in the order it returns them, and it keeps the current person in the list even when a rule would now refuse them.
 
-**Create app/manager/week/[weekStart]/page.tsx**
+**Create `app/manager/week/[`weekStart`]/page.tsx`**
 
 <!-- source: app/manager/week/[weekStart]/page.tsx -->
 ```tsx
@@ -3022,17 +3025,17 @@ export default async function WeekPage({
 }
 ```
 
-Each cell lists the people who can legally take that shift, in the order candidatesFor returns them. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.
+Each cell lists the people who can legally take that shift, in the order `candidatesFor` returns them. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.
 
 ### Requests, staff, and holidays
 
-You'll write the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.
+You'll write the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Requests arrive all week, so the manager needs one place to decide them and to keep limits and holidays current. Each change goes through an action from the earlier section.
 
 The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page as soon as the approval save completes, until someone fills them.
 
-This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to decideRequest.
+This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to `decideRequest`.
 
-**Create app/manager/requests/page.tsx**
+**Create `app/manager/requests/page.tsx`**
 
 <!-- source: app/manager/requests/page.tsx -->
 ```tsx
@@ -3083,7 +3086,7 @@ export default async function RequestsPage({
 
 This page lists each person with their limit and key-holder flag, and it lists the standing rules. Each form posts to an action from the earlier section.
 
-**Create app/manager/staff/page.tsx**
+**Create `app/manager/staff/page.tsx`**
 
 <!-- source: app/manager/staff/page.tsx -->
 ```tsx
@@ -3193,7 +3196,7 @@ export default async function StaffPage({
 
 This page lists the holidays for the year on either side of today, and lets the manager add or delete one. Each change posts to an action.
 
-**Create app/manager/holidays/page.tsx**
+**Create `app/manager/holidays/page.tsx`**
 
 <!-- source: app/manager/holidays/page.tsx -->
 ```tsx
@@ -3309,7 +3312,7 @@ A legal week can still be unfair. If Dylan closes four nights and Violet closes 
 
 The code counts first. `fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.
 
-**Create lib/fairness.ts**
+**Create `lib/fairness.ts`**
 
 <!-- source: lib/fairness.ts -->
 ```ts
@@ -3351,9 +3354,9 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 }
 ```
 
-**Create lib/models.ts**
+**Create `lib/models.ts`**
 
-The model id is a gateway string, read from the code below. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in lib/models.ts.]
+The model id is a gateway string, read from the code below. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in `lib/models.ts`.]
 
 <!-- source: lib/models.ts -->
 ```ts
@@ -3362,7 +3365,7 @@ The model id is a gateway string, read from the code below. [ASSUMPTION: confirm
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'
 ```
 
-**Create lib/agents/reviewer.ts**
+**Create `lib/agents/reviewer.ts`**
 
 The fairness reviewer uses `ToolLoopAgent` and `Output.object`, and the announcement writer uses `generateText`, all from ai 7.0.177, the version this tutorial was tested with. The app's typecheck and tests pass against that version.
 
@@ -3416,7 +3419,7 @@ Nothing checks the draft against the shift lines, so the manager reads it before
 
 Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
 
-**Create lib/agents/announcement.ts**
+**Create `lib/agents/announcement.ts`**
 
 <!-- source: lib/agents/announcement.ts -->
 ```ts
@@ -3468,7 +3471,7 @@ The model jobs call a language model, which costs money and gives different answ
 
 These tests replace the model with a script. The reviewer test checks that the counts reach the model and that its findings come back. The announcement test checks that a shift appears as a line in the prompt, and that a cover names the person it covers. The test also checks that the model receives the guard on the manager's note.
 
-**Create tests/mock-model.ts**
+**Create `tests/mock-model.ts`**
 
 <!-- source: tests/mock-model.ts -->
 ```ts
@@ -3503,7 +3506,7 @@ export function scriptedModel(turns: Turn[]) {
 }
 ```
 
-**Create tests/fairness.test.ts**
+**Create `tests/fairness.test.ts`**
 
 <!-- source: tests/fairness.test.ts -->
 ```ts
@@ -3535,7 +3538,7 @@ describe('reviewFairness', () => {
 })
 ```
 
-**Create tests/announcement.test.ts**
+**Create `tests/announcement.test.ts`**
 
 <!-- source: tests/announcement.test.ts -->
 ```ts
@@ -3587,7 +3590,7 @@ You'll write the review page, where the manager sees the fairness review and the
 
 The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers only the two model calls. A database error shows the error page instead.
 
-**Create app/manager/week/[weekStart]/review/page.tsx**
+**Create `app/manager/week/[`weekStart`]/review/page.tsx`**
 
 <!-- source: app/manager/week/[weekStart]/review/page.tsx -->
 ```tsx
@@ -3692,7 +3695,7 @@ Checkpoint: all three commands finish without errors.
 
 The app goes on the internet here. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.
 
-The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.
+The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in `lib/seed.ts` before you run `db:setup`, or in the Neon console after it.
 
 **Put the app on GitHub**
 
@@ -3722,7 +3725,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 **Deploy the app**
 
 1. Import the repository in the Vercel dashboard, and select the project that `vercel link` created in Part 3 when the import asks for a project. [ASSUMPTION: not confirmed. If the import creates a second project, delete it and keep the one that vercel link created.]
-2. Leave Root Directory blank, because `package.json` is at the top of the repository.
+2. Leave Root Directory blank, because `package.json` is at the top of the repository. [ASSUMPTION: the field name is from Vercel's import screen at the time of writing.]
 3. Create a separate, empty Neon database for production.
 4. Run the table setup against it, with the production connection string on the command line:
 
@@ -3731,15 +3734,15 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
    ```
 
    The value on the command line overrides the local one in `.env.local`.
-5. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
+5. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string. [ASSUMPTION: the dashboard labels are from Vercel at the time of writing.]
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
-7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
+7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
 
 Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts your manager password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. Run step 4 of Deploy the app again against it.
 
 ### What's left before launch
 
-Here is what the app doesn't do yet. Read it before you rely on the app for real schedules. These gaps are the next work.
+Here is what the app doesn't do yet. Read it before you rely on the app for real schedules.
 
 The app is a working core, not a finished product. These gaps are the next work:
 
@@ -3752,20 +3755,20 @@ The app is a working core, not a finished product. These gaps are the next work:
 7. **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
 8. **Time-off covers.** The fill labels a cover only when the absence is a sick call. A cover for approved time off gets no label.
 9. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
-10. **Undo.** An approval can't be reversed in the app. To put a person back, back up the sick_calls or time_off row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.
+10. **Undo.** An approval can't be reversed in the app. To put a person back, back up the `sick_calls` or `time_off` row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.
 11. **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
-12. **Approval writes.** Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.
+12. **Approval writes.** Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.
 13. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 14. **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.
 15. **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
 16. **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
-17. **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in lib/store.ts. Changing the store's hours means editing that file.
+17. **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in `lib/store.ts`. Changing the store's hours means editing that file.
 18. **One shared password.** Anyone who knows the manager password is the manager. The app has no separate accounts.
 19. **No rate limit on requests.** The request form accepts any number of requests from anyone.
-20. **Manual schema changes.** The app has no migrations. A change to the tables means editing lib/db/schema.sql and running the new statements by hand.
+20. **Manual schema changes.** The app has no migrations. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
 21. **Message matching.** The fill identifies a problem by its message text, so rewording a message changes what the fill accepts.
 22. **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
 23. **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
 24. **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
-25. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. No test checks any shift's hours, so lib/store.ts is checked only by reading it.
-26. **Unchecked saves.** Staff, limit and standing-rule saves skip the rules check. Publishing still refuses a week with problems.
+25. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so `lib/store.ts` is checked only by reading it.
+26. **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems.

@@ -38,7 +38,7 @@
         <h2>The fill</h2>
         <div class="section-content">
           <p>You'll write the fill itself. For each slot it tries people in a set order. When a choice leads nowhere, it backs up and tries another. It stops after a fixed number of steps, so a hard week can't run forever.</p>
-          <div class="step">Create lib/fill.ts</div>
+          <div class="step">Create <code>lib/fill.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fill.ts">import { sameSlot, slotsForWeek } from './calendar'
 import { validateSchedule, type RuleContext } from './rules'
 import { SHIFT_TYPES } from './store'
@@ -135,7 +135,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
         <h2>Test the fill</h2>
         <div class="section-content">
           <p>You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill. The cover test is artificial: it records a sick day for someone who never held that shift, so it isolates the rule that the latest absence decides who covered it.</p>
-          <div class="step">Create tests/fill.test.ts</div>
+          <div class="step">Create <code>tests/fill.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/fill.test.ts">import { describe, expect, it } from 'vitest'
 import { candidatesFor, fill } from '@/lib/fill'
 import { validateSchedule } from '@/lib/rules'
