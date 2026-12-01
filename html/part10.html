@@ -27,7 +27,7 @@
       <div class="section">
         <h2>The fairness reviewer</h2>
         <div class="section-content">
-          <p>A rule can't see every pattern. For example, one person may close too many nights in one week. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
+          <p>A rule can't see every pattern. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
           <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] <code>Output.object</code> asks the model for JSON that matches a zod schema, so the code can read the answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
           <p>A legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.</p>
           <p>The code counts first. <code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
@@ -74,7 +74,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
           <div class="step">Create <code>lib/agents/reviewer.ts</code></div>
-          <p>The fairness reviewer uses <code>ToolLoopAgent</code> and <code>Output.object</code>, and the announcement writer uses <code>generateText</code>. The app's typecheck and tests pass with ai 7.0.177.</p>
+          <p>The app's typecheck and tests pass with ai 7.0.177.</p>
 <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
 import type { FairnessStats } from '../fairness'
@@ -109,7 +109,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
   const { output } = await createFairnessReviewer(model).generate({ prompt: JSON.stringify(stats) })
   return output
 }</code></pre>
-          <p>The reviewer is a separate model job with its own short instructions and no tools. <code>Output.object</code> makes it return data that matches <code>fairnessReport</code>, so the page reads <code>findings</code> and <code>summary</code> rather than parsing prose. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
+          <p>The reviewer is a separate model job with its own short instructions and no tools. The page reads <code>findings</code> and <code>summary</code> from the model's answer.</p>
         </div>
       </div>
       <div class="section">
@@ -371,7 +371,7 @@ git add .
 git commit -m "First commit"
 git remote add origin https://github.com/your-user/fabulosa-scheduler.git
 git push -u origin main</code></pre>
-          <p>The <code>-b</code> flag needs Git 2.28 or later. Run <code>git --version</code> to check.</p>
+          <p>The <code>-b</code> flag needs Git 2.28 or later. [ASSUMPTION: from Git's release notes at the time of writing.] Run <code>git --version</code> to check.</p>
           <p>The <code>.gitignore</code> from Part 3 keeps <code>.env.local</code> and <code>node_modules</code> out of the commit.</p>
           <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
           <div class="step">Deploy the app</div>
@@ -382,9 +382,9 @@ git push -u origin main</code></pre>
             <li>Run the table setup against it, with the production connection string on the command line:<pre><code class="language-bash">DATABASE_URL='paste-the-production-connection-string' npm run db:setup</code></pre>The value on the command line overrides the local one in <code>.env.local</code>.</li>
             <li>Open Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string. [ASSUMPTION: the dashboard labels are from Vercel at the time of writing.]</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
-            <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
+            <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. [ASSUMPTION: the menu and button labels are from Vercel's dashboard at the time of writing.] Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
           </ol>
-          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts your manager password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 4 of Deploy the app again against it.</p>
+          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts your manager password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 of Deploy the app again against it.</p>
         </div>
       </div>
       <div class="section">
@@ -405,7 +405,7 @@ git push -u origin main</code></pre>
             <li><strong>Approval writes.</strong> Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.</li>
             <li><strong>Undo.</strong> An approval can't be reversed in the app. To put a person back, back up the <code>sick_calls</code> or <code>time_off</code> row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.</li>
             <li><strong>Records pages.</strong> No page lists the approved time off or sick calls. The requests page shows only pending requests.</li>
-            <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff. Changes go through the Neon console. Re-running setup adds seed rows that are missing, and it never changes an existing row.</li>
+            <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff. Changes go through the Neon console. Re-running setup adds missing staff rows, and it never changes an existing one.</li>
             <li><strong>Hard-coded hours.</strong> The opening and mid starts, and the closing hours by day, are fixed in <code>lib/store.ts</code>. Changing the store's hours means editing that file.</li>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a hypothetical Christmas Eve that closes at four.</li>
             <li><strong>An audit log.</strong> The records show what was approved. They don't show who changed a shift, or when.</li>

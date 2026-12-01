@@ -38,7 +38,7 @@ Writing the names in was the easy part. Alvin also had to keep in mind everythin
 
 ### What you'll build
 
-The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model calls: one reviews fairness, and one drafts the staff note. Each sends a prompt to the model. Parts 4 to 10 build these pieces.
+The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model calls, which Part 10 covers. Parts 4 to 10 build these pieces.
 
 You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.
 
@@ -99,7 +99,7 @@ This tutorial is for people who have never built an app but know Next.js. The lo
 - A GitHub account, optional, for deploying the app in Part 10.
 - Git, optional, for pushing the app to GitHub in Part 10.
 - A Neon account, optional, for a database that survives a restart and for deployment in Part 10.
-- A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3).
+- A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - A macOS or Linux terminal. The commands use bash syntax.
 - Some TypeScript and React. You know the basics of Next.js. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.
 
@@ -139,7 +139,7 @@ A published week can change. An approved sick day or time off removes the affect
 
 ### No chat
 
-The manager works in a calendar, not a chat. Here is why. A calendar shows the whole week at once, and every change is a visible, checked edit. The model never decides the schedule on its own, so the manager stays in control.
+The manager works in a calendar, not a chat. Here is why. A calendar shows the whole week at once, and every change is a visible, checked edit.
 
 The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page the manager opens.
 
@@ -341,7 +341,7 @@ next-env.d.ts
 
 The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as `MANAGER_PASSWORD`, that the program reads when it starts. Next.js reads them from `.env.local`. Choose a long password and keep it private. If you run `vercel env pull` later, check this line afterwards.
 
-The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need it, so set it now.
+The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need the password, so set it now.
 
 **Create `.env.local`**
 
@@ -406,7 +406,7 @@ vercel env pull .env.local
 
 This writes `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: from the Vercel CLI at the time of writing; check that the line is there after the pull.] The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
 
-In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added to `.env.local`. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
+In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
 
 **Add the password back**
 
@@ -798,7 +798,7 @@ A hard rule is one a schedule must never break, such as one person in each shift
 - **One shift a day.** No one has two shifts on one date.
 - **Rest.** A person who closes can't open the next morning, including a Sunday after the week before.
 
-Each message is a sentence with names and, where relevant, dates. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
+Each message is a sentence that names the person or the id and, where relevant, the date. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
 
 **Create `lib/rules.ts`**
 
@@ -1163,7 +1163,7 @@ Filling a week is the app's main job: put one person in every open slot without 
 
 The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
 
-Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem with a new message. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. On a week where Alvin already has six shifts, the fill tries one more for him. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place him there.
+Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem with a new message. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. On a week where Alvin already has six shifts, the fill tries a seventh shift for Alvin. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
 
 When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
@@ -1507,7 +1507,7 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 ### One interface, two stores
 
-The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. The name Repository, used below, is that list for storage. A Map is a built-in store that pairs keys with values.
+The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. Repository is the interface for storage. A Map is a built-in store that pairs keys with values.
 
 The app reaches storage only through the `Repository` interface. Each method returns a Promise, a value that arrives later, so the code uses `await`. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
 
@@ -3306,7 +3306,7 @@ Checkpoint: the week page shows no open shifts and the week is published. Withou
 
 ### The fairness reviewer
 
-A rule can't see every pattern. For example, one person may close too many nights in one week. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.
+A rule can't see every pattern. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.
 
 The reviewer uses `ToolLoopAgent` from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] `Output.object` asks the model for JSON that matches a zod schema, so the code can read the answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
 
@@ -3369,7 +3369,7 @@ export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'
 
 **Create `lib/agents/reviewer.ts`**
 
-The fairness reviewer uses `ToolLoopAgent` and `Output.object`, and the announcement writer uses `generateText`. The app's typecheck and tests pass with ai 7.0.177.
+The app's typecheck and tests pass with ai 7.0.177.
 
 <!-- source: lib/agents/reviewer.ts -->
 ```ts
@@ -3409,7 +3409,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
 }
 ```
 
-The reviewer is a separate model job with its own short instructions and no tools. `Output.object` makes it return data that matches `fairnessReport`, so the page reads `findings` and `summary` rather than parsing prose. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
+The reviewer is a separate model job with its own short instructions and no tools. The page reads `findings` and `summary` from the model's answer.
 
 ### The announcement writer
 
@@ -3720,7 +3720,7 @@ git remote add origin https://github.com/your-user/fabulosa-scheduler.git
 git push -u origin main
 ```
 
-The `-b` flag needs Git 2.28 or later. Run `git --version` to check.
+The `-b` flag needs Git 2.28 or later. [ASSUMPTION: from Git's release notes at the time of writing.] Run `git --version` to check.
 
 The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit.
 
@@ -3740,9 +3740,9 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
    The value on the command line overrides the local one in `.env.local`.
 5. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string. [ASSUMPTION: the dashboard labels are from Vercel at the time of writing.]
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
-7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
+7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. [ASSUMPTION: the menu and button labels are from Vercel's dashboard at the time of writing.] Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
 
-Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts your manager password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. Run step 4 of Deploy the app again against it.
+Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts your manager password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 of Deploy the app again against it.
 
 ### What's left before launch
 
@@ -3762,7 +3762,7 @@ The app is a working core, not a finished product. These gaps are the next work:
 - **Approval writes.** Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.
 - **Undo.** An approval can't be reversed in the app. To put a person back, back up the `sick_calls` or `time_off` row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.
 - **Records pages.** No page lists the approved time off or sick calls. The requests page shows only pending requests.
-- **Staff list.** The pages can't add, rename, or remove staff. Changes go through the Neon console. Re-running setup adds seed rows that are missing, and it never changes an existing row.
+- **Staff list.** The pages can't add, rename, or remove staff. Changes go through the Neon console. Re-running setup adds missing staff rows, and it never changes an existing one.
 - **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in `lib/store.ts`. Changing the store's hours means editing that file.
 - **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a hypothetical Christmas Eve that closes at four.
 - **An audit log.** The records show what was approved. They don't show who changed a shift, or when.
