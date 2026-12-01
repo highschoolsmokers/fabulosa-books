@@ -28,8 +28,8 @@
         <h2>One interface, two stores</h2>
         <div class="section-content">
           <p>The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. The name Repository, used below, is that list for storage. A Map is a built-in store that pairs keys with values.</p>
-          <p>The app reaches storage only through the <code>Repository</code> interface. Each method returns a Promise, a value that arrives later, so the code uses <code>await</code>. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. In production, every page that reads data fails until <code>DATABASE_URL</code> is set. The Neon version stores the data in Postgres.</p>
-          <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.</p>
+          <p>The app reaches storage only through the <code>Repository</code> interface. Each method returns a Promise, a value that arrives later, so the code uses <code>await</code>. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.</p>
+          <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until <code>DATABASE_URL</code> is set.</p>
           <div class="step">Create <code>lib/db/repository.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
@@ -688,7 +688,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
       <div class="section">
         <h2>Test the repository</h2>
         <div class="section-content">
-          <p>You'll test the memory store, the context loader, and the sign-in records. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.</p>
+          <p>You'll test the memory store, the context loader, and the sign-in records, because a broken save would otherwise reach a page unnoticed. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.</p>
           <div class="step">Create <code>tests/repository.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/repository.test.ts">import { describe, expect, it } from 'vitest'
 import { createMemoryRepository } from '@/lib/db/repository'

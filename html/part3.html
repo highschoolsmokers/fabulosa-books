@@ -38,7 +38,7 @@
       <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <p>You'll create the project folder and write the list of packages the app uses. A package is a library someone else wrote, such as Next.js. This list sets version ranges, so npm installs the newest matching releases. The versions named later in this part show what the tutorial was tested with.</p>
+          <p>You'll create the project folder and write the list of packages the app uses. A package is a library someone else wrote, such as Next.js. npm records each package in <code>package.json</code>, with a version range, as it installs it. The versions named later in this part show what the tutorial was tested with.</p>
           <p>You'll create folders and files as the tutorial shows. Make a folder with the command given. Make a file in your editor at the path named in its heading, such as <code>lib/rules.ts</code>, then paste in the code.</p>
           <div class="step">Create the project folder</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler
@@ -173,9 +173,9 @@ next-env.d.ts
       <div class="section">
         <h2>Set the manager password</h2>
         <div class="section-content">
-          <p>The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as MANAGER_PASSWORD, that the program reads when it starts. Next.js reads them from .env.local. Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
+          <p>The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as <code>MANAGER_PASSWORD</code>, that the program reads when it starts. Next.js reads them from <code>.env.local</code>. Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
           <p>The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need it, so set it now.</p>
-          <div class="step">Create .env.local</div>
+          <div class="step">Create <code>.env.local</code></div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
           <p>Checkpoint: <code>.env.local</code> has a <code>MANAGER_PASSWORD</code> line. The optional section below adds more lines; keep this one.</p>
@@ -205,7 +205,7 @@ next-env.d.ts
             <li>Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them.</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file. [ASSUMPTION: from Neon's console at the time of writing.]</li>
           </ol>
-          <p>Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added DATABASE_ variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>
+          <p>Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added <code>DATABASE_</code> variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>
           <div class="step">Pull the environment</div>
           <p>The pull replaces <code>.env.local</code>. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So back it up first. Copy it to your home folder, outside the project, so Git can't commit the copy. Run this from the project folder:</p>
 <pre><code class="language-bash">cp .env.local ~/env-local-backup.txt</code></pre>
