@@ -71,7 +71,7 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>Coverage.</strong> Every slot the store runs has exactly one person.</li>
             <li><strong>Closed shifts.</strong> A person can't be on a shift the store doesn't run that day.</li>
             <li><strong>Standing rules.</strong> A person can't work a day or shift they have excluded.</li>
-            <li><strong>Time off and sick days.</strong> A person on approved leave, or out sick, can't be placed on that date.</li>
+            <li><strong>Time off and sick days.</strong> A person on approved time off, or out sick, can't be placed on that date.</li>
             <li><strong>Limits.</strong> No one goes over the weekly maximum.</li>
             <li><strong>Keys.</strong> Opening and closing need a key holder.</li>
             <li><strong>Known staff.</strong> Every assignment names someone on the staff list.</li>
@@ -251,7 +251,7 @@ export function validateSchedule(
         <h2>Test the rules</h2>
         <div class="section-content">
           <p>You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. Three check that a legal week passes. A rule that doesn't fail when it should has a bug, so these tests matter.</p>
-          <p>The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.</p>
+          <p>The fixture week is a complete, legal schedule.</p>
           <div class="step">Create <code>tests/fixtures.ts</code></div>
 <pre><code class="language-ts" data-source="tests/fixtures.ts">import { addDays } from '@/lib/dates'
 import type { RuleContext } from '@/lib/rules'

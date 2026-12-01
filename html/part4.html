@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Hours and holidays</h2>
         <div class="section-content">
-          <p>In this section you'll write the store's calendar as code: the regular hours, and the holidays that close the store or change its shifts. The app uses both to decide which shifts exist in a given week.</p>
+          <p>This section explains how the store's hours and holidays decide which slots exist in a week. The hours are coded in Store hours below, in <code>lib/store.ts</code>. The holidays are data that Part 5 loads from <code>lib/seed.ts</code>.</p>
           <p>The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.</p>
         </div>
       </div>
@@ -170,7 +170,7 @@ export function shiftHours(day: Day, shift: ShiftType): string {
   const t = shiftTimes(day, shift)
   return `${formatHour(t.start)}–${formatHour(t.end)}`
 }</code></pre>
-          <p>Checkpoint: in <code>shiftTimes</code>, the Friday closing shift starts at 15 and ends at 21, which matches the table in Part 1.</p>
+          <p>Checkpoint: open <code>lib/store.ts</code> and find <code>shiftTimes</code>. For Friday, the closing shift starts at 15 and ends at 21, as in the table in Part 1.</p>
           <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
         </div>
       </div>
