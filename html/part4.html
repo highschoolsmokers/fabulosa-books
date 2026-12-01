@@ -27,12 +27,14 @@
       <div class="section">
         <h2>Hours and holidays</h2>
         <div class="section-content">
+          <p>This section covers the store's calendar: the regular hours, and the holidays that close the store or change its shifts. The app uses both to decide which shifts exist in a given week, so this comes first.</p>
           <p>The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10am–10pm Saturday. Each day has three six-hour shifts. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.</p>
         </div>
       </div>
       <div class="section">
         <h2>Dates as strings</h2>
         <div class="section-content">
+          <p>Dates cause more bugs than almost anything else in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.</p>
           <p>Don't build date strings from a local time with <code>new Date().toISOString()</code>. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The <code>toUTC</code> helper builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
           <p>The code keeps every date as a <code>YYYY-MM-DD</code> string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.</p>
         </div>
@@ -40,6 +42,7 @@
       <div class="section">
         <h2>Store hours</h2>
         <div class="section-content">
+          <p>This section writes the store-hours code. Each day's opening and closing times are written in one place, and the three shift times are worked out from them. You'll read the code, then test it with the tests at the end of this part.</p>
           <div class="step">Create lib/store.ts</div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 
@@ -93,6 +96,7 @@ export function shiftHours(day: Day, shift: ShiftType): string {
       <div class="section">
         <h2>Date helpers</h2>
         <div class="section-content">
+          <p>This section writes the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.</p>
           <div class="step">Create lib/dates.ts</div>
 <pre><code class="language-ts" data-source="lib/dates.ts">import { STORE_TIME_ZONE } from './store'
 import type { Day } from './types'
@@ -151,6 +155,7 @@ export function weekDates(weekStart: string): string[] {
       <div class="section">
         <h2>Types</h2>
         <div class="section-content">
+          <p>Before the rules can be written, the app needs names for its data: a shift, a slot, an assignment and so on. This section defines those types in one file. TypeScript then checks that every part of the app uses them the same way.</p>
           <div class="step">Create lib/types.ts</div>
 <pre><code class="language-ts" data-source="lib/types.ts">// The shared shapes. A date is a YYYY-MM-DD string; a week starts on a Sunday.
 export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
@@ -230,6 +235,7 @@ export interface Request {
       <div class="section">
         <h2>Slots for a week</h2>
         <div class="section-content">
+          <p>A slot is one shift on one date, and a week has 21 of them. This section writes the function that lists a week's slots and removes any that a holiday closes. The fill in Part 6 places one person in each slot.</p>
           <div class="step">Create lib/calendar.ts</div>
 <pre><code class="language-ts" data-source="lib/calendar.ts">import { dayOfWeek, weekDates } from './dates'
 import { DAY_NAMES, SHIFT_TYPES } from './store'
@@ -259,6 +265,7 @@ export function slotLabel(slot: Slot): string {
       <div class="section">
         <h2>Test the dates and slots</h2>
         <div class="section-content">
+          <p>A test is a short program that runs the code with a known input and checks the output. This section writes the first tests, for the date helpers and the slot list. When they pass, the foundation works, and you can build on it.</p>
           <div class="step">Create tests/dates.test.ts</div>
 <pre><code class="language-ts" data-source="tests/dates.test.ts">import { describe, expect, it } from 'vitest'
 import { slotsForWeek, shiftsOn } from '@/lib/calendar'

@@ -27,6 +27,7 @@
       <div class="section">
         <h2>One interface, two stores</h2>
         <div class="section-content">
+          <p>The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has.</p>
           <p>The app reaches storage only through the <code>Repository</code> interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, every page that reads data fails until <code>DATABASE_URL</code> is set. The Neon version stores the data in Postgres.</p>
           <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.</p>
           <div class="step">Create lib/db/repository.ts</div>
@@ -174,6 +175,7 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
       <div class="section">
         <h2>The Neon version</h2>
         <div class="section-content">
+          <p>This section writes the Neon store, which keeps data in a Postgres database. Each function sends SQL to the database, the language that databases understand. The deployed app uses this version.</p>
           <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
           <p>Most functions send one SQL statement through the driver, and each one maps to a single table.</p>
           <div class="step">Create lib/db/neon.ts</div>
@@ -508,6 +510,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
       <div class="section">
         <h2>Choose the store and load a week</h2>
         <div class="section-content">
+          <p>The app picks its store when it starts, and each page loads a week through the same functions. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
           <div class="step">Create lib/db/index.ts</div>
 <pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
 import { createNeonRepository } from './neon'
@@ -563,6 +566,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
       <div class="section">
         <h2>Signing in</h2>
         <div class="section-content">
+          <p>The manager signs in once with the password. This section writes the sign-in code. The password is checked, the browser gets a random session token in a cookie, and the server keeps a record of that session. The section also covers sign-out and a limit on wrong guesses.</p>
           <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and action checks the session before it runs. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
           <div class="step">Create lib/auth.ts</div>
 <pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
@@ -626,6 +630,7 @@ export async function requireManager(): Promise&lt;void&gt; {
       <div class="section">
         <h2>Optional: create the tables in Neon</h2>
         <div class="section-content">
+          <p>This section is optional for local work and required before you deploy. It creates the database tables and loads the example data. Run it only against a new, empty database.</p>
           <div class="step">Create scripts/setup-db.ts</div>
 <pre><code class="language-ts" data-source="scripts/setup-db.ts">// Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
@@ -680,6 +685,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
       <div class="section">
         <h2>Test the repository</h2>
         <div class="section-content">
+          <p>This section tests both stores against the same expectations, and tests the sign-in records. When both stores pass the same tests, you know the app behaves the same way whichever store it uses.</p>
           <div class="step">Create tests/repository.test.ts</div>
 <pre><code class="language-ts" data-source="tests/repository.test.ts">import { describe, expect, it } from 'vitest'
 import { createMemoryRepository } from '@/lib/db/repository'

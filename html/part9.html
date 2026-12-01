@@ -27,6 +27,7 @@
       <div class="section">
         <h2>Shared pieces</h2>
         <div class="section-content">
+          <p>The pages share a layout, a calendar grid and some Next.js concepts. This section explains those shared pieces and the Next.js terms the rest of the part uses, so the pages make sense when you read them.</p>
           <p>These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.</p>
         <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. Passing one to a form's <code>action</code> attribute makes it a form action. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> arrives as a promise, so each page awaits it.</p>
           <div class="step">Create components/Calendar.tsx</div>
@@ -154,6 +155,7 @@ td select { max-width: 100%; }</code></pre>
       <div class="section">
         <h2>The actions</h2>
         <div class="section-content">
+          <p>Actions are the server functions that run when a form submits. This section writes them. Each one checks that the user is the manager, changes the data, and then redirects to a page with a message.</p>
           <p>Server actions run when a form is submitted. The public actions sign the manager in and accept staff requests. The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists. Each manager action calls <code>requireManager</code> first, then redirects back with a short message.</p>
           <p>The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.</p>
           <div class="step">Create app/actions.ts</div>
@@ -407,6 +409,7 @@ export async function deleteHoliday(formData: FormData) {
       <div class="section">
         <h2>The public pages</h2>
         <div class="section-content">
+          <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Staff don't sign in, so these pages show only what staff are allowed to see.</p>
           <p>The home page lists the published weeks. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.</p>
           <div class="step">Create app/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/page.tsx">import Link from 'next/link'
@@ -545,6 +548,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div class="section">
         <h2>The manager pages</h2>
         <div class="section-content">
+          <p>The manager pages show the week grid. This section writes the week page, where the manager fills a week, edits its shifts and publishes it.</p>
           <p>The manager home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.</p>
           <div class="step">Create app/manager/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
@@ -682,6 +686,7 @@ export default async function WeekPage({
       <div class="section">
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
+          <p>This section writes the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.</p>
           <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because a change to a published week goes live at once.</p>
           <div class="step">Create app/manager/requests/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
@@ -895,6 +900,7 @@ export default async function HolidaysPage({
       <div class="section">
         <h2>Run the calendar</h2>
         <div class="section-content">
+          <p>This section walks you through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
           <ol>
