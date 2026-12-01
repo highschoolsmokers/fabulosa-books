@@ -76,7 +76,7 @@ Each slot gets exactly one person.
 
 Meet the people the schedule is for. Each person has a weekly limit, may or may not hold keys, and may have days they can't work. The app checks each of these when it fills a week, so you need to know them before you read the rules.
 
-Six regular staff and two on-call staff. Each has a weekly shift limit, and some have standing days they can't work.
+Six regular staff and two on-call staff. An on-call person is marked that way in the data, and the rules treat both kinds the same. Each has a weekly shift limit, and some have standing days they can't work.
 
 | Name | Kind | Keys | Max shifts | Can't work |
 | --- | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ A shift belongs to a date. A holiday closes a particular date, and time off cove
 
 Sometimes a week that staff can already see has to change, for example after a sick call. This section explains what the app allows in that case and why. The approval action that makes these changes is in Part 9.
 
-A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. Each save reaches the public page once it completes. An approval makes three saves, so a failure between them can leave the records out of step.
+A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. Each save reaches the public page once it completes. An approval makes several saves, which Part 7 explains.
 
 ### No chat
 
@@ -339,7 +339,7 @@ next-env.d.ts
 
 ### Set the manager password
 
-The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as MANAGER_PASSWORD, that the program reads when it starts. Next.js reads them from .env.local. Choose a long one and keep it private. If you run `vercel env pull` later, check this line afterwards.
+The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as MANAGER_PASSWORD, that the program reads when it starts. Next.js reads them from .env.local. Choose a long password and keep it private. If you run `vercel env pull` later, check this line afterwards.
 
 The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need it, so set it now.
 
@@ -371,7 +371,7 @@ npm install -g vercel
 vercel link
 ```
 
-`vercel link` asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run `vercel login` first. It writes a `.vercel` folder, which `.gitignore` already excludes.
+`vercel link` asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run `vercel login` first. It writes a `.vercel` folder, which `.gitignore` already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing.]
 
 **Add a card to the AI Gateway**
 
@@ -394,7 +394,7 @@ Use a new, empty database. Create it in Neon, not through a Vercel integration. 
 
 **Pull the environment**
 
-Before you run the pull, copy `.env.local` to your home folder, from the project folder. The pull replaces the file [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull], and a copy outside the project keeps Git from committing it.
+Before you run the pull, copy `.env.local` to your home folder. Run the copy from the project folder. The pull replaces the file, and a copy outside the project keeps Git from committing it. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.]
 
 ```bash
 cp .env.local ~/env-local-backup.txt
@@ -406,7 +406,7 @@ vercel env pull .env.local
 
 This writes `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: from the Vercel CLI at the time of writing; check that the line is there after the pull.] The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
 
-In testing, the pull also removed the `MANAGER_PASSWORD` and `DATABASE_URL` lines from `.env.local`. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
+In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added to `.env.local`. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
 
 **Add the password back**
 
@@ -432,7 +432,7 @@ Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, `MANAGER_PASSWORD`, and `DATAB
 
 ### Hours and holidays
 
-This section explains how the store's hours and holidays decide which slots exist in a week. The hours are coded in Store hours below, in `lib/store.ts`. The holidays are data that Part 5 loads from `lib/seed.ts`.
+This section explains how the store's hours and holidays decide which slots exist in a week. Every schedule starts from those slots, so the rest of the app depends on this part. The hours are coded in Store hours below, in `lib/store.ts`. The holidays are data in `lib/seed.ts`, which the memory store and the setup script load.
 
 The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.
 
@@ -531,7 +531,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store-hours code. The store's hours decide which shifts exist, so every later part depends on this code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then run the tests at the end of this part. Those tests check the week's dates and slot counts, not the hours.
+You'll write the store-hours code. The store's hours decide which shifts exist, so every later part depends on this code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll write the code, then run the tests at the end of this part. Those tests check the week's dates and slot counts, not the hours.
 
 **Create `lib/store.ts`**
 
@@ -743,7 +743,7 @@ Checkpoint: the summary ends with `Test Files 1 passed (1)` and `Tests 4 passed 
 
 You'll write the data for the people: their shift limits, whether they hold keys, and the days they can't work. These are the example staff the app starts with. The rules in the next section check each week against this data.
 
-Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The seed data gives the crew of Fabulosa Books first names and example limits. The real limits belong to the manager, and the staff page in Part 9 edits them.
+Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The seed data, which is the starting staff, rules, and holidays the app loads, gives the crew of Fabulosa Books first names and example limits. The real limits belong to the manager, and the staff page in Part 9 edits them.
 
 **Create `lib/seed.ts`**
 
@@ -1163,9 +1163,9 @@ Filling a week is the app's main job: put one person in every open slot without 
 
 The fill places one person on one slot at a time. Before the search it sorts the open slots once, by how few legal candidates each has before the fill places anyone, so the hard slots come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
 
-Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. Take a candidate whose addition takes Alvin's count from 6 shifts to 7: the message changes, the message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", and the fill counts it as a new problem.
+Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. If adding Alvin takes him from 6 shifts to 7, the message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and leaves Alvin out.
 
-When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. A slot it cannot fill stays open.
+When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
 The fill is deterministic. The same inputs give the same week, so the tests can check exact results.
 
@@ -1666,7 +1666,7 @@ The functions fall into groups. Staff, standing rules, holidays, time off and si
 
 Three of them carry the main work. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction. `listSchedules` runs one query for the list of weeks in a date range, then two queries for each week through `getSchedule`.
 
-Several details recur across the functions. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `ON CONFLICT DO NOTHING` is used by `addSickCall`, which skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. `COALESCE` returns the first value that is not null, which is how a missing shift becomes the whole-day rule.
+Several details recur across the functions. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. `COALESCE` returns the first value that is not null. The standing-rule key uses it to turn a missing shift list into `'all'`, which means the whole day.
 
 Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
@@ -2079,7 +2079,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 
 The manager signs in once with the password. This section writes the sign-in code. The app checks the password, gives the browser a random session token in a cookie, and keeps a record of that session on the server. The section also covers sign-out and a limit on wrong guesses.
 
-The manager signs in with the password from `.env.local`. The session works as Part 3 describes, and it lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If `MANAGER_PASSWORD` is not set, nobody can sign in.
+The session works as Part 3 describes, and it lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If `MANAGER_PASSWORD` is not set, nobody can sign in.
 
 **Create `lib/auth.ts`**
 
@@ -2450,7 +2450,7 @@ The manager actions fill the week, set a shift, publish, approve requests, and e
 
 The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.
 
-The public actions do the two things that need no manager cookie: signing in and sending a staff request. Login checks the password. A request is checked for a real person and for valid dates.
+The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. A request is checked for a real person and for valid dates.
 
 **Create `app/actions.ts`**
 
@@ -2713,7 +2713,7 @@ export async function deleteHoliday(formData: FormData) {
 
 ### The public pages
 
-Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name. Part 10 lists this as an open item.
+Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name.
 
 A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.
 
@@ -3308,7 +3308,7 @@ Checkpoint: the week page shows no open shifts and the week is published. Withou
 
 A rule can't see every pattern. For example, one person may close too many nights in one week. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.
 
-The reviewer uses `ToolLoopAgent` from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, so the loop ends after one call. `Output.object` asks the model for JSON that matches a zod schema, so the code can read the answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
+The reviewer uses `ToolLoopAgent` from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] `Output.object` asks the model for JSON that matches a zod schema, so the code can read the answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
 
 A legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.
 
@@ -3409,7 +3409,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
 }
 ```
 
-The reviewer is a separate model job with its own short instructions and no tools. `Output.object` makes it return data that matches `fairnessReport`, so the page reads `findings` and `summary` rather than parsing prose.
+The reviewer is a separate model job with its own short instructions and no tools. `Output.object` makes it return data that matches `fairnessReport`, so the page reads `findings` and `summary` rather than parsing prose. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
 
 ### The announcement writer
 
@@ -3676,7 +3676,7 @@ Checkpoint: the page shows a Fairness heading and a draft announcement. If the g
 
 ### Check the whole app
 
-Three checks don't need a model or the AI Gateway: a typecheck, the tests, and a production build. Run all three before you deploy.
+Three checks don't need a model or the AI Gateway: a typecheck, the tests, and a production build. Run all three before you deploy. They catch broken code before it reaches the live site.
 
 ```bash
 npm run typecheck
@@ -3695,7 +3695,7 @@ Checkpoint: all three commands finish without errors.
 
 ### Deploy to Vercel
 
-The app goes on the internet here. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.
+The app goes on the internet here. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production. This is where the calendar becomes available to the manager and staff, so the production data and password must be right first.
 
 The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in `lib/seed.ts` before you run `db:setup`, or in the Neon console after it.
 
@@ -3763,15 +3763,15 @@ The app is a working core, not a finished product. These gaps are the next work:
 - **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
 - **Approval writes.** Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.
 - **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
-- **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the week page shows how many slots are open and marks their cells Open.
+- **Partial fills.** When the fill can't finish a week, the manager places the remaining people by hand on the week page.
 - **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
-- **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
+- **Open shifts are public.** A published week shows its open shifts to anyone with the address. The app has no way to show them only to staff.
 - **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
 - **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in `lib/store.ts`. Changing the store's hours means editing that file.
 - **One shared password.** Anyone who knows the manager password is the manager. The app has no separate accounts.
 - **No rate limit on requests.** The request form accepts any number of requests from anyone.
 - **Manual schema changes.** The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
-- **Message matching.** The fill and setShift compare problems by their message text, as Part 6 explains.
+- **Message matching.** The fill and setShift compare problems by their message text, as Part 6 explains. A second problem whose message matches one already on the week isn't seen as new, so setShift can let it through.
 - **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
 - **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
 - **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.

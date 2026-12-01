@@ -160,7 +160,7 @@ td select { max-width: 100%; }</code></pre>
           <p>Actions are the server functions that run when a form submits. This section writes them. Each manager action calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call <code>requireManager</code>.</p>
           <p>The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists.</p>
           <p>The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.</p>
-          <p>The public actions do the two things that need no manager cookie: signing in and sending a staff request. Login checks the password. A request is checked for a real person and for valid dates.</p>
+          <p>The public actions are <code>login</code>, <code>logout</code>, and <code>submitRequest</code>. Login checks the password. A request is checked for a real person and for valid dates.</p>
           <div class="step">Create <code>app/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/actions.ts">'use server'
 
@@ -413,7 +413,7 @@ export async function deleteHoliday(formData: FormData) {
       <div class="section">
         <h2>The public pages</h2>
         <div class="section-content">
-          <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name. Part 10 lists this as an open item.</p>
+          <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name.</p>
           <p>A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.</p>
           <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
           <div class="step">Create <code>app/page.tsx</code></div>
