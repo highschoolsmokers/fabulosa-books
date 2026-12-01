@@ -97,6 +97,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
   )
 }</code></pre>
           <p>The grid takes an optional <code>renderCell</code> function. The manager page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.</p>
+          <p>The layout wraps every page with the same header and footer. Next.js renders it around each page, so each page only writes its own content.</p>
           <div class="step">Create app/layout.tsx</div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -127,6 +128,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     &lt;/html&gt;
   )
 }</code></pre>
+          <p>This file holds the app's styles. Every page uses the same stylesheet, so the look stays consistent without per-page styling.</p>
           <div class="step">Create app/globals.css</div>
 <pre><code class="language-plaintext" data-source="app/globals.css">:root { color-scheme: light dark; font-family: Geist, system-ui, sans-serif; line-height: 1.5; }
 body { margin: 0; }
@@ -155,9 +157,10 @@ td select { max-width: 100%; }</code></pre>
       <div class="section">
         <h2>The actions</h2>
         <div class="section-content">
-          <p>Actions are the server functions that run when a form submits. This section writes them. Each one checks that the user is the manager, changes the data, and then redirects to a page with a message.</p>
+          <p>Actions are the server functions that run when a form submits. This section writes them. Each manager action calls requireManager first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call requireManager.</p>
           <p>Server actions run when a form is submitted. The public actions sign the manager in and accept staff requests. The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists. Each manager action calls <code>requireManager</code> first, then redirects back with a short message.</p>
           <p>The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.</p>
+          <p>The public actions do the two things that need no manager cookie: signing in and sending a staff request. Login checks the password. A request is checked for a real person and for valid dates.</p>
           <div class="step">Create app/actions.ts</div>
 <pre><code class="language-ts" data-source="app/actions.ts">'use server'
 
@@ -411,6 +414,7 @@ export async function deleteHoliday(formData: FormData) {
         <div class="section-content">
           <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Staff don't sign in, so these pages show only what staff are allowed to see.</p>
           <p>The home page lists the published weeks. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.</p>
+          <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
           <div class="step">Create app/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/page.tsx">import Link from 'next/link'
 import { getRepository } from '@/lib/db'
@@ -440,6 +444,7 @@ export default async function Home() {
     &lt;/&gt;
   )
 }</code></pre>
+          <p>This page shows one published week to anyone with the link. It reads the saved week and shows each shift, or Open when no one holds it.</p>
           <div class="step">Create app/published/[weekStart]/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/published/[weekStart]/page.tsx">import { notFound } from 'next/navigation'
 import { Calendar } from '@/components/Calendar'
@@ -463,6 +468,7 @@ export default async function PublishedWeek({ params }: { params: Promise&lt;{ w
     &lt;/&gt;
   )
 }</code></pre>
+          <p>This is the request form. Staff pick their name and dates, and the form posts to submitRequest. The page reads no schedule data. It lists the people and shows any error from the action.</p>
           <div class="step">Create app/request/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/request/page.tsx">import { getRepository } from '@/lib/db'
 import { submitRequest } from '../actions'
@@ -522,6 +528,7 @@ export default async function RequestPage({
     &lt;/&gt;
   )
 }</code></pre>
+          <p>This is the manager's sign-in form. It posts the password to login and shows the wrong-password or too-many-attempts message from the URL.</p>
           <div class="step">Create app/login/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/login/page.tsx">import { login } from '../actions'
 
@@ -550,6 +557,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div class="section-content">
           <p>The manager pages show the week grid. The review link on the week page opens a page that Part 10 builds, so it doesn't work until then. This section writes the week page, where the manager fills a week, edits its shifts and publishes it.</p>
           <p>The manager home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.</p>
+          <p>The manager home page links to this week, next week, the requests, the staff and the holidays. It checks the manager with requireManager first, and it shows any error from the URL.</p>
           <div class="step">Create app/manager/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
@@ -591,6 +599,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
     &lt;/&gt;
   )
 }</code></pre>
+          <p>The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result.</p>
           <div class="step">Create app/manager/week/[weekStart]/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/page.tsx">import { notFound } from 'next/navigation'
 import { Calendar } from '@/components/Calendar'
@@ -688,6 +697,7 @@ export default async function WeekPage({
         <div class="section-content">
           <p>This section writes the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.</p>
           <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because a change to a published week goes live at once.</p>
+          <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to decideRequest.</p>
           <div class="step">Create app/manager/requests/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
@@ -732,6 +742,7 @@ export default async function RequestsPage({
     &lt;/&gt;
   )
 }</code></pre>
+          <p>This page lists each person with their limit and key-holder flag, and it lists the standing rules. Each form posts to an action from the earlier section.</p>
           <div class="step">Create app/manager/staff/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/staff/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository, standingKey } from '@/lib/db'
@@ -835,6 +846,7 @@ export default async function StaffPage({
     &lt;/&gt;
   )
 }</code></pre>
+          <p>This page lists the holidays for the year on either side of today, and lets the manager add or delete one. Each change posts to an action.</p>
           <div class="step">Create app/manager/holidays/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/holidays/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
@@ -905,7 +917,7 @@ export default async function HolidaysPage({
 <pre><code class="language-bash">npm run dev</code></pre>
           <ol>
             <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
-            <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Choose the <strong>Fill</strong> button, which shows how many shifts are open.</li>
+            <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Choose the <strong>Fill</strong> button, which shows how many shifts are open. The week of 2026-11-22 includes Thanksgiving, which the store closes, so the button reads Fill 18 open shift(s), not 21.</li>
             <li>Submit a sick report at <code>http://localhost:3000/request</code> for someone scheduled on a day that week.</li>
             <li>Approve it on the requests page. The approval opens that person's shifts on that date on the week page.</li>
             <li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>

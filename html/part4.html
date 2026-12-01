@@ -35,14 +35,14 @@
         <h2>Dates as strings</h2>
         <div class="section-content">
           <p>Dates cause more bugs than almost anything else in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.</p>
-          <p>Don't build date strings from a local time with <code>new Date().toISOString()</code>. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The <code>toUTC</code> helper builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
+          <p>Don't call <code>toISOString()</code> on a date made from local time. Call it only on a date made with <code>Date.UTC</code>, as the helper below does. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The <code>toUTC</code> helper builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
           <p>The code keeps every date as a <code>YYYY-MM-DD</code> string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.</p>
         </div>
       </div>
       <div class="section">
         <h2>Store hours</h2>
         <div class="section-content">
-          <p>This section writes the store-hours code. Each day's opening and closing times are written in one place, and the three shift times are worked out from them. You'll read the code, then test it with the tests at the end of this part.</p>
+          <p>This section writes the store-hours code. Each day's opening and closing times are written in one place, and the three shift times are worked out from them. You'll read the code, then check its slot counts with the tests at the end of this part. The tests don't check the opening hours directly.</p>
           <div class="step">Create lib/store.ts</div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 

@@ -73,7 +73,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
           <div class="step">Create lib/agents/reviewer.ts</div>
-          <p>The fairness reviewer and the announcement writer use <code>ToolLoopAgent</code>, <code>Output.object</code> and <code>generateText</code> from ai 7.0.177, the version the app pins. The app's typecheck and tests pass against that version.</p>
+          <p>The fairness reviewer and the announcement writer use <code>ToolLoopAgent</code>, <code>Output.object</code> and <code>generateText</code> from ai 7.0.177, the version this tutorial was tested with. The app's typecheck and tests pass against that version.</p>
 <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
 import type { FairnessStats } from '../fairness'
@@ -333,6 +333,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
           <p>The page needs the AI Gateway from the optional section in Part 3. Without it, the page shows a message. The rest of this part still works.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open a week that has shifts, then choose <strong>Review fairness and draft the announcement</strong>.</p>
+          <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, it shows the model-call message instead.</p>
         </div>
       </div>
       <div class="section">
@@ -355,6 +356,7 @@ npm run build</code></pre>
           <p>This section puts the app on the internet. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.</p>
           <p>The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production. This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.</p>
           <div class="step">Put the app on GitHub</div>
+          <p>A repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <ol>
             <li>Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.</li>
             <li>Set your Git name and email once, if you have not already, with your own values:<pre><code class="language-bash">git config --global user.name "Your Name"

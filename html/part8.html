@@ -510,7 +510,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
       <div class="section">
         <h2>Choose the store and load a week</h2>
         <div class="section-content">
-          <p>The app picks its store when it starts, and each page loads a week through the same functions. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
+          <p>The app picks its store each time a page needs one, and each page loads a week through the same functions. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
           <div class="step">Create lib/db/index.ts</div>
 <pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
 import { createNeonRepository } from './neon'
@@ -567,7 +567,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
         <h2>Signing in</h2>
         <div class="section-content">
           <p>The manager signs in once with the password. This section writes the sign-in code. The password is checked, the browser gets a random session token in a cookie, and the server keeps a record of that session. The section also covers sign-out and a limit on wrong guesses.</p>
-          <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and manager action checks the session before it runs. Sign-out only clears the session. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
+          <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
           <div class="step">Create lib/auth.ts</div>
 <pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
@@ -685,7 +685,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
       <div class="section">
         <h2>Test the repository</h2>
         <div class="section-content">
-          <p>This section tests both stores against the same expectations, and tests the sign-in records. When both stores pass the same tests, you know the app behaves the same way whichever store it uses.</p>
+          <p>This section tests the memory store, the context loader, and the sign-in records. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.</p>
           <div class="step">Create tests/repository.test.ts</div>
 <pre><code class="language-ts" data-source="tests/repository.test.ts">import { describe, expect, it } from 'vitest'
 import { createMemoryRepository } from '@/lib/db/repository'

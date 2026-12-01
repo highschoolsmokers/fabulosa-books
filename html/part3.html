@@ -28,6 +28,7 @@
         <h2>Check the prerequisites</h2>
         <div class="section-content">
           <p>Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.</p>
+          <p>To check your version, run <code>node --version</code>. If it prints a number below 22.18, install Node.js 22.18 or later from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.</p>
           <p>This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
@@ -38,6 +39,7 @@
         <h2>Create the project</h2>
         <div class="section-content">
           <p>This section creates the project folder and writes the list of packages the app uses. A package is a library someone else wrote, such as Next.js. Installing from this list gives you the packages this tutorial was written against, so follow the file as written.</p>
+          <p>You'll create folders and files as the tutorial shows. Make a folder with the command given. Make a file in your editor at the path named in its heading, such as <code>lib/rules.ts</code>, then paste in the code.</p>
           <div class="step">Create the project folder</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler
 cd fabulosa-scheduler
@@ -199,7 +201,7 @@ next-env.d.ts
           <p>With a card on file, the gateway's free credit is available. <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request.</p>
           <div class="step">Create a Neon database</div>
           <ol>
-            <li>Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>. The region can't change after you create the project. <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
+            <li>Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
             <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them.</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
