@@ -90,6 +90,12 @@ describe('validateSchedule', () => {
     )
   })
 
+  it('flags a person who closed the last night of the week before and opens Sunday', () => {
+    // Alvin opens Sunday; if he closed Saturday of the week before, he can't.
+    expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['alvin'] }))).toContain('rest-after-closing')
+    expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['marcus'] }))).not.toContain('rest-after-closing')
+  })
+
   it('flags anyone over their weekly limit', () => {
     // Melissa is on call with a limit of two.
     let s = withAssignment(validSchedule(), '2026-11-23', 'mid', 'melissa')

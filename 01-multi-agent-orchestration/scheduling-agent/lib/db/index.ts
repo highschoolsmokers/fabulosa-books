@@ -3,12 +3,17 @@ import { createNeonRepository } from './neon'
 import { createMemoryRepository } from './repository'
 import type { Repository } from './repository'
 
-// Without DATABASE_URL the app keeps its data in memory, seeded from lib/seed.ts.
-// Restarting the server resets it. With DATABASE_URL set, the app uses Neon.
+export { standingKey } from './repository'
+
+// Without DATABASE_URL the app keeps its data in memory, seeded from lib/seed.ts, for development.
+// Restarting the server resets it. Production must set DATABASE_URL: the app won't start without it.
 let memory: Repository | undefined
 
 export function getRepository(): Repository {
   if (process.env.DATABASE_URL) return createNeonRepository(process.env.DATABASE_URL)
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('DATABASE_URL is not set. The in-memory store is for development only.')
+  }
   memory ??= createMemoryRepository({ staff: STAFF, standing: STANDING, holidays: HOLIDAYS })
   return memory
 }

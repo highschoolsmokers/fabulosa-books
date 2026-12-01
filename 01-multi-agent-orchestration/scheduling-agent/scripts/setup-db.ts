@@ -1,5 +1,6 @@
-// Create the tables and load the staff, standing rules, and holidays.
+// Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
+// Safe to run again: it adds missing rows and never overwrites a manager's edits.
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
 import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
@@ -16,26 +17,28 @@ for (const statement of schema.split(';').map((s) => s.replace(/--.*$/gm, '').tr
   await sql.query(statement)
 }
 
+// The standing rules load only into an empty table, so a re-run keeps the manager's rules.
+const [{ count }] = (await sql`SELECT COUNT(*)::int AS count FROM standing_rules`) as { count: number }[]
+
 await sql.transaction([
   ...STAFF.map(
     (e) => sql`
       INSERT INTO employees (id, name, kind, key_holder, max_shifts)
       VALUES (${e.id}, ${e.name}, ${e.kind}, ${e.keyHolder}, ${e.maxShiftsPerWeek})
-      ON CONFLICT (id) DO UPDATE SET
-        name = EXCLUDED.name, kind = EXCLUDED.kind,
-        key_holder = EXCLUDED.key_holder, max_shifts = EXCLUDED.max_shifts`,
+      ON CONFLICT (id) DO NOTHING`,
   ),
-  sql`DELETE FROM standing_rules`,
-  ...STANDING.map(
-    (r) => sql`
-      INSERT INTO standing_rules (employee_id, weekday, shifts)
-      VALUES (${r.employeeId}, ${r.day}, ${r.shifts ?? null})`,
-  ),
+  ...(count === 0
+    ? STANDING.map(
+        (r) => sql`
+          INSERT INTO standing_rules (employee_id, weekday, shifts)
+          VALUES (${r.employeeId}, ${r.day}, ${r.shifts ?? null})`,
+      )
+    : []),
   ...HOLIDAYS.map(
     (h) => sql`
       INSERT INTO holidays (date, name, shifts) VALUES (${h.date}, ${h.name}, ${h.shifts})
-      ON CONFLICT (date) DO UPDATE SET name = EXCLUDED.name, shifts = EXCLUDED.shifts`,
+      ON CONFLICT (date) DO NOTHING`,
   ),
 ])
 
-console.log(`Loaded ${STAFF.length} employees, ${STANDING.length} standing rules, and ${HOLIDAYS.length} holidays.`)
+console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)

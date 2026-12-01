@@ -177,7 +177,7 @@ vercel link</code></pre>
       <div class="section">
         <h2>Add a database (optional)</h2>
         <div class="section-content">
-          <p>The app stores its data in Neon when <code>DATABASE_URL</code> is set. Without it, the app keeps its data in memory and starts with the seed data from Part 5. You can skip this section and come back to it in Part 8.</p>
+          <p>The app stores its data in Neon when <code>DATABASE_URL</code> is set. Without it, the app keeps its data in memory and starts with the seed data from Part 5. That works only in development: the app refuses to start in production without a database. You can skip this section and come back to it in Part 8.</p>
           <div class="step">Create a Neon database</div>
           <ol>
             <li>In the Vercel dashboard, open your project.</li>
@@ -187,7 +187,7 @@ vercel link</code></pre>
           <p>Use a new, empty database. The tables from an earlier version of this app have different columns.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>DATABASE_URL</code> and <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. When the app runs on Vercel, the AI SDK reads the token from the platform, so you don't run this command there. [ASSUMPTION: confirm how the token reaches a deployed app.]</p>
+          <p>This writes <code>DATABASE_URL</code> and <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run <code>vercel env pull</code> again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]</p>
         </div>
       </div>
       <div class="section">

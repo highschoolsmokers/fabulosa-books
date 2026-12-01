@@ -44,4 +44,5 @@ export const ctx: RuleContext = {
   timeOff: [],
   sickCalls: [],
   holidays: [],
+  previousClosings: [],
 }

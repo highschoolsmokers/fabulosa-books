@@ -111,7 +111,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
       <div class="section">
         <h2>The announcement writer</h2>
         <div class="section-content">
-          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar, so the model supplies the wording, not the facts. A manager's note goes into the prompt as content, and the instructions tell the model to treat it that way.</p>
+          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code writes each shift line from the calendar, so the model supplies the wording, not the facts. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
           <div class="step">Create lib/agents/announcement.ts</div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'
@@ -255,7 +255,7 @@ describe('draftAnnouncement', () =&gt; {
       <div class="section">
         <h2>Reviewing the week</h2>
         <div class="section-content">
-          <p>The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. The manager copies the draft into the staff chat.</p>
+          <p>The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat.</p>
           <div class="step">Create app/manager/week/[weekStart]/review/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/review/page.tsx">import { notFound } from 'next/navigation'
 import { draftAnnouncement } from '@/lib/agents/announcement'
@@ -277,29 +277,48 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
   const repo = getRepository()
   const ctx = await loadContext(repo, weekStart)
   const schedule = await loadSchedule(repo, weekStart)
-  const history = (await repo.listSchedules(addDays(weekStart, -28), addDays(weekStart, -7))).flatMap((s) =&gt; s.assignments)
+  // Only published weeks count as history; a draft is not yet a shift someone worked.
+  const history = (await repo.listSchedules(addDays(weekStart, -28), addDays(weekStart, -7)))
+    .filter((s) =&gt; s.status === 'published')
+    .flatMap((s) =&gt; s.assignments)
 
-  const [review, announcement] = await Promise.all([
-    reviewFairness(fairnessStats(schedule.assignments, history, ctx.staff)),
-    draftAnnouncement({ weekStart, assignments: schedule.assignments, staff: ctx.staff }),
-  ])
+  let review: Awaited&lt;ReturnType&lt;typeof reviewFairness&gt;&gt; | undefined
+  let announcement: string | undefined
+  let failure: string | null = null
+  try {
+    ;[review, announcement] = await Promise.all([
+      reviewFairness(fairnessStats(schedule.assignments, history, ctx.staff)),
+      draftAnnouncement({ weekStart, assignments: schedule.assignments, staff: ctx.staff }),
+    ])
+  } catch {
+    failure = 'The model call failed. Check the AI Gateway credentials (see Part 3), then reload this page.'
+  }
 
   const name = new Map(ctx.staff.map((e) =&gt; [e.id, e.name]))
   return (
     &lt;&gt;
       &lt;h1&gt;Review: week of {weekStart}&lt;/h1&gt;
-      &lt;h2&gt;Fairness&lt;/h2&gt;
-      &lt;p&gt;{review.summary}&lt;/p&gt;
-      &lt;ul&gt;
-        {review.findings.map((f, i) =&gt; (
-          &lt;li key={i}&gt;
-            &lt;strong&gt;{f.severity}&lt;/strong&gt; {name.get(f.employeeId) ?? f.employeeId}: {f.message}
-          &lt;/li&gt;
-        ))}
-      &lt;/ul&gt;
-      &lt;h2&gt;Announcement draft&lt;/h2&gt;
-      &lt;pre&gt;{announcement}&lt;/pre&gt;
-      &lt;p&gt;Nothing is sent. Copy the draft into the staff chat yourself.&lt;/p&gt;
+      {failure &amp;&amp; &lt;p className="error"&gt;{failure}&lt;/p&gt;}
+      {review &amp;&amp; (
+        &lt;&gt;
+          &lt;h2&gt;Fairness&lt;/h2&gt;
+          &lt;p&gt;{review.summary}&lt;/p&gt;
+          &lt;ul&gt;
+            {review.findings.map((f, i) =&gt; (
+              &lt;li key={i}&gt;
+                &lt;strong&gt;{f.severity}&lt;/strong&gt; {name.get(f.employeeId) ?? f.employeeId}: {f.message}
+              &lt;/li&gt;
+            ))}
+          &lt;/ul&gt;
+        &lt;/&gt;
+      )}
+      {announcement &amp;&amp; (
+        &lt;&gt;
+          &lt;h2&gt;Announcement draft&lt;/h2&gt;
+          &lt;pre&gt;{announcement}&lt;/pre&gt;
+          &lt;p&gt;Nothing is sent. Copy the draft into the staff chat yourself.&lt;/p&gt;
+        &lt;/&gt;
+      )}
     &lt;/&gt;
   )
 }</code></pre>
@@ -323,7 +342,6 @@ npm run build</code></pre>
           <p>The app is a working core, not a finished product. These gaps are the next work, in priority order:</p>
           <ol>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted. [ASSUMPTION: confirm the approach for staff accounts before building it.]</li>
-            <li><strong>Rest across weeks.</strong> The rest rule checks one week. A closing on the last day of a week and an opening on the first day of the next isn't checked yet.</li>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.</li>
             <li><strong>Notifications and calendar export.</strong> The app doesn't send staff anything, and it has no calendar file to subscribe to.</li>
             <li><strong>An audit log.</strong> The records show what was approved. They don't show who changed a shift, or when.</li>

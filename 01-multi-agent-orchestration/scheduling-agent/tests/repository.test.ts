@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryRepository } from '@/lib/db/repository'
 import { loadContext, loadSchedule } from '@/lib/context'
-import { STAFF } from '@/lib/seed'
+import { STAFF, STANDING } from '@/lib/seed'
 import { validSchedule, WEEK } from './fixtures'
 
 describe('repository', () => {
@@ -11,9 +11,28 @@ describe('repository', () => {
     expect((await repo.getSchedule(WEEK))?.assignments).toHaveLength(21)
   })
 
+  it('removes only the standing rule it names', async () => {
+    const repo = createMemoryRepository({ staff: STAFF, standing: STANDING })
+    await repo.addStanding({ employeeId: 'dylan', day: 2 }) // Tuesday, whole day
+    await repo.removeStanding('dylan', 2, ['closing'])
+    const left = (await repo.listStanding()).filter((r) => r.employeeId === 'dylan' && r.day === 2)
+    expect(left).toEqual([{ employeeId: 'dylan', day: 2 }])
+  })
+
   it('loads an empty draft for a week with nothing saved', async () => {
     const repo = createMemoryRepository({ staff: STAFF })
     expect(await loadSchedule(repo, WEEK)).toEqual({ weekStart: WEEK, status: 'draft', assignments: [] })
+  })
+
+  it('carries the closings of the week before into the context', async () => {
+    // Alvin closed Saturday 2026-11-21; he can't open Sunday 2026-11-22.
+    const previous = {
+      weekStart: '2026-11-15',
+      status: 'published' as const,
+      assignments: [{ date: '2026-11-21', shift: 'closing' as const, employeeId: 'alvin' }],
+    }
+    const repo = createMemoryRepository({ staff: STAFF, schedules: [previous] })
+    expect((await loadContext(repo, WEEK)).previousClosings).toEqual(['alvin'])
   })
 
   it('loads the rule context for a week, including time off that overlaps it', async () => {

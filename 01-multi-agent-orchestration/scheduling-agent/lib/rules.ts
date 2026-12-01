@@ -31,6 +31,8 @@ export interface RuleContext {
   timeOff: TimeOff[]
   sickCalls: SickCall[]
   holidays: Holiday[]
+  // Who closed the last day of the week before. They can't open the first day of this week.
+  previousClosings: string[]
 }
 
 export interface CheckOptions {
@@ -133,10 +135,10 @@ export function validateSchedule(
         message: `${label} needs a key holder; ${name} is not one.`,
       })
     }
-    if (
-      a.shift === 'opening' &&
-      assignments.some((b) => b.employeeId === a.employeeId && b.shift === 'closing' && b.date === yesterday)
-    ) {
+    const closedYesterday =
+      assignments.some((b) => b.employeeId === a.employeeId && b.shift === 'closing' && b.date === yesterday) ||
+      (a.date === weekStart && ctx.previousClosings.includes(a.employeeId))
+    if (a.shift === 'opening' && closedYesterday) {
       violations.push({
         rule: 'rest-after-closing',
         ...at(a),

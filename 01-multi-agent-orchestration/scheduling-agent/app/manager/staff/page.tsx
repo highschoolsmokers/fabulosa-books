@@ -1,5 +1,5 @@
 import { requireManager } from '@/lib/auth'
-import { getRepository } from '@/lib/db'
+import { getRepository, standingKey } from '@/lib/db'
 import { DAY_NAMES } from '@/lib/store'
 import { addStanding, removeStanding, saveEmployee } from '../actions'
 
@@ -54,11 +54,12 @@ export default async function StaffPage({
       <p>A standing rule repeats every week. Add one for each day a person can’t work.</p>
       <ul>
         {standing.map((r) => (
-          <li key={`${r.employeeId}-${r.day}`}>
+          <li key={`${r.employeeId}-${r.day}-${standingKey(r.shifts)}`}>
             {name.get(r.employeeId)} · {DAY_NAMES[r.day]} · {r.shifts ? r.shifts.join(', ') : 'all day'}
             <form action={removeStanding}>
               <input type="hidden" name="employeeId" value={r.employeeId} />
               <input type="hidden" name="day" value={r.day} />
+              <input type="hidden" name="shifts" value={standingKey(r.shifts)} />
               <button type="submit">Remove</button>
             </form>
           </li>

@@ -50,6 +50,27 @@ describe('fill', () => {
     expect(ids).toEqual(['billy', 'marcus'])
   })
 
+  it('keeps offering people when the week already has a problem elsewhere', () => {
+    // Dylan is over a lowered limit elsewhere in the week; Wednesday mid is still open.
+    const staff = STAFF.map((e) => (e.id === 'dylan' ? { ...e, maxShiftsPerWeek: 3 } : e))
+    const problemCtx = { ...ctx, staff }
+    const base = validSchedule().assignments.filter((a) => !(a.date === '2026-11-25' && a.shift === 'mid'))
+    expect(candidatesFor({ date: '2026-11-25', shift: 'mid' }, base, WEEK, problemCtx).length).toBeGreaterThan(0)
+    expect(fill(base, WEEK, problemCtx).unfilled).toEqual([])
+  })
+
+  it('credits a cover to the latest absence on the shift, the person who left the slot', () => {
+    const sickCalls = [
+      { id: 'a', employeeId: 'dylan', date: '2026-11-25', shift: 'closing' as const },
+      { id: 'b', employeeId: 'billy', date: '2026-11-25', shift: 'closing' as const },
+    ]
+    const base = validSchedule().assignments.filter((a) => !(a.date === '2026-11-25' && a.shift === 'closing'))
+    const cover = fill(base, WEEK, { ...ctx, sickCalls }).assignments.find(
+      (a) => a.date === '2026-11-25' && a.shift === 'closing',
+    )
+    expect(cover?.coveredFor).toBe('billy')
+  })
+
   it('covers a sick shift and records who it covers', () => {
     const sickCtx = { ...ctx, sickCalls: [{ id: 's1', employeeId: 'dylan', date: '2026-11-25', shift: 'closing' as const }] }
     const base = validSchedule().assignments.filter((a) => !(a.date === '2026-11-25' && a.shift === 'closing'))

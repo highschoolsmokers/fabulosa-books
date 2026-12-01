@@ -1,4 +1,4 @@
-import type { Day, Employee, Holiday, Request, Schedule, SickCall, StandingRule, TimeOff } from '../types'
+import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
 // The app reaches storage only through this interface. Tests use the in-memory version; the app uses Neon.
 export interface Repository {
@@ -6,7 +6,8 @@ export interface Repository {
   saveEmployee(employee: Employee): Promise<void>
   listStanding(): Promise<StandingRule[]>
   addStanding(rule: StandingRule): Promise<void>
-  removeStanding(employeeId: string, day: Day): Promise<void>
+  // Removes the rule for this person, day, and shifts. No shifts means the whole-day rule.
+  removeStanding(employeeId: string, day: Day, shifts?: ShiftType[]): Promise<void>
   listHolidays(from: string, to: string): Promise<Holiday[]>
   saveHoliday(holiday: Holiday): Promise<void>
   deleteHoliday(date: string): Promise<void>
@@ -30,6 +31,11 @@ export interface Seed {
   sickCalls: SickCall[]
   requests: Request[]
   schedules: Schedule[]
+}
+
+// A standing rule's shifts as one key: "all" for the whole day, otherwise the shifts joined.
+export function standingKey(shifts?: ShiftType[]): string {
+  return shifts?.length ? shifts.join(',') : 'all'
 }
 
 function overlaps(from: string, to: string, start: string, end: string): boolean {
@@ -60,8 +66,11 @@ export function createMemoryRepository(seed: Partial<Seed> = {}): Repository & {
     async addStanding(rule) {
       standing = [...standing, rule]
     },
-    async removeStanding(employeeId, day) {
-      standing = standing.filter((r) => !(r.employeeId === employeeId && r.day === day))
+    async removeStanding(employeeId, day, shifts) {
+      const key = standingKey(shifts)
+      standing = standing.filter(
+        (r) => !(r.employeeId === employeeId && r.day === day && standingKey(r.shifts) === key),
+      )
     },
     async listHolidays(from, to) {
       return [...holidays.values()].filter((h) => h.date >= from && h.date <= to)

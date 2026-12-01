@@ -1,6 +1,7 @@
+import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import type { Assignment, Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
-import type { Repository } from './repository'
+import { standingKey, type Repository } from './repository'
 
 // Dates are selected as text, so the driver never builds a JavaScript Date in the server's time zone.
 export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Repository {
@@ -46,8 +47,11 @@ export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Re
       await sql`INSERT INTO standing_rules (employee_id, weekday, shifts) VALUES (${rule.employeeId}, ${rule.day}, ${rule.shifts ?? null})`
     },
 
-    async removeStanding(employeeId, day) {
-      await sql`DELETE FROM standing_rules WHERE employee_id = ${employeeId} AND weekday = ${day}`
+    async removeStanding(employeeId, day, shifts) {
+      await sql`
+        DELETE FROM standing_rules
+        WHERE employee_id = ${employeeId} AND weekday = ${day}
+          AND COALESCE(array_to_string(shifts, ','), 'all') = ${standingKey(shifts)}`
     },
 
     async listHolidays(from, to) {
@@ -88,15 +92,23 @@ export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Re
       )
     },
 
+    // Each leave gets its own id, so two leaves that start on the same day are both kept.
     async addTimeOff(t) {
-      await sql`INSERT INTO time_off (employee_id, from_date, to_date, reason) VALUES (${t.employeeId}, ${t.from}, ${t.to}, ${t.reason ?? null})`
+      await sql`
+        INSERT INTO time_off (id, employee_id, from_date, to_date, reason)
+        VALUES (${randomUUID()}, ${t.employeeId}, ${t.from}, ${t.to}, ${t.reason ?? null})`
     },
 
+    // Oldest first: the latest absence on a shift is the one that opened it.
     async listSickCalls(from, to) {
-      const rows = (await sql`SELECT id, employee_id, date::text AS date, reason FROM sick_calls WHERE date BETWEEN ${from} AND ${to}`) as {
+      const rows = (await sql`
+        SELECT id, employee_id, date::text AS date, shift, reason FROM sick_calls
+        WHERE date BETWEEN ${from} AND ${to}
+        ORDER BY recorded_at`) as {
         id: string
         employee_id: string
         date: string
+        shift: ShiftType | null
         reason: string | null
       }[]
       return rows.map(
@@ -104,6 +116,7 @@ export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Re
           id: r.id,
           employeeId: r.employee_id,
           date: r.date,
+          ...(r.shift ? { shift: r.shift } : {}),
           ...(r.reason ? { reason: r.reason } : {}),
         }),
       )
@@ -111,20 +124,26 @@ export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Re
 
     async addSickCall(s) {
       await sql`
-        INSERT INTO sick_calls (id, employee_id, date, reason) VALUES (${s.id}, ${s.employeeId}, ${s.date}, ${s.reason ?? null})
+        INSERT INTO sick_calls (id, employee_id, date, shift, reason)
+        VALUES (${s.id}, ${s.employeeId}, ${s.date}, ${s.shift ?? null}, ${s.reason ?? null})
         ON CONFLICT (id) DO NOTHING`
     },
 
     async listRequests(status) {
-      const select = (rows: unknown) => (rows as RequestRow[]).map(toRequest)
-      if (status) {
-        return select(await sql`SELECT * FROM requests WHERE status = ${status} ORDER BY from_date`)
-      }
-      return select(await sql`SELECT * FROM requests ORDER BY from_date`)
+      const rows = status
+        ? await sql`
+            SELECT id, employee_id, kind, from_date::text AS from_date, to_date::text AS to_date, note, status
+            FROM requests WHERE status = ${status} ORDER BY from_date`
+        : await sql`
+            SELECT id, employee_id, kind, from_date::text AS from_date, to_date::text AS to_date, note, status
+            FROM requests ORDER BY from_date`
+      return (rows as RequestRow[]).map(toRequest)
     },
 
     async getRequest(id) {
-      const [row] = (await sql`SELECT * FROM requests WHERE id = ${id}`) as RequestRow[]
+      const [row] = (await sql`
+        SELECT id, employee_id, kind, from_date::text AS from_date, to_date::text AS to_date, note, status
+        FROM requests WHERE id = ${id}`) as RequestRow[]
       return row ? toRequest(row) : null
     },
 

@@ -73,9 +73,9 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>Limits.</strong> No one goes over the weekly maximum.</li>
             <li><strong>Keys.</strong> Opening and closing need a key holder.</li>
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
-            <li><strong>Rest.</strong> A person who closes can't open the next morning.</li>
+            <li><strong>Rest.</strong> A person who closes can't open the next morning, including a Sunday after the week before.</li>
           </ul>
-          <p>Each message is a sentence with names and dates. The model never sees the rules; the fill and the manager both see the messages.</p>
+          <p>Each message is a sentence with names and dates. The manager sees these messages when a change is refused. The fill doesn't read them; it only asks whether a placement is legal. The model never sees the rules.</p>
           <div class="step">Create lib/rules.ts</div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'
@@ -110,6 +110,8 @@ export interface RuleContext {
   timeOff: TimeOff[]
   sickCalls: SickCall[]
   holidays: Holiday[]
+  // Who closed the last day of the week before. They can't open the first day of this week.
+  previousClosings: string[]
 }
 
 export interface CheckOptions {
@@ -212,10 +214,10 @@ export function validateSchedule(
         message: `${label} needs a key holder; ${name} is not one.`,
       })
     }
-    if (
-      a.shift === 'opening' &amp;&amp;
-      assignments.some((b) =&gt; b.employeeId === a.employeeId &amp;&amp; b.shift === 'closing' &amp;&amp; b.date === yesterday)
-    ) {
+    const closedYesterday =
+      assignments.some((b) =&gt; b.employeeId === a.employeeId &amp;&amp; b.shift === 'closing' &amp;&amp; b.date === yesterday) ||
+      (a.date === weekStart &amp;&amp; ctx.previousClosings.includes(a.employeeId))
+    if (a.shift === 'opening' &amp;&amp; closedYesterday) {
       violations.push({
         rule: 'rest-after-closing',
         ...at(a),
@@ -293,6 +295,7 @@ export const ctx: RuleContext = {
   timeOff: [],
   sickCalls: [],
   holidays: [],
+  previousClosings: [],
 }</code></pre>
           <div class="step">Create tests/rules.test.ts</div>
 <pre><code class="language-ts" data-source="tests/rules.test.ts">import { describe, expect, it } from 'vitest'
@@ -385,6 +388,12 @@ describe('validateSchedule', () =&gt; {
     expect(rules(check(withAssignment(validSchedule(), '2026-11-22', 'opening', 'violet')))).toContain(
       'needs-key-holder',
     )
+  })
+
+  it('flags a person who closed the last night of the week before and opens Sunday', () =&gt; {
+    // Alvin opens Sunday; if he closed Saturday of the week before, he can't.
+    expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['alvin'] }))).toContain('rest-after-closing')
+    expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['marcus'] }))).not.toContain('rest-after-closing')
   })
 
   it('flags anyone over their weekly limit', () =&gt; {

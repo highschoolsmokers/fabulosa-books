@@ -19,18 +19,20 @@ CREATE TABLE IF NOT EXISTS holidays (
 );
 
 CREATE TABLE IF NOT EXISTS time_off (
+  id           TEXT PRIMARY KEY,
   employee_id  TEXT NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
   from_date    DATE NOT NULL,
   to_date      DATE NOT NULL CHECK (to_date >= from_date),
-  reason       TEXT,
-  PRIMARY KEY (employee_id, from_date)
+  reason       TEXT
 );
 
 CREATE TABLE IF NOT EXISTS sick_calls (
   id           TEXT PRIMARY KEY,
   employee_id  TEXT NOT NULL REFERENCES employees(id),
   date         DATE NOT NULL,
-  reason       TEXT
+  shift        TEXT CHECK (shift IN ('opening', 'mid', 'closing')),
+  reason       TEXT,
+  recorded_at  TIMESTAMP NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS requests (

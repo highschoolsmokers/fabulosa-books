@@ -13,7 +13,7 @@ export default async function HolidaysPage({
   await requireManager()
   const { notice, error } = await searchParams
   const today = storeToday()
-  const holidays = await getRepository().listHolidays(today, addDays(today, 365))
+  const holidays = await getRepository().listHolidays(addDays(today, -365), addDays(today, 365))
   return (
     <>
       <h1>Holidays</h1>
