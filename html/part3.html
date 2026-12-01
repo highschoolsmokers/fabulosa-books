@@ -39,7 +39,7 @@
         <h2>Create the project</h2>
         <div class="section-content">
           <p>You'll create the project folder and write the list of packages the app uses. A package is a library someone else wrote, such as Next.js. npm records each package in <code>package.json</code>, with a version range, as it installs it. The versions named later in this part show what the tutorial was tested with.</p>
-          <p>You'll create folders and files as the tutorial shows. Make a folder with the command given. Make a file in your editor at the path named in its heading, such as <code>lib/rules.ts</code>, then paste in the code.</p>
+          <p>You'll create folders and files as the tutorial shows. Run each command as it appears, and let your editor create any folder a file path needs. Make a file in your editor at the path named in its heading, such as <code>lib/rules.ts</code>, then paste in the code.</p>
           <div class="step">Create the project folder</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler
 cd fabulosa-scheduler
@@ -87,9 +87,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
           <p><code>"type": "module"</code> makes the TypeScript files in <code>scripts/</code> ES modules, which use <code>import</code> and <code>export</code>. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]</p>
           <p>The <code>db:setup</code> script runs a file that Part 8 creates. Save package.json now. </p>
           <div class="step">Reinstall from package.json</div>
-          <ol>
-            <li>Run <code>npm install</code> in the project folder.</li>
-          </ol>
+          <p>Run <code>npm install</code> in the project folder.</p>
           <p>Checkpoint: <code>npm install</code> finishes without errors, and <code>package.json</code> is valid JSON.</p>
           <p>This tutorial was built and tested with Node.js 22.18, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run <code>npm ls ai next vitest</code> and compare the versions with these.</p>
         </div>
@@ -198,11 +196,11 @@ next-env.d.ts
             <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page. [ASSUMPTION: the page name is from the Vercel dashboard at the time of writing.]</li>
             <li>Add a card.</li>
           </ol>
-          <p>With a card on file, the gateway's free credit is available. <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]</p>
+          <p>With a card on file, the gateway's free credit is available. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.] <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]</p>
           <div class="step">Create a Neon database</div>
           <ol>
             <li>Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
-            <li>Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them.</li>
+            <li>Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file. [ASSUMPTION: from Neon's console at the time of writing.]</li>
           </ol>
           <p>Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added <code>DATABASE_</code> variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>

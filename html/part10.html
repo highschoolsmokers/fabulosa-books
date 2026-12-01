@@ -68,14 +68,14 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
     lastFourWeeks: tally(history, e.id),
   }))
 }</code></pre>
-          <p>The model id is the string the AI Gateway uses to pick a model. The code below sets it. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in <code>lib/models.ts</code>.]</p>
+          <p>The model id is the string the AI Gateway uses to pick a model. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] The code below sets it. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in <code>lib/models.ts</code>.]</p>
 <div class="step">Create <code>lib/models.ts</code></div>
           <pre><code class="language-ts" data-source="lib/models.ts">// Model ids go through the Vercel AI Gateway. Both model jobs here are narrow and run on
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
-          <div class="step">Create <code>lib/agents/reviewer.ts</code></div>
           <p>The app's typecheck and tests pass with ai 7.0.177.</p>
-<pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
+<div class="step">Create <code>lib/agents/reviewer.ts</code></div>
+          <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
 import type { FairnessStats } from '../fairness'
 import { SPECIALIST_MODEL } from '../models'
@@ -395,9 +395,9 @@ git push -u origin main</code></pre>
           <ul>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.</li>
             <li><strong>Public pages.</strong> Anyone with the address can read a published week and the staff names on the request form.</li>
-            <li><strong>Open shifts are public.</strong> A published week shows its open shifts to anyone with the address. The app has no way to show them only to staff.</li>
+            <li><strong>Open shifts are public.</strong> The app has no way to show open shifts only to staff.</li>
             <li><strong>One shared password.</strong> Anyone who knows the manager password is the manager. The app has no separate accounts.</li>
-            <li><strong>No rate limit on requests.</strong> The request form accepts any number of requests from anyone.</li>
+            <li><strong>No rate limit on requests.</strong> The request form has no rate limit, though it refuses an identical pending request.</li>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Manual schema changes.</strong> The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>

@@ -119,7 +119,7 @@ This app puts the first kind in code. Code gives the same answer every time, so 
 
 Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow.
 
-- **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.
+- **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem with a new message. Other edits, such as a staff limit or a standing day, save without that check.
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff note from the calendar's facts. Nothing is sent.
@@ -127,7 +127,7 @@ Each part of the app has one job, named here. The rules check a schedule, the fi
 
 ### Dates, not weekdays
 
-The app stores dates as text, such as 2026-11-25, not as weekday names. Here is why. A weekday alone can't tell two weeks apart, and a full date can. Every part from Part 4 on relies on this choice.
+The app stores dates as text, such as 2026-11-25, not as weekday names. A weekday alone can't tell two weeks apart, and a full date can. Every part from Part 4 on relies on this choice.
 
 A shift belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday, and a slot is one shift on one date. A normal week has 21 slots. A holiday removes the slots it closes.
 
@@ -167,7 +167,7 @@ Checkpoint: the output is `v22.18` or later in the v22 line, or `v24` or later.
 
 You'll create the project folder and write the list of packages the app uses. A package is a library someone else wrote, such as Next.js. npm records each package in `package.json`, with a version range, as it installs it. The versions named later in this part show what the tutorial was tested with.
 
-You'll create folders and files as the tutorial shows. Make a folder with the command given. Make a file in your editor at the path named in its heading, such as `lib/rules.ts`, then paste in the code.
+You'll create folders and files as the tutorial shows. Run each command as it appears, and let your editor create any folder a file path needs. Make a file in your editor at the path named in its heading, such as `lib/rules.ts`, then paste in the code.
 
 **Create the project folder**
 
@@ -235,7 +235,7 @@ The `db:setup` script runs a file that Part 8 creates. Save package.json now.
 
 **Reinstall from package.json**
 
-1. Run `npm install` in the project folder.
+Run `npm install` in the project folder.
 
 Checkpoint: `npm install` finishes without errors, and `package.json` is valid JSON.
 
@@ -382,12 +382,12 @@ Some teams report the error after adding a card. [ASSUMPTION: reported by some t
 1. In the Vercel dashboard, open your team's **AI Gateway** page. [ASSUMPTION: the page name is from the Vercel dashboard at the time of writing.]
 2. Add a card.
 
-With a card on file, the gateway's free credit is available. [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]
+With a card on file, the gateway's free credit is available. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.] [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]
 
 **Create a Neon database**
 
 1. Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
-2. Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them.
+2. Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]
 3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file. [ASSUMPTION: from Neon's console at the time of writing.]
 
 Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added `DATABASE_` variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]
@@ -432,7 +432,7 @@ Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, `MANAGER_PASSWORD`, and `DATAB
 
 ### Hours and holidays
 
-This section explains how the store's hours and holidays decide which slots exist in a week. Every schedule starts from those slots, so the rest of the app depends on this part. The hours are coded in Store hours below, in `lib/store.ts`. The holidays are data in `lib/seed.ts`, which the memory store and the setup script load.
+This section explains how the store's hours and holidays decide which slots exist in a week. Every schedule starts from those slots, so the rest of the app depends on this part. You'll code the hours in `lib/store.ts`, in the Store hours section below. The holidays are data in `lib/seed.ts`, which the memory store and the setup script load.
 
 The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.
 
@@ -798,7 +798,7 @@ A hard rule is one a schedule must never break, such as one person in each shift
 - **One shift a day.** No one has two shifts on one date.
 - **Rest.** A person who closes can't open the next morning, including a Sunday after the week before.
 
-Each message is a sentence that names the person or the id and, where relevant, the date. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
+Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
 
 **Create `lib/rules.ts`**
 
@@ -1163,7 +1163,7 @@ Filling a week is the app's main job: put one person in every open slot without 
 
 The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
 
-Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem with a new message. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. On a week where Alvin already has six shifts, the fill tries a seventh shift for Alvin. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
+Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem with a new message. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. For illustration, suppose Alvin already has six shifts. The fill then tries a seventh shift for Alvin. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
 
 When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
@@ -1507,9 +1507,9 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 ### One interface, two stores
 
-The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. Repository is the interface for storage. A Map is a built-in store that pairs keys with values.
+The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. Repository is the interface for storage. A Map is a built-in table that pairs keys with values.
 
-The app reaches storage only through the `Repository` interface. Each method returns a Promise, a value that arrives later, so the code uses `await`. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
+The app reaches storage only through that interface. Each method returns a Promise, a value that arrives later, so the code uses `await`. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
 
 `getRepository` picks the version from `DATABASE_URL`. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until `DATABASE_URL` is set.
 
@@ -1666,7 +1666,7 @@ The functions fall into groups. Staff, standing rules, holidays, time off and si
 
 Three of them carry the main work. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction. `listSchedules` runs one query for the list of weeks in a date range, then two queries for each week through `getSchedule`.
 
-Several details recur across the functions. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. `COALESCE` returns the first value that is not null. The standing-rule key uses it to turn a missing shift list into `'all'`, which means the whole day.
+Several details recur across the functions. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.] `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. `COALESCE` returns the first value that is not null. The standing-rule key uses it to turn a missing shift list into `'all'`, which means the whole day.
 
 Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
@@ -2145,7 +2145,7 @@ export async function requireManager(): Promise<void> {
 
 ### Optional: create the tables in Neon
 
-This section is optional for local work and required before you deploy. It creates the database tables and loads the example data. Run it only against a new, empty database.
+This section is optional for local work and required before you deploy. It creates the database tables and loads the example data. Run it once against a new, empty database.
 
 **Create `scripts/setup-db.ts`**
 
@@ -2197,7 +2197,7 @@ await sql.transaction([
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)
 ```
 
-Run the setup against the database you created in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds back any missing staff or holiday row, but it loads standing rules only into an empty table.
+Run the setup against the database you created in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds back any missing staff or holiday row. On that run the count reads `Standing rules: kept`, because standing rules load only into an empty table.
 
 ```bash
 npm run db:setup
@@ -3356,7 +3356,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 }
 ```
 
-The model id is the string the AI Gateway uses to pick a model. The code below sets it. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in `lib/models.ts`.]
+The model id is the string the AI Gateway uses to pick a model. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] The code below sets it. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in `lib/models.ts`.]
 
 **Create `lib/models.ts`**
 
@@ -3367,9 +3367,9 @@ The model id is the string the AI Gateway uses to pick a model. The code below s
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'
 ```
 
-**Create `lib/agents/reviewer.ts`**
-
 The app's typecheck and tests pass with ai 7.0.177.
+
+**Create `lib/agents/reviewer.ts`**
 
 <!-- source: lib/agents/reviewer.ts -->
 ```ts
@@ -3752,9 +3752,9 @@ The app is a working core, not a finished product. These gaps are the next work:
 
 - **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.
 - **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
-- **Open shifts are public.** A published week shows its open shifts to anyone with the address. The app has no way to show them only to staff.
+- **Open shifts are public.** The app has no way to show open shifts only to staff.
 - **One shared password.** Anyone who knows the manager password is the manager. The app has no separate accounts.
-- **No rate limit on requests.** The request form accepts any number of requests from anyone.
+- **No rate limit on requests.** The request form has no rate limit, though it refuses an identical pending request.
 - **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
 - **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 - **Manual schema changes.** The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
