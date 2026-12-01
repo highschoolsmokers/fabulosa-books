@@ -97,7 +97,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
   )
 }</code></pre>
           <p>The grid takes an optional <code>renderCell</code> function. The manager page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.</p>
-          <p>The layout wraps every page with the same header and footer. Next.js renders it around each page, so each page only writes its own content.</p>
+          <p>The layout wraps every page with the same header. Next.js renders it around each page, so each page only writes its own content.</p>
           <div class="step">Create app/layout.tsx</div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -210,7 +210,7 @@ export async function submitRequest(formData: FormData) {
   await repo.saveRequest({ id: randomUUID(), employeeId, kind, from, to, note, status: 'pending' })
   redirect('/request?sent=1')
 }</code></pre>
-          <p>Each action first checks the manager, then reads the week, changes it, and redirects. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice.</p>
+          <p>Each manager action in app/manager/actions.ts calls requireManager first, then reads the week, changes it, and redirects. login, logout and submitRequest are public. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice.</p>
           <div class="step">Create app/manager/actions.ts</div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'
 
@@ -695,8 +695,8 @@ export default async function WeekPage({
       <div class="section">
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
-          <p>This section writes the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.</p>
-          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because a change to a published week goes live at once.</p>
+          <p>You'll write the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.</p>
+          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because each save reaches the public page once it completes.</p>
           <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to decideRequest.</p>
           <div class="step">Create app/manager/requests/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
@@ -917,7 +917,7 @@ export default async function HolidaysPage({
 <pre><code class="language-bash">npm run dev</code></pre>
           <ol>
             <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
-            <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Choose the <strong>Fill</strong> button, which shows how many shifts are open. The week of 2026-11-22 includes Thanksgiving, which the store closes, so the button reads Fill 18 open shift(s), not 21.</li>
+            <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Read the <strong>Fill</strong> button label. On the week of 2026-11-22 it reads Fill 18 open shift(s), because the store closes on Thanksgiving. Choose <strong>Fill</strong> to place people in those shifts.</li>
             <li>Submit a sick report at <code>http://localhost:3000/request</code> for someone scheduled on a day that week.</li>
             <li>Approve it on the requests page. The approval opens that person's shifts on that date on the week page.</li>
             <li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>

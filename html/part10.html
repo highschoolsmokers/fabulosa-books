@@ -262,7 +262,7 @@ describe('draftAnnouncement', () =&gt; {
       <div class="section">
         <h2>Reviewing the week</h2>
         <div class="section-content">
-          <p>This section writes the review page, where the manager sees the fairness review and the draft note for one week. Nothing is sent or saved on this page.</p>
+          <p>You'll write the review page, where the manager sees the fairness review and the draft note for one week. Nothing is sent or saved on this page.</p>
           <p>The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers only the two model calls. A database error shows the error page instead.</p>
           <div class="step">Create app/manager/week/[weekStart]/review/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/review/page.tsx">import { notFound } from 'next/navigation'
@@ -397,7 +397,7 @@ git push -u origin main</code></pre>
             <li><strong>Optimal fills.</strong> The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.</li>
             <li><strong>Time-off covers.</strong> Approved time off opens its shifts without recording who was out, so those covers are not labelled.</li>
             <li><strong>Concurrent saves.</strong> Two managers editing one week can overwrite each other. The last save wins.</li>
-            <li><strong>Undo.</strong> An approval can't be reversed in the app. Put the shifts back by hand.</li>
+            <li><strong>Undo.</strong> An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered shift by hand clears its "covering" label. Only the fill records covers.</li>
             <li><strong>Approval writes.</strong> Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>

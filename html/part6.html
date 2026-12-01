@@ -37,7 +37,7 @@
       <div class="section">
         <h2>The fill</h2>
         <div class="section-content">
-          <p>This section writes the fill itself. For each slot it tries people in a set order. When a choice leads nowhere, it backs up and tries another. It stops after a fixed number of steps, so a hard week can't run forever.</p>
+          <p>You'll write the fill itself. For each slot it tries people in a set order. When a choice leads nowhere, it backs up and tries another. It stops after a fixed number of steps, so a hard week can't run forever.</p>
           <div class="step">Create lib/fill.ts</div>
 <pre><code class="language-ts" data-source="lib/fill.ts">import { sameSlot, slotsForWeek } from './calendar'
 import { validateSchedule, type RuleContext } from './rules'
@@ -134,7 +134,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
       <div class="section">
         <h2>Test the fill</h2>
         <div class="section-content">
-          <p>This section tests the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill.</p>
+          <p>You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill.</p>
           <div class="step">Create tests/fill.test.ts</div>
 <pre><code class="language-ts" data-source="tests/fill.test.ts">import { describe, expect, it } from 'vitest'
 import { candidatesFor, fill } from '@/lib/fill'

@@ -40,119 +40,6 @@
         </div>
       </div>
       <div class="section">
-        <h2>Store hours</h2>
-        <div class="section-content">
-          <p>This section writes the store-hours code. Each day's opening and closing times are written in one place, and the three shift times are worked out from them. You'll read the code, then check its slot counts with the tests at the end of this part. The tests don't check the opening hours directly.</p>
-          <div class="step">Create lib/store.ts</div>
-<pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
-
-export const STORE_TIME_ZONE = 'America/Los_Angeles'
-
-export const DAY_NAMES = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-] as const
-
-export const SHIFT_TYPES: ShiftType[] = ['opening', 'mid', 'closing']
-
-// Store hours: 10–8 Sunday through Thursday, 10–9 Friday, 10–10 Saturday.
-// Every shift is six hours. Closing ends when the store closes.
-export function shiftTimes(day: Day, shift: ShiftType): { start: number; end: number } {
-  switch (shift) {
-    case 'opening':
-      return { start: 10, end: 16 }
-    case 'mid':
-      return { start: 12, end: 18 }
-    case 'closing': {
-      const close = day === 6 ? 22 : day === 5 ? 21 : 20
-      return { start: close - 6, end: close }
-    }
-  }
-}
-
-// Opening and closing need someone with keys.
-export function needsKeyHolder(shift: ShiftType): boolean {
-  return shift !== 'mid'
-}
-
-export function formatHour(hour: number): string {
-  const suffix = hour &gt;= 12 ? 'pm' : 'am'
-  const h = hour % 12 === 0 ? 12 : hour % 12
-  return `${h}${suffix}`
-}
-
-export function shiftHours(day: Day, shift: ShiftType): string {
-  const t = shiftTimes(day, shift)
-  return `${formatHour(t.start)}–${formatHour(t.end)}`
-}</code></pre>
-          <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
-        </div>
-      </div>
-      <div class="section">
-        <h2>Date helpers</h2>
-        <div class="section-content">
-          <p>This section writes the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.</p>
-          <div class="step">Create lib/dates.ts</div>
-<pre><code class="language-ts" data-source="lib/dates.ts">import { STORE_TIME_ZONE } from './store'
-import type { Day } from './types'
-
-// Dates are plain YYYY-MM-DD strings. Arithmetic happens in UTC so the
-// server's own time zone never shifts a date by a day.
-
-// Today's date at the store, not on the server.
-export function storeToday(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: STORE_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
-}
-
-function toUTC(date: string): Date {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
-}
-
-function fromUTC(date: Date): string {
-  return date.toISOString().slice(0, 10)
-}
-
-export function isDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) &amp;&amp; fromUTC(toUTC(value)) === value
-}
-
-export function addDays(date: string, days: number): string {
-  const d = toUTC(date)
-  d.setUTCDate(d.getUTCDate() + days)
-  return fromUTC(d)
-}
-
-export function dayOfWeek(date: string): Day {
-  return toUTC(date).getUTCDay() as Day
-}
-
-// The Sunday on or before `date`.
-export function weekStartFor(date: string): string {
-  return addDays(date, -dayOfWeek(date))
-}
-
-export function isWeekStart(date: string): boolean {
-  return isDate(date) &amp;&amp; dayOfWeek(date) === 0
-}
-
-export function weekDates(weekStart: string): string[] {
-  return Array.from({ length: 7 }, (_, i) =&gt; addDays(weekStart, i))
-}</code></pre>
-          <p><code>weekStartFor</code> finds the Sunday that starts a week. <code>weekDates</code> returns the seven dates of a week. <code>isWeekStart</code> accepts only a valid Sunday, so a Monday can never start a week.</p>
-        </div>
-      </div>
-      <div class="section">
         <h2>Types</h2>
         <div class="section-content">
           <p>Before the rules can be written, the app needs names for its data: a shift, a slot, an assignment and so on. This section defines those types in one file. TypeScript then checks that every part of the app uses them the same way.</p>
@@ -230,6 +117,119 @@ export interface Request {
 }</code></pre>
           <p>A <strong>slot</strong> is one shift on one date. An <strong>assignment</strong> is a slot with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and the manager approves or rejects it.</p>
           <p>The code says <em>employee</em>. The prose says <em>staff</em>. Each person has a short id such as <code>"alvin"</code>, and the schedule refers to people by that id.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Store hours</h2>
+        <div class="section-content">
+          <p>You'll write the store-hours code. Each day's opening and closing times are written in one place, and the three shift times are worked out from them. You'll read the code, then check its slot counts with the tests at the end of this part. The tests don't check the opening hours directly.</p>
+          <div class="step">Create lib/store.ts</div>
+<pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
+
+export const STORE_TIME_ZONE = 'America/Los_Angeles'
+
+export const DAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const
+
+export const SHIFT_TYPES: ShiftType[] = ['opening', 'mid', 'closing']
+
+// Store hours: 10–8 Sunday through Thursday, 10–9 Friday, 10–10 Saturday.
+// Every shift is six hours. Closing ends when the store closes.
+export function shiftTimes(day: Day, shift: ShiftType): { start: number; end: number } {
+  switch (shift) {
+    case 'opening':
+      return { start: 10, end: 16 }
+    case 'mid':
+      return { start: 12, end: 18 }
+    case 'closing': {
+      const close = day === 6 ? 22 : day === 5 ? 21 : 20
+      return { start: close - 6, end: close }
+    }
+  }
+}
+
+// Opening and closing need someone with keys.
+export function needsKeyHolder(shift: ShiftType): boolean {
+  return shift !== 'mid'
+}
+
+export function formatHour(hour: number): string {
+  const suffix = hour &gt;= 12 ? 'pm' : 'am'
+  const h = hour % 12 === 0 ? 12 : hour % 12
+  return `${h}${suffix}`
+}
+
+export function shiftHours(day: Day, shift: ShiftType): string {
+  const t = shiftTimes(day, shift)
+  return `${formatHour(t.start)}–${formatHour(t.end)}`
+}</code></pre>
+          <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Date helpers</h2>
+        <div class="section-content">
+          <p>You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.</p>
+          <div class="step">Create lib/dates.ts</div>
+<pre><code class="language-ts" data-source="lib/dates.ts">import { STORE_TIME_ZONE } from './store'
+import type { Day } from './types'
+
+// Dates are plain YYYY-MM-DD strings. Arithmetic happens in UTC so the
+// server's own time zone never shifts a date by a day.
+
+// Today's date at the store, not on the server.
+export function storeToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: STORE_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}
+
+function toUTC(date: string): Date {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d))
+}
+
+function fromUTC(date: Date): string {
+  return date.toISOString().slice(0, 10)
+}
+
+export function isDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) &amp;&amp; fromUTC(toUTC(value)) === value
+}
+
+export function addDays(date: string, days: number): string {
+  const d = toUTC(date)
+  d.setUTCDate(d.getUTCDate() + days)
+  return fromUTC(d)
+}
+
+export function dayOfWeek(date: string): Day {
+  return toUTC(date).getUTCDay() as Day
+}
+
+// The Sunday on or before `date`.
+export function weekStartFor(date: string): string {
+  return addDays(date, -dayOfWeek(date))
+}
+
+export function isWeekStart(date: string): boolean {
+  return isDate(date) &amp;&amp; dayOfWeek(date) === 0
+}
+
+export function weekDates(weekStart: string): string[] {
+  return Array.from({ length: 7 }, (_, i) =&gt; addDays(weekStart, i))
+}</code></pre>
+          <p><code>weekStartFor</code> finds the Sunday that starts a week. <code>weekDates</code> returns the seven dates of a week. <code>isWeekStart</code> accepts only a valid Sunday, so a Monday can never start a week.</p>
         </div>
       </div>
       <div class="section">

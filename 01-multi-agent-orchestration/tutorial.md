@@ -136,7 +136,7 @@ A shift belongs to a date. A holiday closes a particular date, and time off cove
 
 Sometimes a week that staff can already see has to change, for example after a sick call. This section explains what the app allows in that case and why. Read it before Part 7, which builds the approval flow that makes these changes.
 
-A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval still makes three separate writes. Every change to a published week goes live at once, so staff see it on the public page.
+A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval still makes three separate writes. Each save reaches the public page once it completes. An approval makes three saves, so a failure between them can leave the records out of step.
 
 ### No chat
 
@@ -244,7 +244,7 @@ This tutorial was built and tested with Node.js 22.18, ai 7.0.177, next 16.4.6, 
 
 ### Configure TypeScript, Next.js, and Vitest
 
-This section writes the configuration files. TypeScript checks the types in your code, Next.js needs settings for the app, and Vitest runs the tests. These files tell each tool how to read the project, and you won't need to change them later.
+You'll write the configuration files. TypeScript checks the types in your code, Next.js needs settings for the app, and Vitest runs the tests. These files tell each tool how to read the project, and you won't need to change them later.
 
 **Create tsconfig.json**
 
@@ -439,127 +439,6 @@ Don't call `toISOString()` on a date made from local time. Call it only on a dat
 
 The code keeps every date as a `YYYY-MM-DD` string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.
 
-### Store hours
-
-This section writes the store-hours code. Each day's opening and closing times are written in one place, and the three shift times are worked out from them. You'll read the code, then check its slot counts with the tests at the end of this part. The tests don't check the opening hours directly.
-
-**Create lib/store.ts**
-
-<!-- source: lib/store.ts -->
-```ts
-import type { Day, ShiftType } from './types'
-
-export const STORE_TIME_ZONE = 'America/Los_Angeles'
-
-export const DAY_NAMES = [
-  'Sunday',
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-] as const
-
-export const SHIFT_TYPES: ShiftType[] = ['opening', 'mid', 'closing']
-
-// Store hours: 10–8 Sunday through Thursday, 10–9 Friday, 10–10 Saturday.
-// Every shift is six hours. Closing ends when the store closes.
-export function shiftTimes(day: Day, shift: ShiftType): { start: number; end: number } {
-  switch (shift) {
-    case 'opening':
-      return { start: 10, end: 16 }
-    case 'mid':
-      return { start: 12, end: 18 }
-    case 'closing': {
-      const close = day === 6 ? 22 : day === 5 ? 21 : 20
-      return { start: close - 6, end: close }
-    }
-  }
-}
-
-// Opening and closing need someone with keys.
-export function needsKeyHolder(shift: ShiftType): boolean {
-  return shift !== 'mid'
-}
-
-export function formatHour(hour: number): string {
-  const suffix = hour >= 12 ? 'pm' : 'am'
-  const h = hour % 12 === 0 ? 12 : hour % 12
-  return `${h}${suffix}`
-}
-
-export function shiftHours(day: Day, shift: ShiftType): string {
-  const t = shiftTimes(day, shift)
-  return `${formatHour(t.start)}–${formatHour(t.end)}`
-}
-```
-
-`shiftTimes` returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. `shiftHours` formats them for the calendar.
-
-### Date helpers
-
-This section writes the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.
-
-**Create lib/dates.ts**
-
-<!-- source: lib/dates.ts -->
-```ts
-import { STORE_TIME_ZONE } from './store'
-import type { Day } from './types'
-
-// Dates are plain YYYY-MM-DD strings. Arithmetic happens in UTC so the
-// server's own time zone never shifts a date by a day.
-
-// Today's date at the store, not on the server.
-export function storeToday(now: Date = new Date()): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: STORE_TIME_ZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(now)
-}
-
-function toUTC(date: string): Date {
-  const [y, m, d] = date.split('-').map(Number)
-  return new Date(Date.UTC(y, m - 1, d))
-}
-
-function fromUTC(date: Date): string {
-  return date.toISOString().slice(0, 10)
-}
-
-export function isDate(value: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(value) && fromUTC(toUTC(value)) === value
-}
-
-export function addDays(date: string, days: number): string {
-  const d = toUTC(date)
-  d.setUTCDate(d.getUTCDate() + days)
-  return fromUTC(d)
-}
-
-export function dayOfWeek(date: string): Day {
-  return toUTC(date).getUTCDay() as Day
-}
-
-// The Sunday on or before `date`.
-export function weekStartFor(date: string): string {
-  return addDays(date, -dayOfWeek(date))
-}
-
-export function isWeekStart(date: string): boolean {
-  return isDate(date) && dayOfWeek(date) === 0
-}
-
-export function weekDates(weekStart: string): string[] {
-  return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
-}
-```
-
-`weekStartFor` finds the Sunday that starts a week. `weekDates` returns the seven dates of a week. `isWeekStart` accepts only a valid Sunday, so a Monday can never start a week.
-
 ### Types
 
 Before the rules can be written, the app needs names for its data: a shift, a slot, an assignment and so on. This section defines those types in one file. TypeScript then checks that every part of the app uses them the same way.
@@ -644,6 +523,127 @@ export interface Request {
 A **slot** is one shift on one date. An **assignment** is a slot with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and the manager approves or rejects it.
 
 The code says *employee*. The prose says *staff*. Each person has a short id such as `"alvin"`, and the schedule refers to people by that id.
+
+### Store hours
+
+You'll write the store-hours code. Each day's opening and closing times are written in one place, and the three shift times are worked out from them. You'll read the code, then check its slot counts with the tests at the end of this part. The tests don't check the opening hours directly.
+
+**Create lib/store.ts**
+
+<!-- source: lib/store.ts -->
+```ts
+import type { Day, ShiftType } from './types'
+
+export const STORE_TIME_ZONE = 'America/Los_Angeles'
+
+export const DAY_NAMES = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+] as const
+
+export const SHIFT_TYPES: ShiftType[] = ['opening', 'mid', 'closing']
+
+// Store hours: 10–8 Sunday through Thursday, 10–9 Friday, 10–10 Saturday.
+// Every shift is six hours. Closing ends when the store closes.
+export function shiftTimes(day: Day, shift: ShiftType): { start: number; end: number } {
+  switch (shift) {
+    case 'opening':
+      return { start: 10, end: 16 }
+    case 'mid':
+      return { start: 12, end: 18 }
+    case 'closing': {
+      const close = day === 6 ? 22 : day === 5 ? 21 : 20
+      return { start: close - 6, end: close }
+    }
+  }
+}
+
+// Opening and closing need someone with keys.
+export function needsKeyHolder(shift: ShiftType): boolean {
+  return shift !== 'mid'
+}
+
+export function formatHour(hour: number): string {
+  const suffix = hour >= 12 ? 'pm' : 'am'
+  const h = hour % 12 === 0 ? 12 : hour % 12
+  return `${h}${suffix}`
+}
+
+export function shiftHours(day: Day, shift: ShiftType): string {
+  const t = shiftTimes(day, shift)
+  return `${formatHour(t.start)}–${formatHour(t.end)}`
+}
+```
+
+`shiftTimes` returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. `shiftHours` formats them for the calendar.
+
+### Date helpers
+
+You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.
+
+**Create lib/dates.ts**
+
+<!-- source: lib/dates.ts -->
+```ts
+import { STORE_TIME_ZONE } from './store'
+import type { Day } from './types'
+
+// Dates are plain YYYY-MM-DD strings. Arithmetic happens in UTC so the
+// server's own time zone never shifts a date by a day.
+
+// Today's date at the store, not on the server.
+export function storeToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: STORE_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+}
+
+function toUTC(date: string): Date {
+  const [y, m, d] = date.split('-').map(Number)
+  return new Date(Date.UTC(y, m - 1, d))
+}
+
+function fromUTC(date: Date): string {
+  return date.toISOString().slice(0, 10)
+}
+
+export function isDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && fromUTC(toUTC(value)) === value
+}
+
+export function addDays(date: string, days: number): string {
+  const d = toUTC(date)
+  d.setUTCDate(d.getUTCDate() + days)
+  return fromUTC(d)
+}
+
+export function dayOfWeek(date: string): Day {
+  return toUTC(date).getUTCDay() as Day
+}
+
+// The Sunday on or before `date`.
+export function weekStartFor(date: string): string {
+  return addDays(date, -dayOfWeek(date))
+}
+
+export function isWeekStart(date: string): boolean {
+  return isDate(date) && dayOfWeek(date) === 0
+}
+
+export function weekDates(weekStart: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
+}
+```
+
+`weekStartFor` finds the Sunday that starts a week. `weekDates` returns the seven dates of a week. `isWeekStart` accepts only a valid Sunday, so a Monday can never start a week.
 
 ### Slots for a week
 
@@ -734,7 +734,7 @@ Checkpoint: the summary ends with `Test Files 1 passed (1)` and `Tests 4 passed 
 
 ### Staff, limits, and standing rules
 
-This section writes the data for the people: their shift limits, whether they hold keys, and the days they can't work. These are the example staff the app starts with. The rules in the next section check every change against this data.
+You'll write the data for the people: their shift limits, whether they hold keys, and the days they can't work. These are the example staff the app starts with. The rules in the next section check each week against this data. Edits to limits and standing rules save without that check.
 
 Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The seed data gives the crew of Fabulosa Books first names and example limits. The real limits belong to the manager, and the staff page in Part 9 edits them.
 
@@ -966,7 +966,7 @@ The `complete` option controls the coverage rule. A finished week needs every sl
 
 ### Test the rules
 
-This section tests the rules against a fixture, which is a small schedule made for testing. Most tests break one rule on purpose and check that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.
+You'll test the rules against a fixture, which is a small schedule made for testing. Most tests break one rule on purpose and check that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.
 
 The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.
 
@@ -1163,7 +1163,7 @@ The fill is deterministic. The same inputs give the same week, so the tests can 
 
 ### The fill
 
-This section writes the fill itself. For each slot it tries people in a set order. When a choice leads nowhere, it backs up and tries another. It stops after a fixed number of steps, so a hard week can't run forever.
+You'll write the fill itself. For each slot it tries people in a set order. When a choice leads nowhere, it backs up and tries another. It stops after a fixed number of steps, so a hard week can't run forever.
 
 **Create lib/fill.ts**
 
@@ -1264,7 +1264,7 @@ A new assignment in a slot that a recorded absence opened is marked as a cover o
 
 ### Test the fill
 
-This section tests the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill.
+You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill.
 
 **Create tests/fill.test.ts**
 
@@ -1371,7 +1371,7 @@ Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed
 
 ### Requests
 
-Staff send requests for time off or a sick day, and the manager decides on each one. This section writes the request record and the approval logic in lib/requests.ts. The form that creates a request, and the action that saves it, come in Part 9. The next section covers what happens when a request is approved.
+Staff send requests for time off or a sick day, and the manager decides on each one. This section writes the approval logic in lib/requests.ts. The one-week rule for requests is enforced in submitRequest, which Part 9 covers. The next section covers what happens when a request is approved.
 
 Staff send two kinds of request. Time off covers a range of dates. A sick report applies to one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.
 
@@ -1433,7 +1433,7 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
 
 ### Test the requests
 
-This section tests approval. Each test checks that a request removes the right shifts and records the right absence. These tests catch the most mistakes, so read the expected results carefully.
+You'll test approval. Each test checks that a request removes the right shifts and records the right absence. These tests catch the most mistakes, so read the expected results carefully.
 
 The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that exactly one shift was removed.
 
@@ -1652,7 +1652,9 @@ export function createMemoryRepository(seed: Partial<Seed> = {}): Repository & {
 
 ### The Neon version
 
-This section writes the Neon store, which keeps data in a Postgres database. Each function sends SQL to the database, the language that databases understand. The deployed app uses this version.
+You'll write the Neon store, which keeps data in a Postgres database. Each function sends SQL to the database, the language that databases understand. The deployed app uses this version.
+
+The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and a function that saves or adds a row. Requests have a get, a save and a list. A week is read with `getSchedule` and written with `saveSchedule`, which deletes the week's rows and inserts them again inside one transaction, so a failed save never leaves a half-written week.
 
 The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
@@ -2139,7 +2141,7 @@ This section is optional for local work and required before you deploy. It creat
 ```ts
 // Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
-// Safe to run again: it adds missing rows and never overwrites a manager's edits. The one exception: standing rules load only into an empty table, so a run after every rule was removed loads them again.
+// Safe to run again, but it re-adds any seed holiday or staff row that was deleted, so run it once per database. Standing rules load only into an empty table.
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
 import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
@@ -2197,7 +2199,7 @@ Staff: 8. Standing rules: 6. Holidays: 3.
 
 ### Test the repository
 
-This section tests the memory store, the context loader, and the sign-in records. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.
+You'll test the memory store, the context loader, and the sign-in records. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.
 
 **Create tests/repository.test.ts**
 
@@ -2361,7 +2363,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
 
 The grid takes an optional `renderCell` function. The manager page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.
 
-The layout wraps every page with the same header and footer. Next.js renders it around each page, so each page only writes its own content.
+The layout wraps every page with the same header. Next.js renders it around each page, so each page only writes its own content.
 
 **Create app/layout.tsx**
 
@@ -2492,7 +2494,7 @@ export async function submitRequest(formData: FormData) {
 }
 ```
 
-Each action first checks the manager, then reads the week, changes it, and redirects. A redirect carries the result back to the page: a `?notice=` or `?error=` query, which the page reads and shows. For example, `decideRequest` loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice.
+Each manager action in app/manager/actions.ts calls requireManager first, then reads the week, changes it, and redirects. login, logout and submitRequest are public. A redirect carries the result back to the page: a `?notice=` or `?error=` query, which the page reads and shows. For example, `decideRequest` loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice.
 
 **Create app/manager/actions.ts**
 
@@ -3015,9 +3017,9 @@ Each cell lists the people who can legally take that shift, least-loaded first. 
 
 ### Requests, staff, and holidays
 
-This section writes the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.
+You'll write the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.
 
-The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because a change to a published week goes live at once.
+The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because each save reaches the public page once it completes.
 
 This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to decideRequest.
 
@@ -3258,7 +3260,7 @@ npm run dev
 ```
 
 1. Open `http://localhost:3000/login` and sign in with the password from `.env.local`.
-2. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22. Choose the **Fill** button, which shows how many shifts are open. The week of 2026-11-22 includes Thanksgiving, which the store closes, so the button reads Fill 18 open shift(s), not 21.
+2. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22. Read the **Fill** button label. On the week of 2026-11-22 it reads Fill 18 open shift(s), because the store closes on Thanksgiving. Choose **Fill** to place people in those shifts.
 3. Submit a sick report at `http://localhost:3000/request` for someone scheduled on a day that week.
 4. Approve it on the requests page. The approval opens that person's shifts on that date on the week page.
 5. Choose **Fill** again. A cover for a sick day is marked "covering" the person who was out.
@@ -3548,7 +3550,7 @@ Checkpoint: the summary ends with `Test Files 7 passed (7)` and `Tests 43 passed
 
 ### Reviewing the week
 
-This section writes the review page, where the manager sees the fairness review and the draft note for one week. Nothing is sent or saved on this page.
+You'll write the review page, where the manager sees the fairness review and the draft note for one week. Nothing is sent or saved on this page.
 
 The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers only the two model calls. A database error shows the error page instead.
 
@@ -3719,7 +3721,7 @@ The app is a working core, not a finished product. These gaps are the next work,
 6. **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
 7. **Time-off covers.** Approved time off opens its shifts without recording who was out, so those covers are not labelled.
 8. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
-9. **Undo.** An approval can't be reversed in the app. Put the shifts back by hand.
+9. **Undo.** An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists.
 10. **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
 11. **Approval writes.** Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.
 12. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
