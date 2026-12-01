@@ -197,7 +197,7 @@ export interface TimeOff {
 }
 
 // A recorded absence. The cover is recorded on the covering assignment.
-// A person has at most one shift a day, so a sick call names that shift.
+// The shift is set only when the person was on a shift that day.
 export interface SickCall {
   id: string
   employeeId: string
@@ -292,7 +292,7 @@ describe('slots', () =&gt; {
   })
 })</code></pre>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files  1 passed (1)</code> and <code>Tests  4 passed (4)</code>.</p>
         </div>
       </div>
 

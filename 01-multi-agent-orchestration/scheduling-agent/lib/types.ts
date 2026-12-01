@@ -43,7 +43,7 @@ export interface TimeOff {
 }
 
 // A recorded absence. The cover is recorded on the covering assignment.
-// A person has at most one shift a day, so a sick call names that shift.
+// The shift is set only when the person was on a shift that day.
 export interface SickCall {
   id: string
   employeeId: string
