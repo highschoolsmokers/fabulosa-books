@@ -119,7 +119,7 @@ This app puts the first kind in code. Code gives the same answer every time, so 
 
 Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow.
 
-- **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem with a new message. Other edits, such as a staff limit or a standing day, save without that check.
+- **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem with a new message (Part 6 explains what counts as new). Other edits, such as a staff limit or a standing day, save without that check.
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff note from the calendar's facts. Nothing is sent.
@@ -293,7 +293,7 @@ You'll write the configuration files. TypeScript checks the types in your code, 
 }
 ```
 
-The `@/*` path lets any file import from the project root, such as `@/lib/rules`. Next.js adds some of these settings itself the first time it builds. The file above already includes them.
+The `@/*` path lets any file import from the project root, such as `@/lib/rules`. Next.js adds some of these settings itself the first time it builds. [ASSUMPTION: from the Next.js documentation at the time of writing.] The file above already includes them.
 
 **Create next.config.ts**
 
@@ -404,9 +404,9 @@ cp .env.local ~/env-local-backup.txt
 vercel env pull .env.local
 ```
 
-This writes `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: from the Vercel CLI at the time of writing; check that the line is there after the pull.] The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
+This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behaviour of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
-In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
+In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. Check your file after your own pull. The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
 
 **Add the password back**
 
@@ -432,7 +432,7 @@ Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, `MANAGER_PASSWORD`, and `DATAB
 
 ### Hours and holidays
 
-This section explains how the store's hours and holidays decide which slots exist in a week. Every schedule starts from those slots, so the rest of the app depends on this part. You'll code the hours in `lib/store.ts`, in the Store hours section below. The holidays are data in `lib/seed.ts`, which the memory store and the setup script load.
+This section explains how the shift list and the holidays decide which slots exist in a week. Every schedule starts from those slots, so the rest of the app depends on this part. The hours only set each shift's times, which the calendar and the staff note show. You'll code them in `lib/store.ts`, in the Store hours section below. The holidays are data in `lib/seed.ts`, which the memory store and the setup script load.
 
 The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.
 
@@ -440,7 +440,7 @@ The store's hours and shifts are the ones Part 1 set out. A holiday can close a 
 
 Dates are easy to get wrong in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.
 
-Don't call `toISOString()` on a date made from local time. Call it only on a date made with `Date.UTC`, as the helper below does. `toISOString()` returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The `toUTC` helper builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
+Don't call `toISOString()` on a date made from local time. Call it only on a date made with `Date.UTC`, as the helper in Date helpers does. `toISOString()` returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The `toUTC` helper builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
 "Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC.
 
@@ -531,7 +531,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store-hours code. The store's hours decide which shifts exist, so every later part depends on this code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll write the code, then run the tests at the end of this part. Those tests check the week's dates and slot counts, not the hours.
+You'll write the store-hours code. The hours set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll write the code, then run the tests at the end of this part. Those tests check the week's dates and slot counts, not the hours.
 
 **Create `lib/store.ts`**
 
@@ -1163,7 +1163,7 @@ Filling a week is the app's main job: put one person in every open slot without 
 
 The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
 
-Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem with a new message. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. For illustration, suppose Alvin already has six shifts. The fill then tries a seventh shift for Alvin. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
+Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, as Part 2 describes. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. For illustration, suppose Alvin already has six shifts. The fill then tries a seventh shift for Alvin. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
 
 When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
@@ -1387,7 +1387,7 @@ A request must fall within one week, from Sunday to Saturday. That keeps each ap
 
 ### Approving a request
 
-Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. `approvePto` and `approveSick` take a request and that week's assignments, and return the record to save and the shifts to keep. For a sick day, the person who takes over a shift is recorded against the person who was out, so the schedule shows who is covering for whom.
+Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. `approvePto` and `approveSick` take a request and that week's assignments, and return the record to save and the shifts to keep. For a sick day, the fill records the cover against the person who was out, so the schedule shows who is covering for whom.
 
 Approving time off records the time off, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.
 
@@ -1936,6 +1936,8 @@ function toRequest(r: RequestRow): Request {
 
 **Create `lib/db/schema.sql`**
 
+A schema is the list of tables and their columns that the database keeps. This file writes that list in SQL, the language databases understand.
+
 <!-- source: lib/db/schema.sql -->
 ```sql
 CREATE TABLE IF NOT EXISTS employees (
@@ -2300,7 +2302,7 @@ The pages share a layout, a calendar grid and some Next.js concepts. This sectio
 
 The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.
 
-Next.js terms used below: a file that starts with `'use server'` exports functions that run on the server when a form posts to them. A function passed to a form's `action` attribute runs when the form submits. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them.
+Next.js terms used below: a file that starts with `'use server'` exports functions that run on the server when a form posts to them. A function passed to a form's `action` attribute runs when the form submits. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]
 
 **Create `components/Calendar.tsx`**
 
@@ -2450,7 +2452,7 @@ The manager actions fill the week, set a shift, publish, approve requests, and e
 
 The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.
 
-The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. A request is checked for a real person and for valid dates.
+The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.
 
 **Create `app/actions.ts`**
 
@@ -3277,6 +3279,8 @@ npm run dev
 
 Checkpoint: the terminal shows the local address and keeps running. Leave it open.
 
+**Sign in**
+
 1. Open `http://localhost:3000/login` and sign in with the password from `.env.local`.
 
 **Fill a week**
@@ -3773,7 +3777,7 @@ The app is a working core, not a finished product. These gaps are the next work:
 - **Message matching.** The fill and setShift compare problems by their message text, as Part 6 explains. A second problem whose message matches one already on the week isn't seen as new, so the fill and setShift can let it through.
 - **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
 - **Time-off covers.** The fill labels a cover only when the absence is a sick call. A cover for approved time off gets no label.
-- **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems.
+- **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems. Setting a shift to Open on a published week keeps the week published, so the open shift shows to the public.
 - **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
 - **Review calls.** The review page calls the model twice on every view. Its error message names the actual error, but the hint after it always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request would fix the first problem, and a hint chosen by error type would fix the second.
 - **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so `lib/store.ts` is checked only by reading it.
