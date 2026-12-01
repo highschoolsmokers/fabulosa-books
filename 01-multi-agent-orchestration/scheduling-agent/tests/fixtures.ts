@@ -25,6 +25,12 @@ export function validSchedule(): Schedule {
   return { weekStart: WEEK, status: 'draft', assignments }
 }
 
+// The only item in a list, which must have exactly one.
+export function onlyOne<O>(items: O[]): O {
+  if (items.length !== 1) throw new Error(`expected one item, found ${items.length}`)
+  return items[0]
+}
+
 export function withAssignment(schedule: Schedule, date: string, shift: ShiftType, employeeId: string): Schedule {
   return {
     ...schedule,

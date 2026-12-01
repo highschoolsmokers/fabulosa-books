@@ -82,13 +82,13 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
       <div class="section">
         <h2>Test the requests</h2>
         <div class="section-content">
-          <p>The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers.</p>
+          <p>The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers. The helper <code>onlyOne</code> from the fixtures asserts that exactly one shift was removed.</p>
           <div class="step">Create tests/requests.test.ts</div>
 <pre><code class="language-ts" data-source="tests/requests.test.ts">import { describe, expect, it } from 'vitest'
 import { fill } from '@/lib/fill'
 import { approvePto, approveSick } from '@/lib/requests'
 import type { Request } from '@/lib/types'
-import { ctx, validSchedule, WEEK } from './fixtures'
+import { ctx, onlyOne, validSchedule, WEEK } from './fixtures'
 
 describe('approvePto', () =&gt; {
   it('removes the person’s shifts in the leave dates and returns the time off', () =&gt; {
@@ -113,7 +113,7 @@ describe('approveSick', () =&gt; {
   it('records the day and removes the person’s shifts on it', () =&gt; {
     const { sickCall, removed } = approveSick(req, validSchedule().assignments)
     expect(sickCall).toEqual({ id: 'r2', employeeId: 'dylan', date: '2026-11-25', shift: 'closing', reason: 'flu' })
-    expect(removed.map((a) =&gt; a.shift)).toEqual(['closing'])
+    expect(onlyOne(removed).shift).toBe('closing')
   })
 
   it('keeps the person off that day when the open shifts are covered', () =&gt; {

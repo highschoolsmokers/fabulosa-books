@@ -374,11 +374,11 @@ CREATE TABLE IF NOT EXISTS holidays (
 );
 
 CREATE TABLE IF NOT EXISTS time_off (
-  id           SERIAL PRIMARY KEY,
   employee_id  TEXT NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
   from_date    DATE NOT NULL,
   to_date      DATE NOT NULL CHECK (to_date &gt;= from_date),
-  reason       TEXT
+  reason       TEXT,
+  PRIMARY KEY (employee_id, from_date)
 );
 
 CREATE TABLE IF NOT EXISTS sick_calls (

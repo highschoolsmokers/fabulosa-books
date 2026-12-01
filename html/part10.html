@@ -253,7 +253,7 @@ describe('draftAnnouncement', () =&gt; {
         </div>
       </div>
       <div class="section">
-        <h2>The review page</h2>
+        <h2>Reviewing the week</h2>
         <div class="section-content">
           <p>The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. The manager copies the draft into the staff chat.</p>
           <div class="step">Create app/manager/week/[weekStart]/review/page.tsx</div>
@@ -322,7 +322,7 @@ npm run build</code></pre>
         <div class="section-content">
           <p>The app is a working core, not a finished product. These gaps are the next work, in priority order:</p>
           <ol>
-            <li><strong>Staff sign-in.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted. [ASSUMPTION: confirm the sign-in approach for staff before building it.]</li>
+            <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted. [ASSUMPTION: confirm the approach for staff accounts before building it.]</li>
             <li><strong>Rest across weeks.</strong> The rest rule checks one week. A closing on the last day of a week and an opening on the first day of the next isn't checked yet.</li>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.</li>
             <li><strong>Notifications and calendar export.</strong> The app doesn't send staff anything, and it has no calendar file to subscribe to.</li>

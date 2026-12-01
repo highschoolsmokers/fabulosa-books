@@ -894,6 +894,12 @@ export function validSchedule(): Schedule {
   return { weekStart: WEEK, status: 'draft', assignments }
 }
 
+// The only item in a list, which must have exactly one.
+export function onlyOne<O>(items: O[]): O {
+  if (items.length !== 1) throw new Error(`expected one item, found ${items.length}`)
+  return items[0]
+}
+
 export function withAssignment(schedule: Schedule, date: string, shift: ShiftType, employeeId: string): Schedule {
   return {
     ...schedule,
@@ -1272,7 +1278,7 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
 
 ### Test the requests
 
-The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers.
+The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that exactly one shift was removed.
 
 **Create tests/requests.test.ts**
 
@@ -1282,7 +1288,7 @@ import { describe, expect, it } from 'vitest'
 import { fill } from '@/lib/fill'
 import { approvePto, approveSick } from '@/lib/requests'
 import type { Request } from '@/lib/types'
-import { ctx, validSchedule, WEEK } from './fixtures'
+import { ctx, onlyOne, validSchedule, WEEK } from './fixtures'
 
 describe('approvePto', () => {
   it('removes the person’s shifts in the leave dates and returns the time off', () => {
@@ -1307,7 +1313,7 @@ describe('approveSick', () => {
   it('records the day and removes the person’s shifts on it', () => {
     const { sickCall, removed } = approveSick(req, validSchedule().assignments)
     expect(sickCall).toEqual({ id: 'r2', employeeId: 'dylan', date: '2026-11-25', shift: 'closing', reason: 'flu' })
-    expect(removed.map((a) => a.shift)).toEqual(['closing'])
+    expect(onlyOne(removed).shift).toBe('closing')
   })
 
   it('keeps the person off that day when the open shifts are covered', () => {
@@ -1694,11 +1700,11 @@ CREATE TABLE IF NOT EXISTS holidays (
 );
 
 CREATE TABLE IF NOT EXISTS time_off (
-  id           SERIAL PRIMARY KEY,
   employee_id  TEXT NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
   from_date    DATE NOT NULL,
   to_date      DATE NOT NULL CHECK (to_date >= from_date),
-  reason       TEXT
+  reason       TEXT,
+  PRIMARY KEY (employee_id, from_date)
 );
 
 CREATE TABLE IF NOT EXISTS sick_calls (
@@ -2858,7 +2864,7 @@ npm test
 
 Checkpoint: Vitest reports no failures across every test file.
 
-### The review page
+### Reviewing the week
 
 The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. The manager copies the draft into the staff chat.
 
@@ -2936,7 +2942,7 @@ Checkpoint: all three commands finish without errors.
 
 The app is a working core, not a finished product. These gaps are the next work, in priority order:
 
-1. **Staff sign-in.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted. [ASSUMPTION: confirm the sign-in approach for staff before building it.]
+1. **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted. [ASSUMPTION: confirm the approach for staff accounts before building it.]
 2. **Rest across weeks.** The rest rule checks one week. A closing on the last day of a week and an opening on the first day of the next isn't checked yet.
 3. **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.
 4. **Notifications and calendar export.** The app doesn't send staff anything, and it has no calendar file to subscribe to.

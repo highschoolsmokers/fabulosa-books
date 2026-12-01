@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fill } from '@/lib/fill'
 import { approvePto, approveSick } from '@/lib/requests'
 import type { Request } from '@/lib/types'
-import { ctx, validSchedule, WEEK } from './fixtures'
+import { ctx, onlyOne, validSchedule, WEEK } from './fixtures'
 
 describe('approvePto', () => {
   it('removes the person’s shifts in the leave dates and returns the time off', () => {
@@ -27,7 +27,7 @@ describe('approveSick', () => {
   it('records the day and removes the person’s shifts on it', () => {
     const { sickCall, removed } = approveSick(req, validSchedule().assignments)
     expect(sickCall).toEqual({ id: 'r2', employeeId: 'dylan', date: '2026-11-25', shift: 'closing', reason: 'flu' })
-    expect(removed.map((a) => a.shift)).toEqual(['closing'])
+    expect(onlyOne(removed).shift).toBe('closing')
   })
 
   it('keeps the person off that day when the open shifts are covered', () => {
