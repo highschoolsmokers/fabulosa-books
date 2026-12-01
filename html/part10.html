@@ -118,7 +118,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
           <p>After a week is published, the manager posts a note to the staff chat. This section writes the model job that drafts that note. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
           <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
           <p>Nothing checks the draft against the shift lines, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
-          <p>Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
+          <p>Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] Check the provider's terms before you use real staff data.</p>
           <div class="step">Create <code>lib/agents/announcement.ts</code></div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'
@@ -407,6 +407,7 @@ git push -u origin main</code></pre>
             <li><strong>Approval writes.</strong> Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Partial fills.</strong> When the fill can't finish a week, the manager places the remaining people by hand on the week page.</li>
+            <li><strong>Records pages.</strong> No page lists the approved time off or sick calls. The requests page shows only pending requests.</li>
             <li><strong>Rest across weeks.</strong> Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.</li>
             <li><strong>Open shifts are public.</strong> A published week shows its open shifts to anyone with the address. The app has no way to show them only to staff.</li>
             <li><strong>Public pages.</strong> Anyone with the address can read a published week and the staff names on the request form.</li>
@@ -416,7 +417,6 @@ git push -u origin main</code></pre>
             <li><strong>Manual schema changes.</strong> The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>
             <li><strong>Message matching.</strong> The fill and setShift compare problems by their message text, as Part 6 explains. A second problem whose message matches one already on the week isn't seen as new, so setShift can let it through.</li>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
-            <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
             <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so <code>lib/store.ts</code> is checked only by reading it.</li>
             <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems.</li>

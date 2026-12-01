@@ -28,7 +28,7 @@
         <h2>Shared pieces</h2>
         <div class="section-content">
           <p>The pages share a layout, a calendar grid and some Next.js concepts. This section explains those shared pieces and the Next.js terms the rest of the part uses, so the pages make sense when you read them.</p>
-          <p>These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.</p>
+          <p>The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.</p>
         <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. A function passed to a form's <code>action</code> attribute runs when the form submits. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them.</p>
           <div class="step">Create <code>components/Calendar.tsx</code></div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
@@ -414,7 +414,7 @@ export async function deleteHoliday(formData: FormData) {
         <h2>The public pages</h2>
         <div class="section-content">
           <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name.</p>
-          <p>A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.</p>
+          <p>A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For one day off, enter the same date twice. The manager checks each request before approving it.</p>
           <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
           <div class="step">Create <code>app/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/page.tsx">import Link from 'next/link'

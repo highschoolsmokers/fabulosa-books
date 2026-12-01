@@ -38,13 +38,13 @@ Writing the names in was the easy part. Alvin also had to keep in mind everythin
 
 ### What you'll build
 
-The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model calls: one reviews fairness, and one drafts the staff note. Each sends a prompt to the model. Parts 5 to 10 build these pieces.
+The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model calls: one reviews fairness, and one drafts the staff note. Each sends a prompt to the model. Parts 4 to 10 build these pieces.
 
 You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.
 
 Staff send requests for time off and sick days. A sick report is the request; a sick call is the absence that the manager records when approving the report. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. A cover is the person who takes a shift while someone is out. The fill records each cover against the person it replaces. Setting a covered shift by hand clears that label.
 
-Nothing is published until every shift has one person and no rule is broken. Staff see the published week on a read-only page.
+The first publish of a week needs every shift to have one person and no rule broken. Staff see the published week on a read-only page.
 
 A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and the manager copies any draft to staff by hand.
 
@@ -85,7 +85,7 @@ Six regular staff and two on-call staff. An on-call person is marked that way in
 | Dylan | Regular | Yes | 5 | Tuesday closing |
 | Joel | Regular | Yes | 4 | Thursdays |
 | Violet | Regular | No | 5 | Mondays |
-| Johnny | Regular | No | 4 | Friday and Saturday, mid and closing shifts only |
+| Johnny | Regular | No | 4 | Friday and Saturday opening shifts |
 | Melissa | On-call | No | 2 |   |
 | Billy | On-call | Yes | 2 |   |
 
@@ -117,7 +117,7 @@ This app puts the first kind in code. Code gives the same answer every time, so 
 
 ### What each piece does
 
-Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. Three words recur, as Part 1 set out: a sick report, a sick call, and a cover.
+Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow.
 
 - **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.
@@ -149,11 +149,11 @@ The app doesn't need a conversation to build a week, so it has none. The model a
 
 ### Check the prerequisites
 
-Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later in the 22 line, or Node.js 24 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.
+Before you install anything, this section confirms your computer is ready. The app needs the Node.js version listed in Part 1, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.
 
-To check your version, run `node --version`. If the version doesn't meet the requirement above, install Node.js from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.
+To check your version, run `node --version`. If the version doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.
 
-The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.
+The optional section near the end sets up the Vercel and Neon accounts that Part 1 lists as optional.
 
 **Check the Node version**
 
@@ -371,7 +371,7 @@ npm install -g vercel
 vercel link
 ```
 
-`vercel link` asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run `vercel login` first. It writes a `.vercel` folder, which `.gitignore` already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing.]
+`vercel link` asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run `vercel login` first. [ASSUMPTION: from the Vercel CLI at the time of writing.] It writes a `.vercel` folder, which `.gitignore` already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing.]
 
 **Add a card to the AI Gateway**
 
@@ -394,7 +394,7 @@ Use a new, empty database. Create it in Neon, not through a Vercel integration. 
 
 **Pull the environment**
 
-Before you run the pull, copy `.env.local` to your home folder. Run the copy from the project folder. The pull replaces the file, and a copy outside the project keeps Git from committing it. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.]
+Before you run the pull, copy `.env.local` to your home folder. Run the copy from the project folder. The pull replaces the file. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] A copy outside the project keeps Git from committing it.
 
 ```bash
 cp .env.local ~/env-local-backup.txt
@@ -404,7 +404,7 @@ cp .env.local ~/env-local-backup.txt
 vercel env pull .env.local
 ```
 
-This writes `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: from the Vercel CLI at the time of writing; check that the line is there after the pull.] The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
+This writes `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: from the Vercel CLI at the time of writing; check that the line is there after the pull.] The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
 
 In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added to `.env.local`. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
 
@@ -1159,11 +1159,11 @@ Checkpoint: the summary ends with `Test Files 2 passed (2)` and `Tests 20 passed
 
 ### How the fill places people
 
-Filling a week is the app's main job: put one person in every open slot without breaking a rule. This section explains how the fill chooses people, and what it does when it can't find a complete answer. Read it before the code, which follows the same steps. A problem is identified by its message text.
+Filling a week is the app's main job: put one person in every open slot without breaking a rule. This section explains how the fill chooses people, and what it does when it can't find a complete answer. Read it before the code, which follows the same steps.
 
-The fill places one person on one slot at a time. Before the search it sorts the open slots once, by how few legal candidates each has before the fill places anyone, so the hard slots come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
+The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
 
-Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. If adding Alvin takes him from 6 shifts to 7, the message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and leaves Alvin out.
+Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. If the fill gives Alvin a seventh shift, the message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and leaves Alvin out.
 
 When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
@@ -2298,7 +2298,7 @@ Checkpoint: the summary ends with `Test Files 5 passed (5)` and `Tests 39 passed
 
 The pages share a layout, a calendar grid and some Next.js concepts. This section explains those shared pieces and the Next.js terms the rest of the part uses, so the pages make sense when you read them.
 
-These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.
+The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.
 
 Next.js terms used below: a file that starts with `'use server'` exports functions that run on the server when a form posts to them. A function passed to a form's `action` attribute runs when the form submits. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them.
 
@@ -2715,7 +2715,7 @@ export async function deleteHoliday(formData: FormData) {
 
 Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name.
 
-A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.
+A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For one day off, enter the same date twice. The manager checks each request before approving it.
 
 The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.
 
@@ -3419,7 +3419,7 @@ The writer uses `generateText`, which sends one prompt and returns the text it g
 
 Nothing checks the draft against the shift lines, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
 
-Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
+Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] Check the provider's terms before you use real staff data.
 
 **Create `lib/agents/announcement.ts`**
 
@@ -3764,6 +3764,7 @@ The app is a working core, not a finished product. These gaps are the next work:
 - **Approval writes.** Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.
 - **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 - **Partial fills.** When the fill can't finish a week, the manager places the remaining people by hand on the week page.
+- **Records pages.** No page lists the approved time off or sick calls. The requests page shows only pending requests.
 - **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
 - **Open shifts are public.** A published week shows its open shifts to anyone with the address. The app has no way to show them only to staff.
 - **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
@@ -3773,7 +3774,6 @@ The app is a working core, not a finished product. These gaps are the next work:
 - **Manual schema changes.** The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
 - **Message matching.** The fill and setShift compare problems by their message text, as Part 6 explains. A second problem whose message matches one already on the week isn't seen as new, so setShift can let it through.
 - **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
-- **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
 - **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
 - **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so `lib/store.ts` is checked only by reading it.
 - **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems.
