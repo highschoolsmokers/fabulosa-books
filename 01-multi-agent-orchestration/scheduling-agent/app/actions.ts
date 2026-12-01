@@ -1,27 +1,26 @@
 'use server'
 
 import { randomUUID } from 'node:crypto'
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { MANAGER_COOKIE, managerToken, passwordMatches } from '@/lib/auth'
+import { endSession, passwordMatches, signInLocked, startSession } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
 import { isDate, weekStartFor } from '@/lib/dates'
 import type { Request } from '@/lib/types'
 
 export async function login(formData: FormData) {
-  const token = managerToken()
-  if (!token || !passwordMatches(String(formData.get('password') ?? ''))) {
+  const repo = getRepository()
+  if (await signInLocked(repo)) redirect('/login?error=Too+many+attempts.+Wait+15+minutes.')
+  if (!passwordMatches(String(formData.get('password') ?? ''))) {
+    await repo.recordFailedLogin()
     redirect('/login?error=Wrong+password')
   }
-  const jar = await cookies()
-  jar.set(MANAGER_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 30,
-  })
+  await startSession(repo)
   redirect('/manager')
+}
+
+export async function logout() {
+  await endSession()
+  redirect('/login')
 }
 
 // Staff send requests without signing in. The manager checks the name against the request.

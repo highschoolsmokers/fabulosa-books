@@ -190,6 +190,35 @@ export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Re
       ])
     },
 
+    async createSession(tokenHash, expiresAt) {
+      await sql`DELETE FROM manager_sessions WHERE expires_at < now()`
+      await sql`
+        INSERT INTO manager_sessions (token_hash, expires_at)
+        VALUES (${tokenHash}, to_timestamp(${expiresAt}::float8 / 1000.0))`
+    },
+
+    async findSession(tokenHash) {
+      const rows = (await sql`
+        SELECT (extract(epoch FROM expires_at) * 1000)::float8 AS expires_ms
+        FROM manager_sessions WHERE token_hash = ${tokenHash}`) as { expires_ms: number }[]
+      return rows[0] ? Number(rows[0].expires_ms) : null
+    },
+
+    async deleteSession(tokenHash) {
+      await sql`DELETE FROM manager_sessions WHERE token_hash = ${tokenHash}`
+    },
+
+    async recordFailedLogin() {
+      await sql`INSERT INTO login_attempts DEFAULT VALUES`
+    },
+
+    async countFailedLogins(since) {
+      const rows = (await sql`
+        SELECT COUNT(*)::int AS n FROM login_attempts
+        WHERE attempted_at > to_timestamp(${since}::float8 / 1000.0)`) as { n: number }[]
+      return rows[0].n
+    },
+
     async listSchedules(from, to) {
       const weeks = (await sql`SELECT week_start::text AS week_start FROM schedules WHERE week_start BETWEEN ${from} AND ${to} ORDER BY week_start`) as {
         week_start: string
