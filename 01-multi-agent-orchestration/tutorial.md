@@ -1,6 +1,6 @@
 # Building a Calendar Scheduler for Fabulosa Books
 
-### A ten-part tutorial: constraints in code, a fill that never breaks a rule, and a calendar the manager publishes. Next.js 16, AI SDK 7, Neon, and the AI Gateway.
+### A ten-part tutorial: constraints in code, a fill that never breaks a rule, and a calendar the manager publishes. Next.js 16, AI SDK 7, Neon, and AI Gateway.
 
 *Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro. The same tutorial is in [`html/`](../html/index.html), and the app it builds is in [`scheduling-agent/`](scheduling-agent/).*
 
