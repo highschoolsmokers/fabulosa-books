@@ -177,7 +177,7 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
         <div class="section-content">
           <p>This section writes the Neon store, which keeps data in a Postgres database. Each function sends SQL to the database, the language that databases understand. The deployed app uses this version.</p>
           <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
-          <p>Most functions send one SQL statement through the driver, and each one maps to a single table.</p>
+          <p>Most functions send one SQL statement through the driver, and most touch a single table. The getSchedule and saveSchedule functions touch two.</p>
           <div class="step">Create lib/db/neon.ts</div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
@@ -567,7 +567,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
         <h2>Signing in</h2>
         <div class="section-content">
           <p>The manager signs in once with the password. This section writes the sign-in code. The password is checked, the browser gets a random session token in a cookie, and the server keeps a record of that session. The section also covers sign-out and a limit on wrong guesses.</p>
-          <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and action checks the session before it runs. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
+          <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and manager action checks the session before it runs. Sign-out only clears the session. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
           <div class="step">Create lib/auth.ts</div>
 <pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
@@ -676,7 +676,7 @@ await sql.transaction([
 ])
 
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
-          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5, as Part 10 describes. Running it again adds only what is missing, so the manager's edits are kept.</p>
+          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5, as Part 10 describes. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
           <p>The output ends with the counts it loaded:</p>
 <pre><code class="language-plaintext">Staff: 8. Standing rules: 6. Holidays: 3.</code></pre>
@@ -750,6 +750,7 @@ describe('repository', () =&gt; {
     expect(await repo.countFailedLogins(Date.now() + 60_000)).toBe(0)
   })
 })</code></pre>
+<p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
           <p>Checkpoint: the summary ends with <code>Test Files  5 passed (5)</code> and <code>Tests  39 passed (39)</code>. Every test so far runs without a database.</p>
         </div>

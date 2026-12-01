@@ -254,6 +254,7 @@ describe('draftAnnouncement', () =&gt; {
     expect(JSON.stringify(calls[0].prompt)).toContain('Billy (covering for Dylan)')
   })
 })</code></pre>
+<p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
           <p>Checkpoint: the summary ends with <code>Test Files  7 passed (7)</code> and <code>Tests  43 passed (43)</code>.</p>
         </div>
@@ -400,6 +401,9 @@ git push -u origin main</code></pre>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Partial fills.</strong> Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.</li>
             <li><strong>Public open shifts.</strong> Staff see open shifts on the published page until the manager fills them.</li>
+            <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
+            <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
+            <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
             <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions.</li>
           </ol>
         </div>

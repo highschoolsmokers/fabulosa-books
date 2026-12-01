@@ -89,6 +89,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
             <li>Run <code>npm install</code> in the project folder.</li>
           </ol>
           <p>Checkpoint: <code>npm install</code> finishes without errors, and <code>package.json</code> is valid JSON.</p>
+          <p>This tutorial was built and tested with Node.js 22.18, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run <code>npm ls ai next vitest</code> and compare the versions with these.</p>
         </div>
       </div>
       <div class="section">
@@ -199,13 +200,13 @@ next-env.d.ts
           <div class="step">Create a Neon database</div>
           <ol>
             <li>Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>. The region can't change after you create the project. <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
-            <li>Open the project's Connect dialog and leave connection pooling on.</li>
+            <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them.</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
           <p>Use a new, empty database. Create the database in Neon, not through a Vercel integration.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.</p>
+          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.</p>
           <p>The pull overwrites <code>.env.local</code>. The pull also removes the <code>MANAGER_PASSWORD</code> line, because it writes only Vercel's Development variables. Add that line back in the next step.</p>
           <div class="step">Add the password back</div>
           <p>Open <code>.env.local</code> and add this line, with the password you chose:</p>

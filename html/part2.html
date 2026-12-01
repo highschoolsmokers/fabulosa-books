@@ -35,7 +35,7 @@
       <div class="section">
         <h2>What each piece does</h2>
         <div class="section-content">
-          <p>This section names the parts of the app and says what each one is responsible for. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow.</p>
+          <p>This section names the parts of the app and says what each one is responsible for. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. Three words recur. A sick report is the request a staff member sends. A sick call is the absence the manager approves. A cover is the person who takes a shift while someone is out.</p>
           <ul>
             <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.</li>

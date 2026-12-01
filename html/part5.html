@@ -250,7 +250,7 @@ export function validateSchedule(
         <h2>Test the rules</h2>
         <div class="section-content">
           <p>This section tests the rules against a fixture, which is a small schedule made for testing. Each test breaks one rule on purpose and checks that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.</p>
-          <p>The fixture week is a complete, legal schedule. Each test changes one shift and checks which rule fires.</p>
+          <p>The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.</p>
           <div class="step">Create tests/fixtures.ts</div>
 <pre><code class="language-ts" data-source="tests/fixtures.ts">import { addDays } from '@/lib/dates'
 import type { RuleContext } from '@/lib/rules'
@@ -408,6 +408,7 @@ describe('validateSchedule', () =&gt; {
     ])
   })
 })</code></pre>
+<p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
           <p>Checkpoint: the summary ends with <code>Test Files  2 passed (2)</code> and <code>Tests  20 passed (20)</code>. The dates tests from Part 4 still pass.</p>
         </div>

@@ -118,7 +118,7 @@ This app puts the first kind in code. Code gives the same answer every time, so 
 
 ### What each piece does
 
-This section names the parts of the app and says what each one is responsible for. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow.
+This section names the parts of the app and says what each one is responsible for. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. Three words recur. A sick report is the request a staff member sends. A sick call is the absence the manager approves. A cover is the person who takes a shift while someone is out.
 
 - **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.
@@ -235,6 +235,8 @@ The `db:setup` script runs a file that Part 8 creates. Save package.json now. Th
 1. Run `npm install` in the project folder.
 
 Checkpoint: `npm install` finishes without errors, and `package.json` is valid JSON.
+
+This tutorial was built and tested with Node.js 22.18, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run `npm ls ai next vitest` and compare the versions with these.
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -382,7 +384,7 @@ With a card on file, the gateway's free credit is available. [Vercel's pricing p
 **Create a Neon database**
 
 1. Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`. The region can't change after you create the project. [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
-2. Open the project's Connect dialog and leave connection pooling on.
+2. Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them.
 3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.
 
 Use a new, empty database. Create the database in Neon, not through a Vercel integration.
@@ -393,7 +395,7 @@ Use a new, empty database. Create the database in Neon, not through a Vercel int
 vercel env pull .env.local
 ```
 
-This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.
+This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.
 
 The pull overwrites `.env.local`. The pull also removes the `MANAGER_PASSWORD` line, because it writes only Vercel's Development variables. Add that line back in the next step.
 
@@ -714,6 +716,8 @@ describe('slots', () => {
 })
 ```
 
+Run the tests:
+
 ```bash
 npm test
 ```
@@ -960,7 +964,7 @@ The `complete` option controls the coverage rule. A finished week needs every sl
 
 This section tests the rules against a fixture, which is a small schedule made for testing. Each test breaks one rule on purpose and checks that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.
 
-The fixture week is a complete, legal schedule. Each test changes one shift and checks which rule fires.
+The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.
 
 **Create tests/fixtures.ts**
 
@@ -1128,6 +1132,8 @@ describe('validateSchedule', () => {
   })
 })
 ```
+
+Run the tests:
 
 ```bash
 npm test
@@ -1347,11 +1353,13 @@ describe('fill', () => {
 })
 ```
 
+Run the tests:
+
 ```bash
 npm test
 ```
 
-Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed (29)`. The fill places 21 people in the fixture week and 18 around Thanksgiving.
+Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed (29)`. The fill places 21 people in an empty week and 18 around Thanksgiving.
 
 ---
 
@@ -1361,7 +1369,7 @@ Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed
 
 Staff send requests for time off or a sick day, and the manager decides on each one. This section writes the request record and the form that creates it. The next section covers what happens when a request is approved.
 
-Staff send two kinds of request. Time off covers a range of dates. A sick report, the request a staff member sends, covers one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.
+Staff send two kinds of request. Time off covers a range of dates. A sick report applies to one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.
 
 A request must fall within one week, from Sunday to Saturday. That keeps each approval to a single schedule.
 
@@ -1472,6 +1480,8 @@ describe('approveSick', () => {
   })
 })
 ```
+
+Run the tests:
 
 ```bash
 npm test
@@ -1642,7 +1652,7 @@ This section writes the Neon store, which keeps data in a Postgres database. Eac
 
 The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
-Most functions send one SQL statement through the driver, and each one maps to a single table.
+Most functions send one SQL statement through the driver, and most touch a single table. The getSchedule and saveSchedule functions touch two.
 
 **Create lib/db/neon.ts**
 
@@ -2051,7 +2061,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 
 The manager signs in once with the password. This section writes the sign-in code. The password is checked, the browser gets a random session token in a cookie, and the server keeps a record of that session. The section also covers sign-out and a limit on wrong guesses.
 
-The manager signs in with the password from `.env.local`. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and action checks the session before it runs. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If `MANAGER_PASSWORD` is not set, nobody can sign in.
+The manager signs in with the password from `.env.local`. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and manager action checks the session before it runs. Sign-out only clears the session. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If `MANAGER_PASSWORD` is not set, nobody can sign in.
 
 **Create lib/auth.ts**
 
@@ -2169,7 +2179,7 @@ await sql.transaction([
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)
 ```
 
-Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5, as Part 10 describes. Running it again adds only what is missing, so the manager's edits are kept.
+Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5, as Part 10 describes. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.
 
 ```bash
 npm run db:setup
@@ -2254,6 +2264,8 @@ describe('repository', () => {
 })
 ```
 
+Run the tests:
+
 ```bash
 npm test
 ```
@@ -2268,7 +2280,7 @@ Checkpoint: the summary ends with `Test Files 5 passed (5)` and `Tests 39 passed
 
 The pages share a layout, a calendar grid and some Next.js concepts. This section explains those shared pieces and the Next.js terms the rest of the part uses, so the pages make sense when you read them.
 
-These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.
+These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.
 
 Next.js terms used below: a file that starts with `'use server'` exports functions that run on the server when a form posts to them. Passing one to a form's `action` attribute makes it a form action. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` arrives as a promise, so each page awaits it.
 
@@ -2833,7 +2845,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
 
 ### The manager pages
 
-The manager pages show the week grid. This section writes the week page, where the manager fills a week, edits its shifts and publishes it.
+The manager pages show the week grid. The review link on the week page opens a page that Part 10 builds, so it doesn't work until then. This section writes the week page, where the manager fills a week, edits its shifts and publishes it.
 
 The manager home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.
 
@@ -3218,11 +3230,11 @@ npm run dev
 ```
 
 1. Open `http://localhost:3000/login` and sign in with the password from `.env.local`.
-2. Open `http://localhost:3000/manager` and choose **This week**. Choose the **Fill** button, which shows how many shifts are open.
+2. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22. Choose the **Fill** button, which shows how many shifts are open.
 3. Submit a sick report at `http://localhost:3000/request` for someone scheduled on a day that week.
 4. Approve it on the requests page. The approval opens that person's shifts on that date on the week page.
 5. Choose **Fill** again. A cover for a sick day is marked "covering" the person who was out.
-6. Choose **Publish**. The week appears on the home page while it is within 28 days of today.
+6. Choose **Publish**. The week appears on the home page while it is within 28 days of today. If it doesn't, open `/published/2026-11-22` directly.
 
 Checkpoint: the week page shows no open shifts and the week is published. Without `DATABASE_URL`, a restart of the server resets the data.
 
@@ -3498,6 +3510,8 @@ describe('draftAnnouncement', () => {
 })
 ```
 
+Run the tests:
+
 ```bash
 npm test
 ```
@@ -3679,4 +3693,7 @@ The app is a working core, not a finished product. These gaps are the next work,
 12. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 13. **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.
 14. **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
-15. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions.
+15. **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
+16. **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
+17. **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
+18. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions.

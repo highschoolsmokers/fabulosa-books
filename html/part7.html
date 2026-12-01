@@ -28,7 +28,7 @@
         <h2>Requests</h2>
         <div class="section-content">
           <p>Staff send requests for time off or a sick day, and the manager decides on each one. This section writes the request record and the form that creates it. The next section covers what happens when a request is approved.</p>
-          <p>Staff send two kinds of request. Time off covers a range of dates. A sick report, the request a staff member sends, covers one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.</p>
+          <p>Staff send two kinds of request. Time off covers a range of dates. A sick report applies to one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.</p>
           <p>A request must fall within one week, from Sunday to Saturday. That keeps each approval to a single schedule.</p>
         </div>
       </div>
@@ -129,6 +129,7 @@ describe('approveSick', () =&gt; {
     expect(result.assignments.filter((a) =&gt; a.coveredFor === 'dylan')).toHaveLength(1)
   })
 })</code></pre>
+<p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
           <p>Checkpoint: the summary ends with <code>Test Files  4 passed (4)</code> and <code>Tests  32 passed (32)</code>.</p>
         </div>
