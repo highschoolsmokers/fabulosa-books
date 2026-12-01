@@ -10,8 +10,6 @@
 
 ### The store
 
-[ASSUMPTION: confirm the dates and events in this section with the store before publishing.]
-
 ![Fabulosa Books storefront in the Castro](../html/images/fabulosa-storefront.jpg)
 
 Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historical space a block away from the storefront of Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still sports obelisk-shaped door handles to this day.
