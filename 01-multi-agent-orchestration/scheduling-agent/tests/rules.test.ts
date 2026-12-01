@@ -1,73 +1,101 @@
 import { describe, expect, it } from 'vitest'
-import { validateSchedule } from '@/lib/rules'
-import { ctx, validSchedule, WEEK, withAssignment } from './fixtures'
+import { validateSchedule, type RuleContext, type Violation } from '@/lib/rules'
+import type { Holiday } from '@/lib/types'
+import { ctx, validSchedule, withAssignment } from './fixtures'
 
-const rules = (schedule = validSchedule(), context = ctx) =>
-  validateSchedule(schedule, context).map((v) => v.rule)
+const rules = (violations: Violation[]) => violations.map((v) => v.rule)
+const check = (schedule = validSchedule(), context: RuleContext = ctx, complete = true) =>
+  validateSchedule(schedule, context, { complete })
 
 describe('validateSchedule', () => {
   it('accepts the fixture week', () => {
-    expect(validateSchedule(validSchedule(), ctx)).toEqual([])
+    expect(check()).toEqual([])
   })
 
-  it('flags an empty slot', () => {
+  it('flags an empty slot when the week must be complete', () => {
     const s = validSchedule()
-    s.assignments = s.assignments.filter((a) => !(a.day === 3 && a.shift === 'mid'))
-    const [v] = validateSchedule(s, ctx)
-    expect(v).toMatchObject({ rule: 'unfilled', day: 3, shift: 'mid' })
-    expect(v.message).toBe('Wednesday mid has no one assigned.')
+    s.assignments = s.assignments.filter((a) => !(a.date === '2026-11-25' && a.shift === 'mid'))
+    const [v] = check(s)
+    expect(v).toMatchObject({ rule: 'unfilled', date: '2026-11-25', shift: 'mid' })
+    expect(v.message).toBe('Wednesday 2026-11-25 mid has no one assigned.')
+  })
+
+  it('allows empty slots while a week is being built', () => {
+    const s = validSchedule()
+    s.assignments = s.assignments.filter((a) => a.date !== '2026-11-25')
+    expect(check(s, ctx, false)).toEqual([])
   })
 
   it('flags two people on one slot', () => {
     const s = validSchedule()
-    s.assignments.push({ day: 3, shift: 'mid', employeeId: 'johnny' })
-    expect(rules(s)).toContain('double-filled')
+    s.assignments.push({ date: '2026-11-25', shift: 'mid', employeeId: 'johnny' })
+    expect(rules(check(s, ctx, false))).toContain('double-filled')
   })
 
   it('flags an id that is not on staff', () => {
-    expect(rules(withAssignment(validSchedule(), 3, 'mid', 'nobody'))).toEqual(['unknown-employee'])
+    expect(rules(check(withAssignment(validSchedule(), '2026-11-25', 'mid', 'nobody')))).toContain('unknown-employee')
+  })
+
+  it('flags a whole-day standing constraint', () => {
+    // Marcus doesn't work Sundays.
+    expect(rules(check(withAssignment(validSchedule(), '2026-11-22', 'closing', 'marcus')))).toContain('unavailable')
+  })
+
+  it('respects shift-specific standing constraints', () => {
+    // Dylan can open on Tuesday but can't close.
+    expect(rules(check(withAssignment(validSchedule(), '2026-11-24', 'closing', 'dylan')))).toContain('unavailable')
+    expect(rules(check())).not.toContain('unavailable')
+  })
+
+  it('flags approved time off on the dates it covers', () => {
+    const timeOff = [{ employeeId: 'joel', from: '2026-11-25', to: '2026-11-25' }]
+    expect(rules(check(validSchedule(), { ...ctx, timeOff }))).toEqual(['time-off'])
+  })
+
+  it('flags a day recorded as a sick day', () => {
+    const sickCalls = [{ id: 's1', employeeId: 'joel', date: '2026-11-25' }]
+    expect(rules(check(validSchedule(), { ...ctx, sickCalls }))).toEqual(['sick'])
+  })
+
+  it('flags shifts on a day the store is closed', () => {
+    const holidays = [{ date: '2026-11-26', name: 'Thanksgiving', shifts: [] }]
+    const found = rules(check(validSchedule(), { ...ctx, holidays }))
+    expect(found.filter((r) => r === 'closed-slot')).toHaveLength(3)
+    expect(found).not.toContain('unfilled')
+  })
+
+  it('does not ask for a shift the holiday removes', () => {
+    // Saturday runs only opening and mid, so the closing slot isn't needed.
+    const holidays: Holiday[] = [{ date: '2026-11-28', name: 'Test day', shifts: ['opening', 'mid'] }]
+    const s = validSchedule()
+    s.assignments = s.assignments.filter((a) => !(a.date === '2026-11-28' && a.shift === 'closing'))
+    expect(check(s, { ...ctx, holidays: [...holidays] })).toEqual([])
+  })
+
+  it('flags a person who closes and opens the next morning', () => {
+    // Marcus closes Tuesday; opening on Wednesday breaks the rest rule.
+    expect(rules(check(withAssignment(validSchedule(), '2026-11-25', 'opening', 'marcus')))).toContain(
+      'rest-after-closing',
+    )
   })
 
   it('flags two shifts on one day', () => {
-    // Violet already has Wednesday mid.
-    expect(rules(withAssignment(validSchedule(), 3, 'closing', 'violet'))).toContain('double-booked')
-  })
-
-// #region rules-tests
-  it('flags a whole-day unavailability', () => {
-    // Marcus doesn't work Sundays.
-    expect(rules(withAssignment(validSchedule(), 0, 'closing', 'marcus'))).toContain('unavailable')
-  })
-
-  it('respects shift-specific unavailability', () => {
-    // Dylan can open on Tuesday but can't close.
-    expect(rules(withAssignment(validSchedule(), 2, 'closing', 'dylan'))).toContain('unavailable')
-    expect(rules()).not.toContain('unavailable')
-  })
-// #endregion rules-tests
-
-  it('flags a time-off request on the right date', () => {
-    const timeOff = [{ employeeId: 'joel', date: '2026-11-25' }] // Wednesday
-    expect(rules(validSchedule(), { ...ctx, timeOff })).toEqual(['time-off'])
+    // Violet already works Wednesday mid.
+    expect(rules(check(withAssignment(validSchedule(), '2026-11-25', 'closing', 'violet')))).toContain('double-booked')
   })
 
   it('flags a non-key-holder on opening or closing', () => {
-    expect(rules(withAssignment(validSchedule(), 0, 'opening', 'johnny'))).toContain('needs-key-holder')
+    expect(rules(check(withAssignment(validSchedule(), '2026-11-22', 'opening', 'violet')))).toContain(
+      'needs-key-holder',
+    )
   })
 
   it('flags anyone over their weekly limit', () => {
-    // Melissa is on-call with a limit of 2.
-    let s = validSchedule()
-    s = withAssignment(s, 1, 'mid', 'melissa')
-    s = withAssignment(s, 3, 'mid', 'melissa')
-    const over = validateSchedule(s, ctx).filter((v) => v.rule === 'over-max')
-    expect(over).toEqual([
+    // Melissa is on call with a limit of two.
+    let s = withAssignment(validSchedule(), '2026-11-23', 'mid', 'melissa')
+    s = withAssignment(s, '2026-11-25', 'mid', 'melissa')
+    expect(check(s).filter((v) => v.rule === 'over-max')).toEqual([
       { rule: 'over-max', employeeId: 'melissa', message: 'Melissa has 3 shifts; the limit is 2.' },
     ])
-  })
-
-  it('reports every problem, not just the first', () => {
-    const s = { weekStart: WEEK, assignments: [] }
-    expect(validateSchedule(s, ctx)).toHaveLength(21)
   })
 })

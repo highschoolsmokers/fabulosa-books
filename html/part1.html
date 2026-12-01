@@ -37,7 +37,6 @@
           <p>The staff are the real crew, by first name. Their availability in the examples is made up; the store's hours and its scheduling problem are real.</p>
         </div>
       </div>
-
       <div class="section">
         <h2>A cat calendar on the wall</h2>
         <div class="section-content">
@@ -45,7 +44,24 @@
           <p>Writing the names in was the easy part. Alvin also had to keep in mind everything the calendar could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.</p>
         </div>
       </div>
-
+      <div class="section">
+        <h2>What you'll build</h2>
+        <div class="section-content">
+          <p>You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The calendar fills itself from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.</p>
+          <p>Staff send requests for time off and sick days. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. The calendar records each cover against the person they cover.</p>
+          <p>Nothing is published until every shift has one person and no rule is broken. Staff see the published week on a read-only page.</p>
+          <p>A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and nothing is sent without the manager.</p>
+          <p>The stack:</p>
+          <ul>
+            <li><strong>Next.js 16</strong> for the manager and staff pages, and for the server actions behind their forms.</li>
+            <li><strong>AI SDK 7</strong> for the two model jobs.</li>
+            <li><strong>Vercel AI Gateway</strong> for model access, with no provider key in the code.</li>
+            <li><strong>Neon</strong> for Postgres. Without a database, the app keeps its data in memory.</li>
+            <li><strong>Vitest</strong> for the tests of the rules, the fill, and the requests.</li>
+          </ul>
+          <p>Each code block that names a source file is copied from the finished app. A test fails if it stops matching. Shell commands and sample output are typed by hand.</p>
+        </div>
+      </div>
       <div class="section">
         <h2>Hours and shifts</h2>
         <div class="section-content">
@@ -65,7 +81,6 @@
           <p>That makes 21 shifts a week, and each one gets exactly one person.</p>
         </div>
       </div>
-
       <div class="section">
         <h2>The staff</h2>
         <div class="section-content">
@@ -89,38 +104,14 @@
           </div>
         </div>
       </div>
-
-      <div class="section">
-        <h2>What you'll build</h2>
-        <div class="section-content">
-          <p>You build a web app where Alvin can fill in the schedule for each week, based on availability. If someone calls in sick, the app works out who to contact to cover the shift. If staff want to trade or switch shifts, Alvin checks each swap in the chat before he approves it.</p>
-<p>Agents handle the parts that need judgment. The chat runs one scheduling agent with nine tools, and a fairness reviewer runs as a second agent. Each feature uses them as follows:</p>
-<ul>
-<li><strong>Filling a week.</strong> The scheduling agent reads the staff and their availability, proposes a schedule, reads back every rule the schedule breaks, and fixes it until it breaks none.</li>
-<li><strong>A sick call.</strong> The scheduling agent reads the availability for the open shift and proposes someone who can cover it.</li>
-<li><strong>A shift trade.</strong> The scheduling agent checks that the swap keeps every rule before it is proposed for approval.</li>
-</ul>
-<p>The fairness reviewer checks how the closings and weekend shifts fall across the week. Nothing saves until Alvin approves it in the chat.</p>
-          <p>The stack:</p>
-          <ul>
-            <li><strong>Next.js 16</strong> for the app and its one API route.</li>
-            <li><strong>AI SDK 7</strong> for the agent loop, the tools, and the chat UI.</li>
-            <li><strong>Vercel AI Gateway</strong> for model access, with no provider key in the code.</li>
-            <li><strong>Neon</strong> for Postgres.</li>
-            <li><strong>Vitest</strong> for the tests, including tests that drive the agent with a scripted model.</li>
-          </ul>
-          <p>Each code block that names a source file is copied from the finished app. A test fails if it stops matching. Shell commands and sample output are typed by hand.</p>
-        </div>
-      </div>
-
       <div class="section">
         <h2>What you need</h2>
         <div class="section-content">
           <ul>
             <li>Node.js 22.18 or later.</li>
-            <li>A Vercel account and team, for the AI Gateway and the Neon database.</li>
-            <li>A credit card on the Vercel team. Without one, every model call fails (see Part 3).</li>
-            <li>Some TypeScript and React. Parts 5 and 6 explain the agent and chat code. The other parts move faster.</li>
+            <li>A Vercel account and team, for the AI Gateway and, optionally, the Neon database.</li>
+            <li>A credit card on the Vercel team, for model calls (see Part 3).</li>
+            <li>Some TypeScript and React. Parts 9 and 10 explain the pages.</li>
           </ul>
         </div>
       </div>
@@ -128,7 +119,7 @@
     </main>
     <nav class="bottom-nav">
       <a href="index.html">&larr; Contents</a>
-      <a href="part2.html">Next: Designing an Agent &rarr;</a>
+      <a href="part2.html">Next &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

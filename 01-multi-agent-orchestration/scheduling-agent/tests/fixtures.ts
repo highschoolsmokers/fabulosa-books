@@ -1,40 +1,41 @@
+import { addDays } from '@/lib/dates'
 import type { RuleContext } from '@/lib/rules'
-import { STAFF, UNAVAILABILITY } from '@/lib/seed'
-import type { Assignment, Day, Schedule, ShiftType } from '@/lib/types'
+import { STAFF, STANDING } from '@/lib/seed'
+import type { Assignment, Schedule, ShiftType } from '@/lib/types'
 
-// The week of Sunday 2026-11-22. A legal schedule under the seed staff.
+// The week of Sunday 2026-11-22. No holidays here, so the week has 21 slots.
 export const WEEK = '2026-11-22'
 
-const grid: Record<Day, [string, string, string]> = {
-  //  opening  mid        closing
-  0: ['alvin', 'johnny', 'dylan'],
-  1: ['marcus', 'johnny', 'alvin'],
-  2: ['dylan', 'violet', 'marcus'],
-  3: ['joel', 'violet', 'dylan'],
-  4: ['alvin', 'violet', 'marcus'],
-  5: ['dylan', 'melissa', 'joel'],
-  6: ['alvin', 'violet', 'billy'],
-}
-
+// A complete, legal week under the seed staff. One row per day, Sunday first.
+const GRID: string[][] = [
+  ['alvin', 'johnny', 'dylan'], // Sun
+  ['marcus', 'johnny', 'alvin'], // Mon
+  ['dylan', 'violet', 'marcus'], // Tue
+  ['joel', 'violet', 'dylan'], // Wed
+  ['alvin', 'violet', 'marcus'], // Thu
+  ['dylan', 'melissa', 'joel'], // Fri
+  ['alvin', 'violet', 'billy'], // Sat
+]
 const SHIFTS: ShiftType[] = ['opening', 'mid', 'closing']
 
 export function validSchedule(): Schedule {
-  const assignments: Assignment[] = []
-  for (const [day, ids] of Object.entries(grid)) {
-    ids.forEach((employeeId, i) => {
-      assignments.push({ day: Number(day) as Day, shift: SHIFTS[i], employeeId })
-    })
-  }
-  return { weekStart: WEEK, assignments }
+  const assignments: Assignment[] = GRID.flatMap((ids, i) =>
+    ids.map((employeeId, s) => ({ date: addDays(WEEK, i), shift: SHIFTS[s], employeeId })),
+  )
+  return { weekStart: WEEK, status: 'draft', assignments }
 }
 
-export function withAssignment(schedule: Schedule, day: Day, shift: ShiftType, employeeId: string): Schedule {
+export function withAssignment(schedule: Schedule, date: string, shift: ShiftType, employeeId: string): Schedule {
   return {
     ...schedule,
-    assignments: schedule.assignments.map((a) =>
-      a.day === day && a.shift === shift ? { ...a, employeeId } : a,
-    ),
+    assignments: schedule.assignments.map((a) => (a.date === date && a.shift === shift ? { ...a, employeeId } : a)),
   }
 }
 
-export const ctx: RuleContext = { staff: STAFF, unavailability: UNAVAILABILITY, timeOff: [] }
+export const ctx: RuleContext = {
+  staff: STAFF,
+  standing: STANDING,
+  timeOff: [],
+  sickCalls: [],
+  holidays: [],
+}

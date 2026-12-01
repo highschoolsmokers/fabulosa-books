@@ -1,7 +1,6 @@
 import { STORE_TIME_ZONE } from './store'
 import type { Day } from './types'
 
-// #region dates
 // Dates are plain YYYY-MM-DD strings. Arithmetic happens in UTC so the
 // server's own time zone never shifts a date by a day.
 
@@ -24,6 +23,10 @@ function fromUTC(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
 
+export function isDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && fromUTC(toUTC(value)) === value
+}
+
 export function addDays(date: string, days: number): string {
   const d = toUTC(date)
   d.setUTCDate(d.getUTCDate() + days)
@@ -40,6 +43,9 @@ export function weekStartFor(date: string): string {
 }
 
 export function isWeekStart(date: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) && dayOfWeek(date) === 0
+  return isDate(date) && dayOfWeek(date) === 0
 }
-// #endregion dates
+
+export function weekDates(weekStart: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i))
+}

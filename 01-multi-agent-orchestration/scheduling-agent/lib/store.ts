@@ -12,18 +12,11 @@ export const DAY_NAMES = [
   'Saturday',
 ] as const
 
-export const DAYS: Day[] = [0, 1, 2, 3, 4, 5, 6]
 export const SHIFT_TYPES: ShiftType[] = ['opening', 'mid', 'closing']
 
-// #region shifts
 // Store hours: 10–8 Sunday through Thursday, 10–9 Friday, 10–10 Saturday.
 // Every shift is six hours. Closing ends when the store closes.
-export interface ShiftTimes {
-  start: number // hour, 24-hour clock
-  end: number
-}
-
-export function shiftTimes(day: Day, shift: ShiftType): ShiftTimes {
+export function shiftTimes(day: Day, shift: ShiftType): { start: number; end: number } {
   switch (shift) {
     case 'opening':
       return { start: 10, end: 16 }
@@ -40,10 +33,14 @@ export function shiftTimes(day: Day, shift: ShiftType): ShiftTimes {
 export function needsKeyHolder(shift: ShiftType): boolean {
   return shift !== 'mid'
 }
-// #endregion shifts
 
 export function formatHour(hour: number): string {
   const suffix = hour >= 12 ? 'pm' : 'am'
   const h = hour % 12 === 0 ? 12 : hour % 12
   return `${h}${suffix}`
+}
+
+export function shiftHours(day: Day, shift: ShiftType): string {
+  const t = shiftTimes(day, shift)
+  return `${formatHour(t.start)}–${formatHour(t.end)}`
 }

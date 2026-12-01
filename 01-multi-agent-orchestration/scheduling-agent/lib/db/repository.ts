@@ -1,49 +1,107 @@
-import type { Employee, Schedule, TimeOff, Unavailability } from '../types'
+import type { Day, Employee, Holiday, Request, Schedule, SickCall, StandingRule, TimeOff } from '../types'
 
-// #region repository
-// The agent's tools talk to this interface, never to Postgres directly.
-// Tests and evals use the in-memory version; the app uses Neon.
+// The app reaches storage only through this interface. Tests use the in-memory version; the app uses Neon.
 export interface Repository {
   listStaff(): Promise<Employee[]>
-  listUnavailability(): Promise<Unavailability[]>
+  saveEmployee(employee: Employee): Promise<void>
+  listStanding(): Promise<StandingRule[]>
+  addStanding(rule: StandingRule): Promise<void>
+  removeStanding(employeeId: string, day: Day): Promise<void>
+  listHolidays(from: string, to: string): Promise<Holiday[]>
+  saveHoliday(holiday: Holiday): Promise<void>
+  deleteHoliday(date: string): Promise<void>
   listTimeOff(from: string, to: string): Promise<TimeOff[]>
+  addTimeOff(timeOff: TimeOff): Promise<void>
+  listSickCalls(from: string, to: string): Promise<SickCall[]>
+  addSickCall(sickCall: SickCall): Promise<void>
+  listRequests(status?: Request['status']): Promise<Request[]>
+  getRequest(id: string): Promise<Request | null>
+  saveRequest(request: Request): Promise<void>
   getSchedule(weekStart: string): Promise<Schedule | null>
-  listSchedulesBefore(weekStart: string, count: number): Promise<Schedule[]>
   saveSchedule(schedule: Schedule): Promise<void>
+  listSchedules(from: string, to: string): Promise<Schedule[]>
 }
-// #endregion repository
 
-export function createMemoryRepository(seed: {
+export interface Seed {
   staff: Employee[]
-  unavailability?: Unavailability[]
-  timeOff?: TimeOff[]
-  schedules?: Schedule[]
-}): Repository & { saved: Schedule[] } {
+  standing: StandingRule[]
+  holidays: Holiday[]
+  timeOff: TimeOff[]
+  sickCalls: SickCall[]
+  requests: Request[]
+  schedules: Schedule[]
+}
+
+function overlaps(from: string, to: string, start: string, end: string): boolean {
+  return start <= to && end >= from
+}
+
+export function createMemoryRepository(seed: Partial<Seed> = {}): Repository & { saved: Schedule[] } {
+  const staff = new Map((seed.staff ?? []).map((e) => [e.id, e]))
+  let standing = [...(seed.standing ?? [])]
+  const holidays = new Map((seed.holidays ?? []).map((h) => [h.date, h]))
+  const timeOff = [...(seed.timeOff ?? [])]
+  const sickCalls = [...(seed.sickCalls ?? [])]
+  const requests = new Map((seed.requests ?? []).map((r) => [r.id, r]))
   const schedules = new Map((seed.schedules ?? []).map((s) => [s.weekStart, s]))
   const saved: Schedule[] = []
+
   return {
     saved,
     async listStaff() {
-      return seed.staff
+      return [...staff.values()]
     },
-    async listUnavailability() {
-      return seed.unavailability ?? []
+    async saveEmployee(employee) {
+      staff.set(employee.id, employee)
+    },
+    async listStanding() {
+      return standing
+    },
+    async addStanding(rule) {
+      standing = [...standing, rule]
+    },
+    async removeStanding(employeeId, day) {
+      standing = standing.filter((r) => !(r.employeeId === employeeId && r.day === day))
+    },
+    async listHolidays(from, to) {
+      return [...holidays.values()].filter((h) => h.date >= from && h.date <= to)
+    },
+    async saveHoliday(holiday) {
+      holidays.set(holiday.date, holiday)
+    },
+    async deleteHoliday(date) {
+      holidays.delete(date)
     },
     async listTimeOff(from, to) {
-      return (seed.timeOff ?? []).filter((t) => t.date >= from && t.date <= to)
+      return timeOff.filter((t) => overlaps(from, to, t.from, t.to))
+    },
+    async addTimeOff(entry) {
+      timeOff.push(entry)
+    },
+    async listSickCalls(from, to) {
+      return sickCalls.filter((s) => s.date >= from && s.date <= to)
+    },
+    async addSickCall(entry) {
+      sickCalls.push(entry)
+    },
+    async listRequests(status) {
+      return [...requests.values()].filter((r) => !status || r.status === status).sort((a, b) => a.from.localeCompare(b.from))
+    },
+    async getRequest(id) {
+      return requests.get(id) ?? null
+    },
+    async saveRequest(request) {
+      requests.set(request.id, request)
     },
     async getSchedule(weekStart) {
       return schedules.get(weekStart) ?? null
     },
-    async listSchedulesBefore(weekStart, count) {
-      return [...schedules.values()]
-        .filter((s) => s.weekStart < weekStart)
-        .sort((a, b) => b.weekStart.localeCompare(a.weekStart))
-        .slice(0, count)
-    },
     async saveSchedule(schedule) {
       schedules.set(schedule.weekStart, schedule)
       saved.push(schedule)
+    },
+    async listSchedules(from, to) {
+      return [...schedules.values()].filter((s) => s.weekStart >= from && s.weekStart <= to)
     },
   }
 }

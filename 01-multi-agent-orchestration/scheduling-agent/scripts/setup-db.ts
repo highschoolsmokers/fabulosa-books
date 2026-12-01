@@ -1,8 +1,8 @@
-// Create the tables and load the staff.
+// Create the tables and load the staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
-import { STAFF, UNAVAILABILITY } from '../lib/seed.ts'
+import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
 
 const url = process.env.DATABASE_URL
 if (!url) {
@@ -19,18 +19,23 @@ for (const statement of schema.split(';').map((s) => s.replace(/--.*$/gm, '').tr
 await sql.transaction([
   ...STAFF.map(
     (e) => sql`
-      INSERT INTO employees (id, name, kind, key_holder, max_shifts_per_week)
+      INSERT INTO employees (id, name, kind, key_holder, max_shifts)
       VALUES (${e.id}, ${e.name}, ${e.kind}, ${e.keyHolder}, ${e.maxShiftsPerWeek})
       ON CONFLICT (id) DO UPDATE SET
         name = EXCLUDED.name, kind = EXCLUDED.kind,
-        key_holder = EXCLUDED.key_holder, max_shifts_per_week = EXCLUDED.max_shifts_per_week`,
+        key_holder = EXCLUDED.key_holder, max_shifts = EXCLUDED.max_shifts`,
   ),
-  sql`DELETE FROM unavailability`,
-  ...UNAVAILABILITY.map(
-    (u) => sql`
-      INSERT INTO unavailability (employee_id, day, shifts)
-      VALUES (${u.employeeId}, ${u.day}, ${u.shifts ?? null})`,
+  sql`DELETE FROM standing_rules`,
+  ...STANDING.map(
+    (r) => sql`
+      INSERT INTO standing_rules (employee_id, weekday, shifts)
+      VALUES (${r.employeeId}, ${r.day}, ${r.shifts ?? null})`,
+  ),
+  ...HOLIDAYS.map(
+    (h) => sql`
+      INSERT INTO holidays (date, name, shifts) VALUES (${h.date}, ${h.name}, ${h.shifts})
+      ON CONFLICT (date) DO UPDATE SET name = EXCLUDED.name, shifts = EXCLUDED.shifts`,
   ),
 ])
 
-console.log(`Loaded ${STAFF.length} employees and ${UNAVAILABILITY.length} standing constraints.`)
+console.log(`Loaded ${STAFF.length} employees, ${STANDING.length} standing rules, and ${HOLIDAYS.length} holidays.`)

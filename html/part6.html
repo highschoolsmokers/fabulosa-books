@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 6: Writing Safely</title>
+  <title>Part 6: Filling the Calendar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,440 +16,190 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part5.html">&larr; Previous</a>
-      <a href="part7.html">Next &rarr;</a>
+      <a href="part7.html">Next: Requests, Sick Days, and Cover &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 6</div>
-      <h1>Writing Safely</h1>
+      <h1>Filling the Calendar</h1>
     </header>
     <main id="main">
 
       <div class="section">
-        <h2>Three checks before a write</h2>
+        <h2>How the fill places people</h2>
         <div class="section-content">
-          <p>The agent can read anything. Only one tool writes to the database: <code>saveSchedule</code>. A week passes three checks before it saves:</p>
-          <ol>
-            <li><strong>A dry run.</strong> <code>proposeSchedule</code> runs the rules and returns the violations. It never writes.</li>
-            <li><strong>A person.</strong> <code>saveSchedule</code> needs Alvin's approval. The loop pauses, the chat shows the week, and the tool runs only if Alvin clicks Save.</li>
-            <li><strong>A second check at write time.</strong> <code>saveSchedule</code> runs the rules again on the input it receives. The earlier dry run doesn't cover the week the model sends now, and someone may have asked for a day off in between.</li>
-          </ol>
+          <p>The fill places one person on one slot at a time. It starts with the slot that has the fewest legal candidates, so the hard slots get filled while there is still room. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.</p>
+          <p>Every try goes through <code>validateSchedule</code> with <code>complete: false</code>. The fill asks the same rules the checker uses, so it cannot place someone the checker would reject.</p>
+          <p>When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. If it can't fill the week, it places what it can and reports the rest as unfilled. It never breaks a rule to fill a slot.</p>
+          <p>The fill is deterministic. The same inputs give the same week, so the tests can check exact results.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>The write tools</h2>
+        <h2>The fill</h2>
         <div class="section-content">
-          <div class="step">Add the write tools to lib/agents/tools.ts</div>
-<pre><code class="language-ts" data-source="lib/agents/tools.ts#write-tools">export function createWriteTools(repo: Repository) {
+          <div class="step">Create lib/fill.ts</div>
+<pre><code class="language-ts" data-source="lib/fill.ts">import { sameSlot, slotsForWeek } from './calendar'
+import { validateSchedule, type RuleContext } from './rules'
+import { SHIFT_TYPES } from './store'
+import type { Assignment, Employee, Slot } from './types'
+
+export interface FillResult {
+  assignments: Assignment[]
+  unfilled: Slot[]
+}
+
+// The search gives up after this many steps and places what it can instead.
+const SEARCH_LIMIT = 5000
+
+function legal(weekStart: string, assignments: Assignment[], ctx: RuleContext): boolean {
+  return validateSchedule({ weekStart, status: 'draft', assignments }, ctx, { complete: false }).length === 0
+}
+
+// Who can take `slot`, least-loaded first, then fewest closings, then name.
+// The same rules judge every candidate, so the fill can't break a rule the checker enforces.
+export function candidatesFor(slot: Slot, assignments: Assignment[], weekStart: string, ctx: RuleContext): Employee[] {
+  const load = (id: string) =&gt; assignments.filter((a) =&gt; a.employeeId === id).length
+  const closings = (id: string) =&gt; assignments.filter((a) =&gt; a.employeeId === id &amp;&amp; a.shift === 'closing').length
+  return ctx.staff
+    .filter((e) =&gt; legal(weekStart, [...assignments, { ...slot, employeeId: e.id }], ctx))
+    .sort((a, b) =&gt; load(a.id) - load(b.id) || closings(a.id) - closings(b.id) || a.name.localeCompare(b.name))
+}
+
+// A new assignment in a slot that a recorded absence opened is a cover for that person.
+function markCover(a: Assignment, ctx: RuleContext): Assignment {
+  const absent = ctx.sickCalls.find((s) =&gt; s.date === a.date &amp;&amp; s.shift === a.shift)
+  return absent ? { ...a, coveredFor: absent.employeeId } : a
+}
+
+// Fill the open slots, keeping `base` as it is. Deterministic: the same inputs give the same week.
+export function fill(base: Assignment[], weekStart: string, ctx: RuleContext, slots?: Slot[]): FillResult {
+  const result = fillSlots(base, weekStart, ctx, slots)
+  const isNew = (a: Assignment) =&gt; !base.some((b) =&gt; sameSlot(b, a))
   return {
-    // Dry run. Returns the violations so the agent can fix them and try again.
-    proposeSchedule: tool({
-      description:
-        'Check a full week against the store rules without saving it. ' +
-        'Returns every violation. Fix them and propose again until the list is empty.',
-      inputSchema: scheduleInput,
-      execute: async (input) =&gt; {
-        const schedule = toSchedule(input)
-        const violations = validateSchedule(schedule, await ruleContext(repo, schedule.weekStart))
-        return { valid: violations.length === 0, violations }
-      },
-    }),
-
-    // The only tool that writes. The agent config requires a person to approve
-    // each call, and the tool validates again before it writes: the model's
-    // earlier dry run proves nothing about the input it sends now.
-    saveSchedule: tool({
-      description:
-        'Save a week that proposeSchedule has already accepted. ' +
-        'The store manager must approve the save.',
-      inputSchema: scheduleInput,
-      execute: async (input) =&gt; {
-        const schedule = toSchedule(input)
-        const violations = validateSchedule(schedule, await ruleContext(repo, schedule.weekStart))
-        if (violations.length &gt; 0) {
-          return { saved: false as const, violations }
-        }
-        await repo.saveSchedule(schedule)
-        return { saved: true as const, weekStart: schedule.weekStart }
-      },
-    }),
+    assignments: result.assignments.map((a) =&gt; (isNew(a) ? markCover(a, ctx) : a)),
+    unfilled: result.unfilled,
   }
+}
+
+function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slots?: Slot[]): FillResult {
+  const open = (slots ?? slotsForWeek(weekStart, ctx.holidays)).filter((s) =&gt; !base.some((a) =&gt; sameSlot(a, s)))
+
+  // The most constrained slot goes first: the one with the fewest candidates.
+  const ordered = open
+    .map((slot) =&gt; ({ slot, options: candidatesFor(slot, base, weekStart, ctx).length }))
+    .sort(
+      (a, b) =&gt;
+        a.options - b.options ||
+        a.slot.date.localeCompare(b.slot.date) ||
+        SHIFT_TYPES.indexOf(a.slot.shift) - SHIFT_TYPES.indexOf(b.slot.shift),
+    )
+    .map((x) =&gt; x.slot)
+
+  // Depth-first search with backtracking, so a full week is found when one exists.
+  const current = [...base]
+  let budget = SEARCH_LIMIT
+  const search = (i: number): boolean =&gt; {
+    if (i === ordered.length) return true
+    if (budget-- &lt;= 0) return false
+    const slot = ordered[i]
+    for (const e of candidatesFor(slot, current, weekStart, ctx)) {
+      current.push({ ...slot, employeeId: e.id })
+      if (search(i + 1)) return true
+      current.pop()
+    }
+    return false
+  }
+  if (search(0)) return { assignments: current, unfilled: [] }
+
+  // No full fill within the limit: place what can be placed, one slot at a time.
+  const placed = [...base]
+  const unfilled: Slot[] = []
+  for (const slot of ordered) {
+    const [pick] = candidatesFor(slot, placed, weekStart, ctx)
+    if (pick) placed.push({ ...slot, employeeId: pick.id })
+    else unfilled.push(slot)
+  }
+  return { assignments: placed, unfilled }
 }</code></pre>
-          <p>Both tools take the same input, and both return violations instead of throwing. An error message from a thrown exception reaches the model too, but a structured result tells it exactly what to fix.</p>
-          <p>The approval itself is one line in <code>scheduler.ts</code> from Part 5:</p>
-<pre><code class="language-ts" data-source="lib/agents/scheduler.ts#approval">// A person approves every write. The other tools run on their own.
-toolApproval: { saveSchedule: 'user-approval' },</code></pre>
-          <p>The setting lives on the agent, not the tool. A different agent could reuse <code>saveSchedule</code> with its own approval policy.</p>
-          <div class="step">Put the write tools back in scheduler.ts</div>
-          <p>Part 5 had you delete <code>createWriteTools</code> from the import from <code>./tools</code>, and its spread line. Add both back: import <code>createWriteTools</code> alongside <code>createReadTools</code>, and add <code>...createWriteTools(repo),</code> after <code>...createReadTools(repo),</code> in the tools.</p>
+          <p>A new assignment in a slot that a recorded sick call opened is marked as a cover. The <code>markCover</code> function reads the sick calls, so the calendar can say who each cover is for. Part 7 explains where those sick calls come from.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>Test the gate</h2>
+        <h2>Test the fill</h2>
         <div class="section-content">
-          <div class="step">Read the approval test</div>
-          <p>The approval test in <code>tests/agent.test.ts</code>, from Part 5, scripts a model that calls <code>saveSchedule</code> with a legal week. The run ends with an approval request, and the repository's <code>saved</code> list is still empty.</p>
-          <div class="step">Create tests/tools.test.ts</div>
-          <p>These tests call the tools directly, the way <code>saveSchedule</code> runs after Alvin approves. The <code>run</code> helper unwraps a tool's result; a tool may stream its output, and these don't.</p>
-<pre><code class="language-ts" data-source="tests/tools.test.ts">import type { ToolExecutionOptions } from 'ai'
-import { describe, expect, it } from 'vitest'
-import { createReadTools, createWriteTools } from '@/lib/agents/tools'
-import { createMemoryRepository } from '@/lib/db/repository'
-import { STAFF, UNAVAILABILITY } from '@/lib/seed'
-import { validSchedule, WEEK, withAssignment } from './fixtures'
+          <div class="step">Create tests/fill.test.ts</div>
+<pre><code class="language-ts" data-source="tests/fill.test.ts">import { describe, expect, it } from 'vitest'
+import { candidatesFor, fill } from '@/lib/fill'
+import { validateSchedule } from '@/lib/rules'
+import { HOLIDAYS, STAFF, STANDING } from '@/lib/seed'
+import { ctx, validSchedule, WEEK } from './fixtures'
 
-const opts = { toolCallId: 't1', messages: [] } as unknown as ToolExecutionOptions&lt;never&gt;
+const legal = (assignments: ReturnType&lt;typeof fill&gt;['assignments'], context = ctx) =&gt;
+  validateSchedule({ weekStart: WEEK, status: 'draft', assignments }, context)
 
-// Call a tool's execute function directly. These tools return plain values, not streams.
-async function run&lt;I, O&gt;(t: { execute?: (input: I, o: typeof opts) =&gt; O | PromiseLike&lt;O&gt; | AsyncIterable&lt;O&gt; }, input: I): Promise&lt;O&gt; {
-  const out = await t.execute?.(input, opts)
-  if (out === undefined || (typeof out === 'object' &amp;&amp; out !== null &amp;&amp; Symbol.asyncIterator in out)) {
-    throw new Error('expected a plain result')
-  }
-  return out as O
-}
-
-function setup(timeOff = [] as { employeeId: string; date: string }[]) {
-  const repo = createMemoryRepository({ staff: STAFF, unavailability: UNAVAILABILITY, timeOff })
-  return { repo, ...createReadTools(repo), ...createWriteTools(repo) }
-}
-
-describe('saveSchedule', () =&gt; {
-  it('writes a valid week', async () =&gt; {
-    const { repo, saveSchedule } = setup()
-    const result = await run(saveSchedule, validSchedule())
-    expect(result).toEqual({ saved: true, weekStart: WEEK })
-    expect(repo.saved).toHaveLength(1)
+describe('fill', () =&gt; {
+  it('fills an empty week with a complete, legal schedule', () =&gt; {
+    const result = fill([], WEEK, ctx)
+    expect(result.unfilled).toEqual([])
+    expect(result.assignments).toHaveLength(21)
+    expect(legal(result.assignments)).toEqual([])
   })
 
-  it('refuses an invalid week even after approval', async () =&gt; {
-    const { repo, saveSchedule } = setup()
-    const bad = withAssignment(validSchedule(), 0, 'opening', 'violet') // not a key holder
-    const result = await run(saveSchedule, bad)
-    expect(result).toMatchObject({ saved: false, violations: [{ rule: 'needs-key-holder' }] })
-    expect(repo.saved).toEqual([])
+  it('gives the same week for the same inputs', () =&gt; {
+    expect(fill([], WEEK, ctx)).toEqual(fill([], WEEK, ctx))
   })
 
-  it('checks time off recorded after the proposal', async () =&gt; {
-    // Joel asks for Wednesday off between the dry run and the save.
-    const { saveSchedule } = setup([{ employeeId: 'joel', date: '2026-11-25' }])
-    const result = await run(saveSchedule, validSchedule())
-    expect(result).toMatchObject({ saved: false, violations: [{ rule: 'time-off' }] })
+  it('keeps the assignments it is given', () =&gt; {
+    const base = validSchedule().assignments.slice(0, 5)
+    expect(fill(base, WEEK, ctx).assignments.slice(0, 5)).toEqual(base)
   })
-})
 
-describe('getAvailability', () =&gt; {
-  it('returns only time off inside the week', async () =&gt; {
-    const { getAvailability } = setup([
-      { employeeId: 'joel', date: '2026-11-25' },
-      { employeeId: 'alvin', date: '2026-12-02' },
-    ])
-    const result = await run(getAvailability, { weekStart: WEEK })
-    expect(result.timeOff).toEqual([{ employeeId: 'joel', date: '2026-11-25' }])
-    expect(result.standing).toContainEqual({ employeeId: 'marcus', day: 'Sunday', shifts: 'all day' })
+  it('fills around a holiday and leaves its closed shifts out', () =&gt; {
+    const holidayCtx = { ...ctx, holidays: HOLIDAYS }
+    const { assignments, unfilled } = fill([], WEEK, holidayCtx)
+    expect(unfilled).toEqual([])
+    expect(assignments).toHaveLength(18) // Thanksgiving has no shifts
+    expect(legal(assignments, holidayCtx)).toEqual([])
+  })
+
+  it('reports the slots it cannot fill instead of breaking a rule', () =&gt; {
+    // Everyone is off on Monday.
+    const standing = [...STANDING, ...STAFF.map((e) =&gt; ({ employeeId: e.id, day: 1 as const }))]
+    const context = { ...ctx, standing }
+    const result = fill([], WEEK, context)
+    expect(result.unfilled.map((s) =&gt; s.date)).toEqual(['2026-11-23', '2026-11-23', '2026-11-23'])
+    expect(validateSchedule({ weekStart: WEEK, status: 'draft', assignments: result.assignments }, context, { complete: false })).toEqual([])
+  })
+
+  it('lists cover candidates least-loaded first, leaving out the person who is out and the rest rule', () =&gt; {
+    // Dylan is sick on Wednesday closing.
+    const sickCtx = { ...ctx, sickCalls: [{ id: 's1', employeeId: 'dylan', date: '2026-11-25' }] }
+    const base = validSchedule().assignments.filter((a) =&gt; !(a.date === '2026-11-25' &amp;&amp; a.shift === 'closing'))
+    const ids = candidatesFor({ date: '2026-11-25', shift: 'closing' }, base, WEEK, sickCtx).map((e) =&gt; e.id)
+    // Alvin is out: he opens Thursday, so he can't close Wednesday.
+    expect(ids).toEqual(['billy', 'marcus'])
+  })
+
+  it('covers a sick shift and records who it covers', () =&gt; {
+    const sickCtx = { ...ctx, sickCalls: [{ id: 's1', employeeId: 'dylan', date: '2026-11-25', shift: 'closing' as const }] }
+    const base = validSchedule().assignments.filter((a) =&gt; !(a.date === '2026-11-25' &amp;&amp; a.shift === 'closing'))
+    const result = fill(base, WEEK, sickCtx)
+    expect(result.unfilled).toEqual([])
+    expect(result.assignments.find((a) =&gt; a.date === '2026-11-25' &amp;&amp; a.shift === 'closing')).toMatchObject({
+      employeeId: 'billy',
+      coveredFor: 'dylan',
+    })
+    expect(legal(result.assignments, sickCtx)).toEqual([])
   })
 })</code></pre>
-          <p>The third test covers the write-time check. The week passes its dry run. Then Joel asks for Wednesday off, and the save refuses.</p>
-          <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures except the fairness summary test. It passes after Part 7.</p>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2>The chat</h2>
-        <div class="section-content">
-          <div class="step">Create components/Chat.tsx</div>
-<pre><code class="language-tsx" data-source="components/Chat.tsx">'use client'
-
-import { useChat } from '@ai-sdk/react'
-import { lastAssistantMessageIsCompleteWithApprovalResponses } from 'ai'
-import { useState } from 'react'
-import type { SchedulerUIMessage } from '@/lib/agents/scheduler'
-import { WeekTable } from './WeekTable'
-
-export function Chat() {
-  const [input, setInput] = useState('')
-  const { messages, sendMessage, addToolApprovalResponse, status } = useChat&lt;SchedulerUIMessage&gt;({
-    // After the manager approves or rejects a save, send the answer back
-    // to the agent so it can finish the turn.
-    sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses,
-  })
-  const busy = status === 'submitted' || status === 'streaming'
-
-  return (
-    &lt;&gt;
-      &lt;div className="messages"&gt;
-        {messages.map((message) =&gt; (
-          &lt;div key={message.id} className="message" data-role={message.role}&gt;
-            {message.parts.map((part, i) =&gt; {
-              const key = `${message.id}-${i}`
-              switch (part.type) {
-                case 'text':
-                  return &lt;p key={key}&gt;{part.text}&lt;/p&gt;
-
-                case 'tool-saveSchedule':
-                  if (part.state === 'approval-requested') {
-                    return (
-                      &lt;div key={key} className="approval"&gt;
-                        &lt;p&gt;Save this schedule for the week of {part.input.weekStart}?&lt;/p&gt;
-                        &lt;WeekTable assignments={part.input.assignments} /&gt;
-                        &lt;button
-                          type="button"
-                          onClick={() =&gt; addToolApprovalResponse({ id: part.approval.id, approved: true })}
-                        &gt;
-                          Save
-                        &lt;/button&gt;
-                        &lt;button
-                          type="button"
-                          onClick={() =&gt; addToolApprovalResponse({ id: part.approval.id, approved: false })}
-                        &gt;
-                          Not yet
-                        &lt;/button&gt;
-                      &lt;/div&gt;
-                    )
-                  }
-                  if (part.state === 'output-available') {
-                    return (
-                      &lt;p key={key} className="tool"&gt;
-                        {part.output.saved ? 'Saved.' : 'Not saved: the week broke a rule.'}
-                      &lt;/p&gt;
-                    )
-                  }
-                  if (part.state === 'output-denied') {
-                    return &lt;p key={key} className="tool"&gt;Save declined.&lt;/p&gt;
-                  }
-                  return null
-
-                case 'tool-proposeSchedule':
-                  return part.state === 'output-available' ? (
-                    &lt;p key={key} className="tool"&gt;
-                      {part.output.valid
-                        ? 'Checked the week: no rule violations.'
-                        : `Checked the week: ${part.output.violations.length} violations to fix.`}
-                    &lt;/p&gt;
-                  ) : null
-
-                default:
-                  return null
-              }
-            })}
-          &lt;/div&gt;
-        ))}
-      &lt;/div&gt;
-
-      &lt;form
-        onSubmit={(e) =&gt; {
-          e.preventDefault()
-          if (!input.trim() || busy) return
-          sendMessage({ text: input })
-          setInput('')
-        }}
-      &gt;
-        &lt;input
-          value={input}
-          onChange={(e) =&gt; setInput(e.target.value)}
-          placeholder="Schedule next week"
-          aria-label="Message"
-        /&gt;
-        &lt;button type="submit" disabled={busy}&gt;
-          Send
-        &lt;/button&gt;
-      &lt;/form&gt;
-    &lt;/&gt;
-  )
-}</code></pre>
-          <p>Each message arrives as a list of parts: text, and one part per tool call. A tool part's <code>type</code> is <code>tool-</code> plus the tool's name. Its <code>state</code> moves from <code>input-streaming</code> to <code>output-available</code>. A call that needs approval stops at <code>approval-requested</code>.</p>
-          <p>The component draws an approval card for that state. <code>addToolApprovalResponse</code> records the answer. <code>sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses</code> sends it back to the route once every pending approval has an answer, and the agent picks up where it stopped: it runs <code>saveSchedule</code>, or, after a rejection, asks Alvin what to change.</p>
-          <p>Because <code>useChat</code> knows the <code>SchedulerUIMessage</code> type, the compiler knows the types of <code>part.input.assignments</code> and <code>part.output.saved</code>. Rename a field in a tool, and <code>npm run typecheck</code> reports an error here.</p>
-          <div class="step">Create components/WeekTable.tsx</div>
-<pre><code class="language-tsx" data-source="components/WeekTable.tsx">import { DAY_NAMES, DAYS, SHIFT_TYPES } from '@/lib/store'
-import type { Assignment } from '@/lib/types'
-
-export function WeekTable({ assignments }: { assignments: { day: number; shift: string; employeeId: string }[] }) {
-  const who = (day: number, shift: Assignment['shift']) =&gt;
-    assignments.find((a) =&gt; a.day === day &amp;&amp; a.shift === shift)?.employeeId ?? '—'
-
-  return (
-    &lt;table className="week"&gt;
-      &lt;thead&gt;
-        &lt;tr&gt;
-          &lt;th scope="col"&gt;Day&lt;/th&gt;
-          {SHIFT_TYPES.map((s) =&gt; (
-            &lt;th key={s} scope="col"&gt;
-              {s}
-            &lt;/th&gt;
-          ))}
-        &lt;/tr&gt;
-      &lt;/thead&gt;
-      &lt;tbody&gt;
-        {DAYS.map((d) =&gt; (
-          &lt;tr key={d}&gt;
-            &lt;th scope="row"&gt;{DAY_NAMES[d].slice(0, 3)}&lt;/th&gt;
-            {SHIFT_TYPES.map((s) =&gt; (
-              &lt;td key={s}&gt;{who(d, s)}&lt;/td&gt;
-            ))}
-          &lt;/tr&gt;
-        ))}
-      &lt;/tbody&gt;
-    &lt;/table&gt;
-  )
-}</code></pre>
-          <div class="step">Create the page, the layout, and the styles</div>
-<pre><code class="language-tsx" data-source="app/page.tsx">import { Chat } from '@/components/Chat'
-
-export default function Page() {
-  return (
-    &lt;main&gt;
-      &lt;h1&gt;Fabulosa Books scheduler&lt;/h1&gt;
-      &lt;Chat /&gt;
-    &lt;/main&gt;
-  )
-}</code></pre>
-<pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
-import type { ReactNode } from 'react'
-import './globals.css'
-
-export const metadata: Metadata = {
-  title: 'Fabulosa Books scheduler',
-}
-
-export const viewport: Viewport = {
-  width: 'device-width',
-  initialScale: 1,
-}
-
-export default function RootLayout({ children }: { children: ReactNode }) {
-  return (
-    &lt;html lang="en"&gt;
-      &lt;body&gt;{children}&lt;/body&gt;
-    &lt;/html&gt;
-  )
-}</code></pre>
-          <div class="step">Create app/globals.css</div>
-<pre><code class="language-plaintext" data-source="app/globals.css">:root {
-  --bg: #fbfaf7;
-  --fg: #1d1b18;
-  --muted: #6b665e;
-  --line: #ddd8cf;
-  --accent: #8a2f2f;
-  --ok: #2f6b3a;
-  font-family: system-ui, sans-serif;
-  color: var(--fg);
-  background: var(--bg);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #171614;
-    --fg: #eeeae3;
-    --muted: #a39d93;
-    --line: #3a3732;
-    --accent: #e08a7d;
-    --ok: #8ccf97;
-  }
-}
-
-body {
-  margin: 0;
-  background: var(--bg);
-}
-
-main {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 1rem;
-}
-
-h1 {
-  font-size: 1.25rem;
-}
-
-.messages {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.message {
-  white-space: pre-wrap;
-  line-height: 1.5;
-}
-
-.message[data-role='user'] {
-  color: var(--muted);
-}
-
-.tool {
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.approval {
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  padding: 0.75rem;
-}
-
-.approval button {
-  margin-right: 0.5rem;
-  min-height: 44px;
-  padding: 0 1rem;
-}
-
-.week {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.week th,
-.week td {
-  border-bottom: 1px solid var(--line);
-  padding: 0.25rem 0.5rem;
-  text-align: left;
-}
-
-form {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-form input {
-  flex: 1;
-  min-height: 44px;
-  padding: 0 0.75rem;
-  font-size: 1rem;
-}
-
-form button {
-  min-height: 44px;
-  padding: 0 1rem;
-}</code></pre>
-          <p>The file sets a 44-pixel minimum height on the buttons and the input.</p>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2>Run it</h2>
-        <div class="section-content">
-<p>Start the app:</p>
-<pre><code class="language-bash">npm run dev</code></pre>
-          <ol>
-            <li>Open <code>http://localhost:3000</code> and type "Schedule next week."</li>
-            <li>Wait for the approval card. The agent reads the staff and availability and fixes what the rules reject before it shows the card.</li>
-            <li>Click <strong>Save</strong> to write the week to Neon, or click <strong>Not yet</strong>. The agent then asks what to change.</li>
-          </ol>
-          <p>Ask "Who's closing Saturday?" afterward. The agent calls <code>getSchedule</code> and answers from the saved week.</p>
-          <p>Checkpoint: after you click Save, Neon holds 21 rows for the week in <code>assignments</code>.</p>
+          <p>Checkpoint: Vitest reports no failures. The fill places 21 people in the fixture week and 18 around Thanksgiving.</p>
         </div>
       </div>
 
     </main>
     <nav class="bottom-nav">
       <a href="part5.html">&larr; Previous</a>
-      <a href="part7.html">Next: Specialists &rarr;</a>
+      <a href="part7.html">Next: Requests, Sick Days, and Cover &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

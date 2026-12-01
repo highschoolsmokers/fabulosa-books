@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 2: Designing an Agent</title>
+  <title>Part 2: Designing the Scheduler</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,91 +16,49 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part1.html">&larr; Previous</a>
-      <a href="part3.html">Next &rarr;</a>
+      <a href="part3.html">Next: Setting Up &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 2</div>
-      <h1>Designing an Agent</h1>
+      <h1>Designing the Scheduler</h1>
     </header>
     <main id="main">
 
       <div class="section">
         <h2>Two kinds of work</h2>
         <div class="section-content">
-          <p>This part explains the design. Parts 3 to 9 build it.</p>
-          <p>Building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, Melissa has a limit of two shifts. Some of it is judgment: whether Dylan has closed too often lately, or whether calling in an on-call person beats giving Violet a fifth shift.</p>
-          <p>This app puts the first kind in code and gives the second kind to the model. A function called <code>validateSchedule</code> checks every rule and returns a list of violations. The model never decides whether a week is legal. It proposes a week, reads the violations, and tries again.</p>
-          <p>The split decides most of the design:</p>
+          <p>Building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether a Friday swap is fair to Violet.</p>
+          <p>This app puts the first kind in code. Code gives the same answer every time, so a test can pin it down. The judgment goes to a model, which reads numbers and writes words. The model never decides who works a shift.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Where each piece runs</h2>
+        <div class="section-content">
           <ul>
-            <li>A rule in code runs the same way every time, and a unit test can pin it down.</li>
-            <li>The model gets the violations in plain sentences ("Marcus is not available for Sunday closing.") and fixes them the way a person would.</li>
-            <li>When the model gets something wrong, the code catches it before anything saves.</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Nothing saves a week that breaks one.</li>
+            <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it cannot place someone the checker would reject.</li>
+            <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
+            <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>
+            <li><strong>The manager</strong> approves every change to the calendar. Staff send requests; the manager decides.</li>
           </ul>
         </div>
       </div>
-
       <div class="section">
-        <h2>The agent loop</h2>
+        <h2>Dates, not weekdays</h2>
         <div class="section-content">
-          <p>An agent here is a model that calls tools in a loop. Each step, the model either calls one or more tools or writes a reply. When it calls a tool, the AI SDK runs the tool, adds the result to the conversation, and calls the model again. The loop ends when the model replies without calling a tool, when a tool needs a person's approval, or when it reaches a step limit.</p>
-          <p>For "Schedule next week," a typical run goes like this:</p>
-          <ol>
-            <li><code>getStaff</code> and <code>getAvailability</code> for the week.</li>
-            <li><code>proposeSchedule</code> with 21 assignments. It returns violations, such as Marcus on Sunday closing.</li>
-            <li><code>proposeSchedule</code> again with the fixes. It returns none.</li>
-            <li><code>reviewFairness</code>, which asks a second, smaller agent about the week.</li>
-            <li><code>saveSchedule</code>, which pauses the loop until Alvin approves or rejects the save.</li>
-          </ol>
+          <p>A shift belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday, and a slot is one shift on one date. A normal week has 21 slots. A holiday removes the slots it closes.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>Tools are the agent's interface</h2>
+        <h2>Changes after a week is published</h2>
         <div class="section-content">
-          <p>The model only knows a tool by its name, its description, and its input schema. Those three things are the whole interface, so they get the same care as a public API:</p>
-          <ul>
-            <li><strong>Narrow tools.</strong> <code>getAvailability</code> returns one week's constraints, not the whole database.</li>
-            <li><strong>Schemas that reject bad input.</strong> A week start has to be a Sunday in <code>YYYY-MM-DD</code> form. If the model sends a Monday, the schema rejects it and the model sees why.</li>
-            <li><strong>Results written for the model.</strong> Violations come back as sentences with names and days, not error codes.</li>
-            <li><strong>One tool that writes.</strong> Only <code>saveSchedule</code> changes the database, and a person approves each call.</li>
-          </ul>
+          <p>A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift, and the cover is recorded against the person who was out. Nothing rewrites the whole week.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>One agent, two specialists</h2>
+        <h2>No chat</h2>
         <div class="section-content">
-          <p>The work divides among one function and three model-based parts. The scheduling agent calls the two specialists as tools:</p>
-          <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Component</th><th>Kind</th><th>Job</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><code>validateSchedule</code></td><td>Function</td><td>Every hard rule. Returns violations.</td></tr>
-              <tr><td>Scheduling agent</td><td>Agent</td><td>Talks to Alvin, builds the week, fixes violations.</td></tr>
-              <tr><td>Fairness reviewer</td><td>Subagent</td><td>Reads shift counts and flags imbalances.</td></tr>
-              <tr><td>Announcement writer</td><td>Model call</td><td>Drafts the staff message for a saved week.</td></tr>
-            </tbody>
-          </table>
-          </div>
-          <p>The fairness reviewer runs in its own context with its own instructions. The scheduling agent sends it a week and gets back a short list of findings, not the reviewer's whole conversation. Part 7 builds both specialists.</p>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2>The design rules this app follows</h2>
-        <div class="section-content">
-          <ol>
-            <li>Hard rules live in code. The model proposes; the code checks.</li>
-            <li>Every write goes through a dry run, a person's approval, and a second check at write time.</li>
-            <li>The agent gets today's date, in the store's time zone, in its instructions.</li>
-            <li>Tool results and stored text are data. Instructions come only from the system prompt and the manager.</li>
-            <li>Specialists return summaries, so the main agent's context stays small.</li>
-            <li>A step limit caps every run.</li>
-            <li>Tests drive the agent with a scripted model. Evals run the real model against fixed scenarios.</li>
-          </ol>
-          <p>The rest of the tutorial builds each of these.</p>
+          <p>The manager works in the calendar. The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, behind buttons the manager presses.</p>
         </div>
       </div>
 

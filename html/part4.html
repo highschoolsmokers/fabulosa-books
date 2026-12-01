@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 4: Data and Rules</title>
+  <title>Part 4: Dates, Hours, and Holidays</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -16,61 +16,29 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part3.html">&larr; Previous</a>
-      <a href="part5.html">Next &rarr;</a>
+      <a href="part5.html">Next: Staff and Constraints &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 4</div>
-      <h1>Data and Rules</h1>
+      <h1>Dates, Hours, and Holidays</h1>
     </header>
     <main id="main">
 
       <div class="section">
-        <h2>Types</h2>
+        <h2>Hours and holidays</h2>
         <div class="section-content">
-          <div class="step">Create lib/types.ts</div>
-<pre><code class="language-ts" data-source="lib/types.ts">export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
-export type ShiftType = 'opening' | 'mid' | 'closing'
-
-export interface Employee {
-  id: string
-  name: string
-  kind: 'regular' | 'on-call'
-  keyHolder: boolean
-  maxShiftsPerWeek: number
-}
-
-// A standing constraint: "Marcus can't work Sundays."
-// No `shifts` means the whole day.
-export interface Unavailability {
-  employeeId: string
-  day: Day
-  shifts?: ShiftType[]
-}
-
-// A one-off request for a specific date.
-export interface TimeOff {
-  employeeId: string
-  date: string // YYYY-MM-DD
-  reason?: string
-}
-
-export interface Assignment {
-  day: Day
-  shift: ShiftType
-  employeeId: string
-}
-
-export interface Schedule {
-  weekStart: string // YYYY-MM-DD, always a Sunday
-  assignments: Assignment[]
-}</code></pre>
-          <p>Days are numbers: 0 is Sunday and 6 is Saturday. That matches JavaScript's <code>getDay()</code> and Postgres's <code>DOW</code>. The prose says <em>staff</em> for the people; the code says <em>employees</em>. Each employee has a short id such as <code>"alvin"</code>. The model writes these ids into schedules.</p>
-          <p>Availability comes in two forms. <code>Unavailability</code> repeats every week ("Marcus can't work Sundays"). <code>TimeOff</code> is a single date ("Joel has a dentist appointment on the 25th").</p>
+          <p>The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10am–10pm Saturday. Each day has three six-hour shifts. A holiday can close a date, or drop a shift on it. The calendar has to respect both, so the code treats hours and holidays as data it checks, not as a rule written into the schedule.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>Hours and shifts in code</h2>
+        <h2>Dates as strings</h2>
+        <div class="section-content">
+          <p>Don't build date strings with <code>new Date().toISOString()</code>. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening.</p>
+          <p>The code keeps every date as a <code>YYYY-MM-DD</code> string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Store hours</h2>
         <div class="section-content">
           <div class="step">Create lib/store.ts</div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
@@ -87,17 +55,11 @@ export const DAY_NAMES = [
   'Saturday',
 ] as const
 
-export const DAYS: Day[] = [0, 1, 2, 3, 4, 5, 6]
 export const SHIFT_TYPES: ShiftType[] = ['opening', 'mid', 'closing']
 
 // Store hours: 10–8 Sunday through Thursday, 10–9 Friday, 10–10 Saturday.
 // Every shift is six hours. Closing ends when the store closes.
-export interface ShiftTimes {
-  start: number // hour, 24-hour clock
-  end: number
-}
-
-export function shiftTimes(day: Day, shift: ShiftType): ShiftTimes {
+export function shiftTimes(day: Day, shift: ShiftType): { start: number; end: number } {
   switch (shift) {
     case 'opening':
       return { start: 10, end: 16 }
@@ -119,15 +81,18 @@ export function formatHour(hour: number): string {
   const suffix = hour &gt;= 12 ? 'pm' : 'am'
   const h = hour % 12 === 0 ? 12 : hour % 12
   return `${h}${suffix}`
+}
+
+export function shiftHours(day: Day, shift: ShiftType): string {
+  const t = shiftTimes(day, shift)
+  return `${formatHour(t.start)}–${formatHour(t.end)}`
 }</code></pre>
-          <p><code>shiftTimes</code> returns the hours for any day and shift. The Friday and Saturday closing times live in that one function.</p>
+          <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>Dates without the time-zone bug</h2>
+        <h2>Date helpers</h2>
         <div class="section-content">
-          <p>Don't build date strings with <code>new Date().toISOString()</code>. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening.</p>
           <div class="step">Create lib/dates.ts</div>
 <pre><code class="language-ts" data-source="lib/dates.ts">import { STORE_TIME_ZONE } from './store'
 import type { Day } from './types'
@@ -154,6 +119,10 @@ function fromUTC(date: Date): string {
   return date.toISOString().slice(0, 10)
 }
 
+export function isDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) &amp;&amp; fromUTC(toUTC(value)) === value
+}
+
 export function addDays(date: string, days: number): string {
   const d = toUTC(date)
   d.setUTCDate(d.getUTCDate() + days)
@@ -170,479 +139,167 @@ export function weekStartFor(date: string): string {
 }
 
 export function isWeekStart(date: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(date) &amp;&amp; dayOfWeek(date) === 0
+  return isDate(date) &amp;&amp; dayOfWeek(date) === 0
+}
+
+export function weekDates(weekStart: string): string[] {
+  return Array.from({ length: 7 }, (_, i) =&gt; addDays(weekStart, i))
 }</code></pre>
-          <p><code>storeToday</code> reads the date in the store's time zone. The other functions take plain <code>YYYY-MM-DD</code> strings and do their arithmetic in UTC, where every day is 24 hours long. <code>fromUTC</code> still calls <code>toISOString</code>, but only on midnight UTC dates, so the output is the date that went in.</p>
+          <p><code>weekStartFor</code> finds the Sunday that starts a week. <code>weekDates</code> returns the seven dates of a week. <code>isWeekStart</code> accepts only a valid Sunday, so a Monday can never start a week.</p>
         </div>
       </div>
-
       <div class="section">
-        <h2>The staff</h2>
+        <h2>Types</h2>
         <div class="section-content">
-          <div class="step">Create lib/seed.ts</div>
-<pre><code class="language-ts" data-source="lib/seed.ts">import type { Employee, Unavailability } from './types'
+          <div class="step">Create lib/types.ts</div>
+<pre><code class="language-ts" data-source="lib/types.ts">// The shared shapes. A date is a YYYY-MM-DD string; a week starts on a Sunday.
+export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
+export type ShiftType = 'opening' | 'mid' | 'closing'
 
-// The real Fabulosa crew, by first name. Availability and shift limits are examples.
-export const STAFF: Employee[] = [
-  { id: 'alvin', name: 'Alvin', kind: 'regular', keyHolder: true, maxShiftsPerWeek: 5 },
-  { id: 'marcus', name: 'Marcus', kind: 'regular', keyHolder: true, maxShiftsPerWeek: 5 },
-  { id: 'dylan', name: 'Dylan', kind: 'regular', keyHolder: true, maxShiftsPerWeek: 5 },
-  { id: 'joel', name: 'Joel', kind: 'regular', keyHolder: true, maxShiftsPerWeek: 4 },
-  { id: 'violet', name: 'Violet', kind: 'regular', keyHolder: false, maxShiftsPerWeek: 5 },
-  { id: 'johnny', name: 'Johnny', kind: 'regular', keyHolder: false, maxShiftsPerWeek: 4 },
-  { id: 'melissa', name: 'Melissa', kind: 'on-call', keyHolder: false, maxShiftsPerWeek: 2 },
-  { id: 'billy', name: 'Billy', kind: 'on-call', keyHolder: true, maxShiftsPerWeek: 2 },
-]
-
-export const UNAVAILABILITY: Unavailability[] = [
-  { employeeId: 'marcus', day: 0 }, // Sundays off
-  { employeeId: 'joel', day: 4 }, // Thursday class
-  { employeeId: 'dylan', day: 2, shifts: ['closing'] }, // Tuesday evenings
-  { employeeId: 'violet', day: 1 },
-  { employeeId: 'johnny', day: 5, shifts: ['mid', 'closing'] },
-  { employeeId: 'johnny', day: 6, shifts: ['mid', 'closing'] },
-]</code></pre>
-          <p>Run the setup script from Part 3. It loads the crew above into the database. The availability and shift limits are made up for this tutorial.</p>
-<pre><code class="language-bash">npm run db:setup</code></pre>
-          <p>The script prints <code>Loaded 8 employees and 6 standing constraints.</code></p>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2>The rules</h2>
-        <div class="section-content">
-          <p><code>validateSchedule</code> checks every hard rule in the app. The agent's job is to produce a week that this function accepts.</p>
-          <div class="step">Create lib/rules.ts</div>
-<pre><code class="language-ts" data-source="lib/rules.ts">import { addDays } from './dates'
-import { DAY_NAMES, DAYS, needsKeyHolder, SHIFT_TYPES } from './store'
-import type { Day, Employee, Schedule, ShiftType, TimeOff, Unavailability } from './types'
-
-export type Rule =
-  | 'unfilled'
-  | 'double-filled'
-  | 'unknown-employee'
-  | 'double-booked'
-  | 'unavailable'
-  | 'time-off'
-  | 'over-max'
-  | 'needs-key-holder'
-
-export interface Violation {
-  rule: Rule
-  message: string
-  day?: Day
-  shift?: ShiftType
-  employeeId?: string
+// One shift on one date.
+export interface Slot {
+  date: string
+  shift: ShiftType
 }
 
-export interface RuleContext {
-  staff: Employee[]
-  unavailability: Unavailability[]
-  timeOff: TimeOff[]
+export interface Assignment extends Slot {
+  employeeId: string
+  coveredFor?: string // the absent employee, when this shift is a cover
 }
 
-// Every hard rule lives here, in code. The agent never decides whether a
-// schedule is legal; it proposes one and reads back the violations.
-export function validateSchedule(schedule: Schedule, ctx: RuleContext): Violation[] {
-  const violations: Violation[] = []
-  const staffById = new Map(ctx.staff.map((e) =&gt; [e.id, e]))
-
-  // Coverage: each of the 21 slots has exactly one person.
-  for (const day of DAYS) {
-    for (const shift of SHIFT_TYPES) {
-      const filled = schedule.assignments.filter((a) =&gt; a.day === day &amp;&amp; a.shift === shift)
-      const label = `${DAY_NAMES[day]} ${shift}`
-      if (filled.length === 0) {
-        violations.push({ rule: 'unfilled', day, shift, message: `${label} has no one assigned.` })
-      } else if (filled.length &gt; 1) {
-        violations.push({
-          rule: 'double-filled',
-          day,
-          shift,
-          message: `${label} has ${filled.length} people assigned; it needs exactly one.`,
-        })
-      }
-    }
-  }
-
-  const shiftsPerEmployee = new Map&lt;string, number&gt;()
-  const seenPerDay = new Set&lt;string&gt;()
-
-  for (const a of schedule.assignments) {
-    const label = `${DAY_NAMES[a.day]} ${a.shift}`
-    const employee = staffById.get(a.employeeId)
-    if (!employee) {
-      violations.push({
-        rule: 'unknown-employee',
-        ...a,
-        message: `${label}: no employee has the id "${a.employeeId}".`,
-      })
-      continue
-    }
-
-    const dayKey = `${a.employeeId}:${a.day}`
-    if (seenPerDay.has(dayKey)) {
-      violations.push({
-        rule: 'double-booked',
-        ...a,
-        message: `${employee.name} has more than one shift on ${DAY_NAMES[a.day]}.`,
-      })
-    }
-    seenPerDay.add(dayKey)
-
-    const blocked = ctx.unavailability.some(
-      (u) =&gt;
-        u.employeeId === a.employeeId &amp;&amp;
-        u.day === a.day &amp;&amp;
-        (!u.shifts || u.shifts.includes(a.shift)),
-    )
-    if (blocked) {
-      violations.push({
-        rule: 'unavailable',
-        ...a,
-        message: `${employee.name} is not available for ${label}.`,
-      })
-    }
-
-    const date = addDays(schedule.weekStart, a.day)
-    if (ctx.timeOff.some((t) =&gt; t.employeeId === a.employeeId &amp;&amp; t.date === date)) {
-      violations.push({
-        rule: 'time-off',
-        ...a,
-        message: `${employee.name} has the day off on ${date}.`,
-      })
-    }
-
-    if (needsKeyHolder(a.shift) &amp;&amp; !employee.keyHolder) {
-      violations.push({
-        rule: 'needs-key-holder',
-        ...a,
-        message: `${label} needs a key holder; ${employee.name} is not one.`,
-      })
-    }
-
-    shiftsPerEmployee.set(a.employeeId, (shiftsPerEmployee.get(a.employeeId) ?? 0) + 1)
-  }
-
-  for (const [employeeId, count] of shiftsPerEmployee) {
-    const employee = staffById.get(employeeId)
-    if (employee &amp;&amp; count &gt; employee.maxShiftsPerWeek) {
-      violations.push({
-        rule: 'over-max',
-        employeeId,
-        message: `${employee.name} has ${count} shifts; the limit is ${employee.maxShiftsPerWeek}.`,
-      })
-    }
-  }
-
-  return violations
-}</code></pre>
-          <p>Three choices in <code>validateSchedule</code> shape how the agent works:</p>
-          <ul>
-            <li><strong>It reports every violation, not only the first.</strong> The model can fix them in one pass instead of one per step.</li>
-            <li><strong>Each message is a sentence with names and days.</strong> The model reads the message. The <code>rule</code> field is for tests and code.</li>
-            <li><strong>It takes its data as an argument.</strong> The function never touches the database, so a test can call it with any staff and any week.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2>Test the rules</h2>
-        <div class="section-content">
-          <p>The tests start from one legal week and change one shift at a time. If a test breaks, you know which rule broke it.</p>
-          <div class="step">Create tests/fixtures.ts</div>
-<pre><code class="language-ts" data-source="tests/fixtures.ts">import type { RuleContext } from '@/lib/rules'
-import { STAFF, UNAVAILABILITY } from '@/lib/seed'
-import type { Assignment, Day, Schedule, ShiftType } from '@/lib/types'
-
-// The week of Sunday 2026-11-22. A legal schedule under the seed staff.
-export const WEEK = '2026-11-22'
-
-const grid: Record&lt;Day, [string, string, string]&gt; = {
-  //  opening  mid        closing
-  0: ['alvin', 'johnny', 'dylan'],
-  1: ['marcus', 'johnny', 'alvin'],
-  2: ['dylan', 'violet', 'marcus'],
-  3: ['joel', 'violet', 'dylan'],
-  4: ['alvin', 'violet', 'marcus'],
-  5: ['dylan', 'melissa', 'joel'],
-  6: ['alvin', 'violet', 'billy'],
+export interface Schedule {
+  weekStart: string
+  status: 'draft' | 'published'
+  assignments: Assignment[]
 }
 
-const SHIFTS: ShiftType[] = ['opening', 'mid', 'closing']
-
-export function validSchedule(): Schedule {
-  const assignments: Assignment[] = []
-  for (const [day, ids] of Object.entries(grid)) {
-    ids.forEach((employeeId, i) =&gt; {
-      assignments.push({ day: Number(day) as Day, shift: SHIFTS[i], employeeId })
-    })
-  }
-  return { weekStart: WEEK, assignments }
-}
-
-export function withAssignment(schedule: Schedule, day: Day, shift: ShiftType, employeeId: string): Schedule {
-  return {
-    ...schedule,
-    assignments: schedule.assignments.map((a) =&gt;
-      a.day === day &amp;&amp; a.shift === shift ? { ...a, employeeId } : a,
-    ),
-  }
-}
-
-export const ctx: RuleContext = { staff: STAFF, unavailability: UNAVAILABILITY, timeOff: [] }</code></pre>
-          <div class="step">Create tests/rules.test.ts</div>
-<pre><code class="language-ts" data-source="tests/rules.test.ts">import { describe, expect, it } from 'vitest'
-import { validateSchedule } from '@/lib/rules'
-import { ctx, validSchedule, WEEK, withAssignment } from './fixtures'
-
-const rules = (schedule = validSchedule(), context = ctx) =&gt;
-  validateSchedule(schedule, context).map((v) =&gt; v.rule)
-
-describe('validateSchedule', () =&gt; {
-  it('accepts the fixture week', () =&gt; {
-    expect(validateSchedule(validSchedule(), ctx)).toEqual([])
-  })
-
-  it('flags an empty slot', () =&gt; {
-    const s = validSchedule()
-    s.assignments = s.assignments.filter((a) =&gt; !(a.day === 3 &amp;&amp; a.shift === 'mid'))
-    const [v] = validateSchedule(s, ctx)
-    expect(v).toMatchObject({ rule: 'unfilled', day: 3, shift: 'mid' })
-    expect(v.message).toBe('Wednesday mid has no one assigned.')
-  })
-
-  it('flags two people on one slot', () =&gt; {
-    const s = validSchedule()
-    s.assignments.push({ day: 3, shift: 'mid', employeeId: 'johnny' })
-    expect(rules(s)).toContain('double-filled')
-  })
-
-  it('flags an id that is not on staff', () =&gt; {
-    expect(rules(withAssignment(validSchedule(), 3, 'mid', 'nobody'))).toEqual(['unknown-employee'])
-  })
-
-  it('flags two shifts on one day', () =&gt; {
-    // Violet already has Wednesday mid.
-    expect(rules(withAssignment(validSchedule(), 3, 'closing', 'violet'))).toContain('double-booked')
-  })
-
-  it('flags a whole-day unavailability', () =&gt; {
-    // Marcus doesn't work Sundays.
-    expect(rules(withAssignment(validSchedule(), 0, 'closing', 'marcus'))).toContain('unavailable')
-  })
-
-  it('respects shift-specific unavailability', () =&gt; {
-    // Dylan can open on Tuesday but can't close.
-    expect(rules(withAssignment(validSchedule(), 2, 'closing', 'dylan'))).toContain('unavailable')
-    expect(rules()).not.toContain('unavailable')
-  })
-
-  it('flags a time-off request on the right date', () =&gt; {
-    const timeOff = [{ employeeId: 'joel', date: '2026-11-25' }] // Wednesday
-    expect(rules(validSchedule(), { ...ctx, timeOff })).toEqual(['time-off'])
-  })
-
-  it('flags a non-key-holder on opening or closing', () =&gt; {
-    expect(rules(withAssignment(validSchedule(), 0, 'opening', 'johnny'))).toContain('needs-key-holder')
-  })
-
-  it('flags anyone over their weekly limit', () =&gt; {
-    // Melissa is on-call with a limit of 2.
-    let s = validSchedule()
-    s = withAssignment(s, 1, 'mid', 'melissa')
-    s = withAssignment(s, 3, 'mid', 'melissa')
-    const over = validateSchedule(s, ctx).filter((v) =&gt; v.rule === 'over-max')
-    expect(over).toEqual([
-      { rule: 'over-max', employeeId: 'melissa', message: 'Melissa has 3 shifts; the limit is 2.' },
-    ])
-  })
-
-  it('reports every problem, not just the first', () =&gt; {
-    const s = { weekStart: WEEK, assignments: [] }
-    expect(validateSchedule(s, ctx)).toHaveLength(21)
-  })
-})</code></pre>
-          <p>The shift-specific test checks both directions. Dylan can't close on Tuesday, and the unchanged fixture, where Dylan opens on Tuesday, passes.</p>
-<pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures.</p>
-        </div>
-      </div>
-
-      <div class="section">
-        <h2>The repository</h2>
-        <div class="section-content">
-          <p>The agent's tools reach the database only through a <code>Repository</code> interface. The app passes in the Neon implementation. The tests and evals pass in an in-memory implementation.</p>
-          <div class="step">Create lib/db/repository.ts</div>
-<pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Employee, Schedule, TimeOff, Unavailability } from '../types'
-
-// The agent's tools talk to this interface, never to Postgres directly.
-// Tests and evals use the in-memory version; the app uses Neon.
-export interface Repository {
-  listStaff(): Promise&lt;Employee[]&gt;
-  listUnavailability(): Promise&lt;Unavailability[]&gt;
-  listTimeOff(from: string, to: string): Promise&lt;TimeOff[]&gt;
-  getSchedule(weekStart: string): Promise&lt;Schedule | null&gt;
-  listSchedulesBefore(weekStart: string, count: number): Promise&lt;Schedule[]&gt;
-  saveSchedule(schedule: Schedule): Promise&lt;void&gt;
-}
-
-export function createMemoryRepository(seed: {
-  staff: Employee[]
-  unavailability?: Unavailability[]
-  timeOff?: TimeOff[]
-  schedules?: Schedule[]
-}): Repository &amp; { saved: Schedule[] } {
-  const schedules = new Map((seed.schedules ?? []).map((s) =&gt; [s.weekStart, s]))
-  const saved: Schedule[] = []
-  return {
-    saved,
-    async listStaff() {
-      return seed.staff
-    },
-    async listUnavailability() {
-      return seed.unavailability ?? []
-    },
-    async listTimeOff(from, to) {
-      return (seed.timeOff ?? []).filter((t) =&gt; t.date &gt;= from &amp;&amp; t.date &lt;= to)
-    },
-    async getSchedule(weekStart) {
-      return schedules.get(weekStart) ?? null
-    },
-    async listSchedulesBefore(weekStart, count) {
-      return [...schedules.values()]
-        .filter((s) =&gt; s.weekStart &lt; weekStart)
-        .sort((a, b) =&gt; b.weekStart.localeCompare(a.weekStart))
-        .slice(0, count)
-    },
-    async saveSchedule(schedule) {
-      schedules.set(schedule.weekStart, schedule)
-      saved.push(schedule)
-    },
-  }
-}</code></pre>
-          <p><code>createMemoryRepository</code> is the version the tests use. It records every save in a <code>saved</code> array, so a test can check that nothing was written.</p>
-          <div class="step">Create lib/db/neon.ts</div>
-<pre><code class="language-ts" data-source="lib/db/neon.ts">import { neon } from '@neondatabase/serverless'
-import type { Day, Employee, Schedule, ShiftType, TimeOff, Unavailability } from '../types'
-import type { Repository } from './repository'
-
-interface EmployeeRow {
+export interface Employee {
   id: string
   name: string
-  kind: Employee['kind']
-  key_holder: boolean
-  max_shifts_per_week: number
+  kind: 'regular' | 'on-call'
+  keyHolder: boolean
+  maxShiftsPerWeek: number
 }
 
-interface AssignmentRow {
-  week_start: string
-  day: number
-  shift: ShiftType
-  employee_id: string
+// A standing constraint that repeats every week. No `shifts` means the whole day.
+export interface StandingRule {
+  employeeId: string
+  day: Day
+  shifts?: ShiftType[]
 }
 
-function groupByWeek(rows: AssignmentRow[]): Schedule[] {
-  const weeks = new Map&lt;string, Schedule&gt;()
-  for (const r of rows) {
-    const week = weeks.get(r.week_start) ?? { weekStart: r.week_start, assignments: [] }
-    week.assignments.push({ day: r.day as Day, shift: r.shift, employeeId: r.employee_id })
-    weeks.set(r.week_start, week)
-  }
-  return [...weeks.values()]
+// Approved time off. `from` and `to` are both inclusive.
+export interface TimeOff {
+  employeeId: string
+  from: string
+  to: string
+  reason?: string
 }
 
-export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Repository {
-  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Run `vercel env pull`.')
-  const sql = neon(databaseUrl)
+// A recorded absence. The cover is recorded on the covering assignment.
+// A person has at most one shift a day, so a sick call names that shift.
+export interface SickCall {
+  id: string
+  employeeId: string
+  date: string
+  shift?: ShiftType
+  reason?: string
+}
 
-  return {
-    async listStaff() {
-      const rows = (await sql`
-        SELECT id, name, kind, key_holder, max_shifts_per_week
-        FROM employees ORDER BY name`) as EmployeeRow[]
-      return rows.map((r) =&gt; ({
-        id: r.id,
-        name: r.name,
-        kind: r.kind,
-        keyHolder: r.key_holder,
-        maxShiftsPerWeek: r.max_shifts_per_week,
-      }))
-    },
+// The shifts that run on `date`. An empty list means the store is closed that day.
+export interface Holiday {
+  date: string
+  name: string
+  shifts: ShiftType[]
+}
 
-    async listUnavailability() {
-      const rows = (await sql`
-        SELECT employee_id, day, shifts FROM unavailability`) as {
-        employee_id: string
-        day: number
-        shifts: ShiftType[] | null
-      }[]
-      return rows.map(
-        (r): Unavailability =&gt; ({
-          employeeId: r.employee_id,
-          day: r.day as Day,
-          ...(r.shifts ? { shifts: r.shifts } : {}),
-        }),
-      )
-    },
-
-    async listTimeOff(from, to) {
-      // Cast DATE to text so the driver never turns it into a JS Date.
-      const rows = (await sql`
-        SELECT employee_id, date::text AS date, reason FROM time_off
-        WHERE date BETWEEN ${from} AND ${to}`) as {
-        employee_id: string
-        date: string
-        reason: string | null
-      }[]
-      return rows.map(
-        (r): TimeOff =&gt; ({
-          employeeId: r.employee_id,
-          date: r.date,
-          ...(r.reason ? { reason: r.reason } : {}),
-        }),
-      )
-    },
-
-    async getSchedule(weekStart) {
-      const rows = (await sql`
-        SELECT week_start::text AS week_start, day, shift, employee_id
-        FROM assignments WHERE week_start = ${weekStart}`) as AssignmentRow[]
-      return groupByWeek(rows)[0] ?? null
-    },
-
-    async listSchedulesBefore(weekStart, count) {
-      const rows = (await sql`
-        SELECT week_start::text AS week_start, day, shift, employee_id
-        FROM assignments
-        WHERE week_start &lt; ${weekStart}
-          AND week_start &gt;= ${weekStart}::date - ${count * 7}::int`) as AssignmentRow[]
-      return groupByWeek(rows).sort((a, b) =&gt; b.weekStart.localeCompare(a.weekStart))
-    },
-
-    // Replace the whole week in one transaction, so a failed save never
-    // leaves half a schedule behind.
-    async saveSchedule(schedule) {
-      await sql.transaction([
-        sql`DELETE FROM assignments WHERE week_start = ${schedule.weekStart}`,
-        ...schedule.assignments.map(
-          (a) =&gt; sql`
-            INSERT INTO assignments (week_start, day, shift, employee_id)
-            VALUES (${schedule.weekStart}, ${a.day}, ${a.shift}, ${a.employeeId})`,
-        ),
-      ])
-    },
-  }
+// A request from staff. PTO covers from..to. A sick report covers one date (from === to).
+export interface Request {
+  id: string
+  employeeId: string
+  kind: 'pto' | 'sick'
+  from: string
+  to: string
+  note?: string
+  status: 'pending' | 'approved' | 'rejected'
 }</code></pre>
-          <p>Two details matter here. First, the queries cast <code>DATE</code> columns to text. The driver then returns <code>"2026-11-22"</code>, never a JavaScript <code>Date</code> in the server's time zone. Second, <code>saveSchedule</code> replaces the week inside one transaction, so a failed save never leaves half a week behind.</p>
-          <p>Checkpoint: <code>npm test</code> reports no failures, and <code>npm run typecheck</code> reports no errors.</p>
+          <p>A <strong>slot</strong> is one shift on one date. An <strong>assignment</strong> is a slot with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and the manager approves or rejects it.</p>
+          <p>The code says *employee*. The prose says *staff*. Each person has a short id such as <code>"alvin"</code>, and the schedule refers to people by that id.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Slots for a week</h2>
+        <div class="section-content">
+          <div class="step">Create lib/calendar.ts</div>
+<pre><code class="language-ts" data-source="lib/calendar.ts">import { dayOfWeek, weekDates } from './dates'
+import { DAY_NAMES, SHIFT_TYPES } from './store'
+import type { Holiday, ShiftType, Slot } from './types'
+
+// The shifts that run on a date: every shift, unless a holiday says otherwise.
+export function shiftsOn(date: string, holidays: Holiday[]): ShiftType[] {
+  const holiday = holidays.find((h) =&gt; h.date === date)
+  return holiday ? SHIFT_TYPES.filter((s) =&gt; holiday.shifts.includes(s)) : SHIFT_TYPES
+}
+
+// Every slot the store runs in a week, in date order, then shift order.
+export function slotsForWeek(weekStart: string, holidays: Holiday[]): Slot[] {
+  return weekDates(weekStart).flatMap((date) =&gt; shiftsOn(date, holidays).map((shift) =&gt; ({ date, shift })))
+}
+
+export function sameSlot(a: Slot, b: Slot): boolean {
+  return a.date === b.date &amp;&amp; a.shift === b.shift
+}
+
+export function slotLabel(slot: Slot): string {
+  return `${DAY_NAMES[dayOfWeek(slot.date)]} ${slot.date} ${slot.shift}`
+}</code></pre>
+          <p><code>shiftsOn</code> returns the shifts that run on a date: every shift, unless a holiday lists fewer. <code>slotsForWeek</code> returns every slot the store runs in a week. Each rule and each fill step starts from these slots, so a closed shift never needs a person.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Test the dates and slots</h2>
+        <div class="section-content">
+          <div class="step">Create tests/dates.test.ts</div>
+<pre><code class="language-ts" data-source="tests/dates.test.ts">import { describe, expect, it } from 'vitest'
+import { slotsForWeek, shiftsOn } from '@/lib/calendar'
+import { addDays, isWeekStart, weekDates, weekStartFor } from '@/lib/dates'
+import type { Holiday } from '@/lib/types'
+
+describe('dates', () =&gt; {
+  it('finds the Sunday that starts a week', () =&gt; {
+    expect(weekStartFor('2026-11-25')).toBe('2026-11-22')
+    expect(isWeekStart('2026-11-23')).toBe(false)
+  })
+
+  it('counts seven days from the week start', () =&gt; {
+    expect(weekDates('2026-11-22')[6]).toBe('2026-11-28')
+    expect(addDays('2026-11-28', 1)).toBe('2026-11-29')
+  })
+})
+
+describe('slots', () =&gt; {
+  it('has 21 slots in a normal week', () =&gt; {
+    expect(slotsForWeek('2026-11-22', [])).toHaveLength(21)
+  })
+
+  it('leaves out the shifts a holiday closes', () =&gt; {
+    const holidays: Holiday[] = [
+      { date: '2026-11-26', name: 'Thanksgiving', shifts: [] },
+      { date: '2026-12-24', name: 'Christmas Eve', shifts: ['opening', 'mid'] },
+    ]
+    expect(slotsForWeek('2026-11-22', holidays)).toHaveLength(18)
+    expect(shiftsOn('2026-12-24', holidays)).toEqual(['opening', 'mid'])
+  })
+})</code></pre>
+<pre><code class="language-bash">npm test</code></pre>
+          <p>Checkpoint: Vitest reports no failures.</p>
         </div>
       </div>
 
     </main>
     <nav class="bottom-nav">
       <a href="part3.html">&larr; Previous</a>
-      <a href="part5.html">Next: The Scheduling Agent &rarr;</a>
+      <a href="part5.html">Next: Staff and Constraints &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.
