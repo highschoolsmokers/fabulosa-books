@@ -27,7 +27,7 @@
       <div class="section">
         <h2>The fairness reviewer</h2>
         <div class="section-content">
-          <p>A rule can't see every pattern. For example, one person may close too many nights in a row. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
+          <p>A rule can't see every pattern. For example, one person may close too many nights in one week. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
           <p>The reviewer uses <code>ToolLoopAgent</code>, which runs the model in a loop until it gives an answer. This reviewer has no tools, so the loop ends after one call. <code>Output.object</code> asks the model for JSON that matches a zod schema, so the code can read the answer.</p>
           <p>A legal week can still be unfair. If Dylan closes four nights and Violet closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.</p>
           <p>The code counts first. <code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
@@ -411,7 +411,7 @@ git push -u origin main</code></pre>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
-            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. Opening, mid, and the Friday and Saturday closing hours are untested, and staff, limit and standing-rule saves skip the rules check.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. No test checks any shift's hours, so lib/store.ts is checked only by reading it, and staff, limit and standing-rule saves skip the rules check.</li>
           </ol>
         </div>
       </div>

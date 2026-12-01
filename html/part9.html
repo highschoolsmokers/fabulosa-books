@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>The pages share a layout, a calendar grid and some Next.js concepts. This section explains those shared pieces and the Next.js terms the rest of the part uses, so the pages make sense when you read them.</p>
           <p>These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.</p>
-        <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. Passing one to a form's <code>action</code> attribute makes it a form action. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> arrives as a promise, so each page awaits it.</p>
+        <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. A function passed to a form's <code>action</code> attribute runs when the form submits. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> arrives as a promise, so each page awaits it.</p>
           <div class="step">Create components/Calendar.tsx</div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
 import { shiftsOn } from '@/lib/calendar'
@@ -408,7 +408,6 @@ export async function deleteHoliday(formData: FormData) {
   await getRepository().deleteHoliday(String(formData.get('date')))
   redirect('/manager/holidays?notice=Removed.')
 }</code></pre>
-          <p>Checkpoint: run <code>npm run typecheck</code>. It finishes without errors. Nothing has run in a browser yet; that comes in Run the calendar.</p>
         </div>
       </div>
       <div class="section">
@@ -691,7 +690,7 @@ export default async function WeekPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>Each cell lists the people who can legally take that shift, least-loaded first. Choosing "Open" clears the shift. The page shows the number of open shifts and the problems that block publishing.</p>
+          <p>Each cell lists the people who can legally take that shift, least-loaded first. Choosing "Open" clears the shift. The page shows the number of open shifts and the the number of problems that block publishing. A refused publish names the first three.</p>
         </div>
       </div>
       <div class="section">
@@ -909,6 +908,7 @@ export default async function HolidaysPage({
     &lt;/&gt;
   )
 }</code></pre>
+          <p>Checkpoint: run <code>npm run typecheck</code>. It finishes without errors. Nothing has run in a browser yet; that comes in Run the calendar.</p>
         </div>
       </div>
       <div class="section">
@@ -917,15 +917,28 @@ export default async function HolidaysPage({
           <p>You'll walk through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run <code>npm run db:setup</code> first. The review link on the week page works only after Part 10.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
-          <ol>
-            <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
-            <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Read the <strong>Fill</strong> button label. On the week of 2026-11-22 it reads Fill 18 open shift(s), because the store closes on Thanksgiving. Choose <strong>Fill</strong> to place people in those shifts. If the page reports shifts that could not be filled, check the limits and standing days on the Staff page, then choose Fill again.</li>
-            <li>Open <code>http://localhost:3000/request</code>, choose the name of whoever holds Wednesday 2026-11-25 closing after the fill, select <strong>Sick</strong>, enter <code>2026-11-25</code> as the first day, and submit the form.</li>
-            <li>Approve it on the requests page at <code>/manager/requests</code>. The approval opens that person's shifts on that date on the week page. You should see <code>Approved. 1 shift(s) are open for cover.</code></li>
-            <li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>
-            <li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today. If it doesn't, open <code>/published/2026-11-22</code> directly.</li>
-          </ol>
-          <p>Checkpoint: the week page shows no open shifts and the week is published. Without <code>DATABASE_URL</code>, a restart of the server resets the data.</p>
+<ol>
+<li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
+</ol>
+<div class="step">Fill a week</div>
+<ol>
+<li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22.</li>
+<li>Read the <strong>Fill</strong> button label. On this week it reads Fill 18 open shift(s), because the store closes on Thanksgiving.</li>
+<li>Choose <strong>Fill</strong> to place people in those shifts. If the page reports shifts that could not be filled, check the limits and standing days on the Staff page, then choose <strong>Fill</strong> again.</li>
+</ol>
+<div class="step">Record a sick day</div>
+<ol>
+<li>Open <code>http://localhost:3000/request</code>.</li>
+<li>Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill.</li>
+<li>Select <strong>Sick</strong>, enter <code>2026-11-25</code> as the first day, and submit the form.</li>
+</ol>
+<div class="step">Approve the request, fill the cover, and publish</div>
+<ol>
+<li>Approve the request at <code>/manager/requests</code>. The week page then shows <code>Approved. 1 shift(s) are open for cover.</code></li>
+<li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>
+<li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today. If it doesn't, open <code>/published/2026-11-22</code> directly.</li>
+</ol>
+<p>Checkpoint: the week page shows no open shifts and the week is published. Without <code>DATABASE_URL</code>, a restart of the server resets the data.</p>
         </div>
       </div>
 
