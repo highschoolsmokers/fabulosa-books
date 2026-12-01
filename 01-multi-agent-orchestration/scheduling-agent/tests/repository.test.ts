@@ -25,7 +25,7 @@ describe('repository', () => {
   })
 
   it('carries the closings of the week before into the context', async () => {
-    // Alvin closed Saturday 2026-11-21; he can't open Sunday 2026-11-22.
+    // A closing on Saturday 2026-11-21 blocks an opening on Sunday 2026-11-22.
     const previous = {
       weekStart: '2026-11-15',
       status: 'published' as const,

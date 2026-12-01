@@ -62,6 +62,9 @@ export default async function WeekPage({
         renderCell={(slot, assignment) => {
           const others = schedule.assignments.filter((a) => !sameSlot(a, slot))
           const options = candidatesFor(slot, others, weekStart, ctx)
+          // The current person stays in the list even when a rule would now refuse them, so the select shows them.
+          const current = ctx.staff.find((e) => e.id === assignment?.employeeId)
+          const choices = current && !options.some((e) => e.id === current.id) ? [current, ...options] : options
           return (
             <form action={setShift}>
               <input type="hidden" name="weekStart" value={weekStart} />
@@ -69,7 +72,7 @@ export default async function WeekPage({
               <input type="hidden" name="shift" value={slot.shift} />
               <select name="employeeId" defaultValue={assignment?.employeeId ?? ''} aria-label="Person for this shift">
                 <option value="">Open</option>
-                {options.map((e) => (
+                {choices.map((e) => (
                   <option key={e.id} value={e.id}>
                     {e.name}
                   </option>

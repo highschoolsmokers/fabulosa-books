@@ -31,8 +31,9 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
       reviewFairness(fairnessStats(schedule.assignments, history, ctx.staff)),
       draftAnnouncement({ weekStart, assignments: schedule.assignments, staff: ctx.staff }),
     ])
-  } catch {
-    failure = 'The model call failed. Check the AI Gateway credentials (see Part 3), then reload this page.'
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'unknown error'
+    failure = `The model call failed: ${detail}. Check the AI Gateway credentials (see Part 3), then reload this page.`
   }
 
   const name = new Map(ctx.staff.map((e) => [e.id, e.name]))

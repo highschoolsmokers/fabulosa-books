@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
+  <script>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
 </head>
 <body>
   <div class="page-wrap">
@@ -27,20 +27,103 @@
       <div class="section">
         <h2>Hours and holidays</h2>
         <div class="section-content">
-          <p>The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10am–10pm Saturday. Each day has three six-hour shifts. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.</p>
+          <p>This section explains how the shift list and the holidays decide which slots exist in a week. Every schedule starts from those slots, so the rest of the app depends on this part. The hours only set each shift's times, which the calendar and the staff note show. You'll code them in <code>lib/store.ts</code>, in the Store hours section below. The holidays are data in <code>lib/seed.ts</code>, which the memory store and the setup script load.</p>
+          <p>The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.</p>
         </div>
       </div>
       <div class="section">
         <h2>Dates as strings</h2>
         <div class="section-content">
-          <p>Don't build date strings with <code>new Date().toISOString()</code>. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening.</p>
-          <p>The code keeps every date as a <code>YYYY-MM-DD</code> string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.</p>
+          <p>Dates are easy to get wrong in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.</p>
+          <p>Don't call <code>toISOString()</code> on a date made from local time. Call it only on a date made with <code>Date.UTC</code>, as the helper in Date helpers does. <code>toISOString()</code> returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The <code>toUTC</code> helper builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
+          <p>"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC.</p>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Types</h2>
+        <div class="section-content">
+          <p>Before the rules can be written, the app needs names for its data: a shift, a slot, an assignment and so on. This section defines those types in one file. TypeScript then checks that every part of the app uses them the same way.</p>
+          <div class="step">Create <code>lib/types.ts</code></div>
+<pre><code class="language-ts" data-source="lib/types.ts">// The shared shapes. A date is a YYYY-MM-DD string; a week starts on a Sunday.
+export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
+export type ShiftType = 'opening' | 'mid' | 'closing'
+
+// One shift on one date.
+export interface Slot {
+  date: string
+  shift: ShiftType
+}
+
+export interface Assignment extends Slot {
+  employeeId: string
+  coveredFor?: string // the absent employee, when this shift is a cover
+}
+
+export interface Schedule {
+  weekStart: string
+  status: 'draft' | 'published'
+  assignments: Assignment[]
+}
+
+export interface Employee {
+  id: string
+  name: string
+  kind: 'regular' | 'on-call'
+  keyHolder: boolean
+  maxShiftsPerWeek: number
+}
+
+// A standing constraint that repeats every week. No `shifts` means the whole day.
+export interface StandingRule {
+  employeeId: string
+  day: Day
+  shifts?: ShiftType[]
+}
+
+// Approved time off. `from` and `to` are both inclusive.
+export interface TimeOff {
+  employeeId: string
+  from: string
+  to: string
+  reason?: string
+}
+
+// A recorded absence. The cover is recorded on the covering assignment.
+// The shift is set only when the person was on a shift that day.
+export interface SickCall {
+  id: string
+  employeeId: string
+  date: string
+  shift?: ShiftType
+  reason?: string
+}
+
+// The shifts that run on `date`. An empty list means the store is closed that day.
+export interface Holiday {
+  date: string
+  name: string
+  shifts: ShiftType[]
+}
+
+// A request from staff. Time off (PTO, paid time off) covers from..to. A sick report covers one date (from === to).
+export interface Request {
+  id: string
+  employeeId: string
+  kind: 'pto' | 'sick'
+  from: string
+  to: string
+  note?: string
+  status: 'pending' | 'approved' | 'rejected'
+}</code></pre>
+          <p>A <strong>slot</strong> is one shift on one date. An <strong>assignment</strong> is a slot with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and the manager approves or rejects it.</p>
+          <p>The code says <em>employee</em>. The prose says <em>staff</em>. Each person has a short id such as <code>"alvin"</code>, and the schedule refers to people by that id.</p>
         </div>
       </div>
       <div class="section">
         <h2>Store hours</h2>
         <div class="section-content">
-          <div class="step">Create lib/store.ts</div>
+          <p>You'll write the store-hours code. The hours set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll write the code, then run the tests at the end of this part. Those tests check the week's dates and slot counts, not the hours.</p>
+          <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 
 export const STORE_TIME_ZONE = 'America/Los_Angeles'
@@ -87,13 +170,15 @@ export function shiftHours(day: Day, shift: ShiftType): string {
   const t = shiftTimes(day, shift)
   return `${formatHour(t.start)}–${formatHour(t.end)}`
 }</code></pre>
+          <p>Checkpoint (a reading check, not a test): open <code>lib/store.ts</code> and find <code>shiftTimes</code>. For Friday, the closing shift starts at 15 and ends at 21, as in the table in Part 1.</p>
           <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
         </div>
       </div>
       <div class="section">
         <h2>Date helpers</h2>
         <div class="section-content">
-          <div class="step">Create lib/dates.ts</div>
+          <p>You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.</p>
+          <div class="step">Create <code>lib/dates.ts</code></div>
 <pre><code class="language-ts" data-source="lib/dates.ts">import { STORE_TIME_ZONE } from './store'
 import type { Day } from './types'
 
@@ -149,88 +234,10 @@ export function weekDates(weekStart: string): string[] {
         </div>
       </div>
       <div class="section">
-        <h2>Types</h2>
-        <div class="section-content">
-          <div class="step">Create lib/types.ts</div>
-<pre><code class="language-ts" data-source="lib/types.ts">// The shared shapes. A date is a YYYY-MM-DD string; a week starts on a Sunday.
-export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
-export type ShiftType = 'opening' | 'mid' | 'closing'
-
-// One shift on one date.
-export interface Slot {
-  date: string
-  shift: ShiftType
-}
-
-export interface Assignment extends Slot {
-  employeeId: string
-  coveredFor?: string // the absent employee, when this shift is a cover
-}
-
-export interface Schedule {
-  weekStart: string
-  status: 'draft' | 'published'
-  assignments: Assignment[]
-}
-
-export interface Employee {
-  id: string
-  name: string
-  kind: 'regular' | 'on-call'
-  keyHolder: boolean
-  maxShiftsPerWeek: number
-}
-
-// A standing constraint that repeats every week. No `shifts` means the whole day.
-export interface StandingRule {
-  employeeId: string
-  day: Day
-  shifts?: ShiftType[]
-}
-
-// Approved time off. `from` and `to` are both inclusive.
-export interface TimeOff {
-  employeeId: string
-  from: string
-  to: string
-  reason?: string
-}
-
-// A recorded absence. The cover is recorded on the covering assignment.
-// A person has at most one shift a day, so a sick call names that shift.
-export interface SickCall {
-  id: string
-  employeeId: string
-  date: string
-  shift?: ShiftType
-  reason?: string
-}
-
-// The shifts that run on `date`. An empty list means the store is closed that day.
-export interface Holiday {
-  date: string
-  name: string
-  shifts: ShiftType[]
-}
-
-// A request from staff. PTO covers from..to. A sick report covers one date (from === to).
-export interface Request {
-  id: string
-  employeeId: string
-  kind: 'pto' | 'sick'
-  from: string
-  to: string
-  note?: string
-  status: 'pending' | 'approved' | 'rejected'
-}</code></pre>
-          <p>A <strong>slot</strong> is one shift on one date. An <strong>assignment</strong> is a slot with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and the manager approves or rejects it.</p>
-          <p>The code says *employee*. The prose says *staff*. Each person has a short id such as <code>"alvin"</code>, and the schedule refers to people by that id.</p>
-        </div>
-      </div>
-      <div class="section">
         <h2>Slots for a week</h2>
         <div class="section-content">
-          <div class="step">Create lib/calendar.ts</div>
+          <p>A slot is one shift on one date, and a week has 21 of them. This section writes the function that lists a week's slots and removes any that a holiday closes. The fill in Part 6 places one person in each slot.</p>
+          <div class="step">Create <code>lib/calendar.ts</code></div>
 <pre><code class="language-ts" data-source="lib/calendar.ts">import { dayOfWeek, weekDates } from './dates'
 import { DAY_NAMES, SHIFT_TYPES } from './store'
 import type { Holiday, ShiftType, Slot } from './types'
@@ -259,7 +266,8 @@ export function slotLabel(slot: Slot): string {
       <div class="section">
         <h2>Test the dates and slots</h2>
         <div class="section-content">
-          <div class="step">Create tests/dates.test.ts</div>
+          <p>A test is a short program that runs the code with a known input and checks the output. This section writes the first tests, for the date helpers and the slot list. When they pass, the foundation works, and you can build on it.</p>
+          <div class="step">Create <code>tests/dates.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/dates.test.ts">import { describe, expect, it } from 'vitest'
 import { slotsForWeek, shiftsOn } from '@/lib/calendar'
 import { addDays, isWeekStart, weekDates, weekStartFor } from '@/lib/dates'
@@ -291,8 +299,9 @@ describe('slots', () =&gt; {
     expect(shiftsOn('2026-12-24', holidays)).toEqual(['opening', 'mid'])
   })
 })</code></pre>
+<p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files  1 passed (1)</code> and <code>Tests  4 passed (4)</code>.</p>
         </div>
       </div>
 

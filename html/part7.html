@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 7: Requests, Sick Days, and Cover</title>
+  <title>Part 7: Requests and Sick Reports</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
+  <script>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
 </head>
 <body>
   <div class="page-wrap">
@@ -20,26 +20,28 @@
     </nav>
     <header>
       <div class="part-label">Part 7</div>
-      <h1>Requests, Sick Days, and Cover</h1>
+      <h1>Requests and Sick Reports</h1>
     </header>
     <main id="main">
 
       <div class="section">
         <h2>Requests</h2>
         <div class="section-content">
-          <p>Staff send two kinds of request. Time off covers a range of dates. A sick report covers one date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.</p>
+          <p>Staff send requests for time off or a sick day, and the manager decides on each one. This section explains what a request is and how a request moves from pending to approved. The approval logic in <code>lib/requests.ts</code> comes in the next section. The one-week rule for requests is enforced in <code>submitRequest</code>, which Part 9 covers.</p>
+          <p>Staff send two kinds of request. Time off covers a range of dates. A sick report applies to one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.</p>
           <p>A request must fall within one week, from Sunday to Saturday. That keeps each approval to a single schedule.</p>
         </div>
       </div>
       <div class="section">
         <h2>Approving a request</h2>
         <div class="section-content">
-          <p>Approving time off records the leave, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.</p>
-          <p>The functions return the shifts they remove and the shifts they keep. The page saves the kept shifts, so the schedule and the records change together.</p>
-          <div class="step">Create lib/requests.ts</div>
+          <p>Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. <code>approvePto</code> and <code>approveSick</code> take a request and that week's assignments, and return the record to save and the shifts to keep. For a sick day, the fill records the cover against the person who was out, so the schedule shows who is covering for whom.</p>
+          <p>Approving time off records the time off, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.</p>
+          <p>The functions return the shifts they remove and the shifts they keep. In Part 9, <code>decideRequest</code> saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
+          <div class="step">Create <code>lib/requests.ts</code></div>
 <pre><code class="language-ts" data-source="lib/requests.ts">import type { Assignment, Request, SickCall, TimeOff } from './types'
 
-// Approving approved PTO: the person's shifts in those dates are removed, so the slots open.
+// Approving time off: the person's shifts in those dates are removed, so the slots open.
 export interface PtoResult {
   timeOff: TimeOff
   removed: Assignment[]
@@ -82,8 +84,9 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
       <div class="section">
         <h2>Test the requests</h2>
         <div class="section-content">
+          <p>You'll test approval. Approval changes a week that staff can already see, so each test checks that a request removes the right shifts and records the right absence.</p>
           <p>The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers. The helper <code>onlyOne</code> from the fixtures asserts that exactly one shift was removed.</p>
-          <div class="step">Create tests/requests.test.ts</div>
+          <div class="step">Create <code>tests/requests.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/requests.test.ts">import { describe, expect, it } from 'vitest'
 import { fill } from '@/lib/fill'
 import { approvePto, approveSick } from '@/lib/requests'
@@ -126,8 +129,9 @@ describe('approveSick', () =&gt; {
     expect(result.assignments.filter((a) =&gt; a.coveredFor === 'dylan')).toHaveLength(1)
   })
 })</code></pre>
+<p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files  4 passed (4)</code> and <code>Tests  32 passed (32)</code>.</p>
         </div>
       </div>
 

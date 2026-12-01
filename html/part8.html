@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
+  <script>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
 </head>
 <body>
   <div class="page-wrap">
@@ -27,12 +27,13 @@
       <div class="section">
         <h2>One interface, two stores</h2>
         <div class="section-content">
-          <p>The app reaches storage only through the <code>Repository</code> interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, the app won't start without <code>DATABASE_URL</code>. The Neon version stores the data in Postgres.</p>
-          <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.</p>
-          <div class="step">Create lib/db/repository.ts</div>
+          <p>The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. Repository is the interface for storage. A Map is a built-in table that pairs keys with values.</p>
+          <p>The app reaches storage only through that interface. Each method returns a Promise, a value that arrives later, so the code uses <code>await</code>. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.</p>
+          <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until <code>DATABASE_URL</code> is set.</p>
+          <div class="step">Create <code>lib/db/repository.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
-// The app reaches storage only through this interface. Tests use the in-memory version; the app uses Neon.
+// The app reaches storage only through this interface. Tests use the in-memory version. The app uses Neon when DATABASE_URL is set, and the in-memory version otherwise.
 export interface Repository {
   listStaff(): Promise&lt;Employee[]&gt;
   saveEmployee(employee: Employee): Promise&lt;void&gt;
@@ -174,8 +175,13 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
       <div class="section">
         <h2>The Neon version</h2>
         <div class="section-content">
-          <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
-          <div class="step">Create lib/db/neon.ts</div>
+          <p>You'll write the Neon store, which keeps data in a Postgres database. Each function sends SQL to the database, the language that databases understand. The deployed app uses this version.</p>
+          <p>The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and a function that saves or adds a row. Requests have a get, a save and a list. A week is read with <code>getSchedule</code> and written with <code>saveSchedule</code>, which deletes the week's rows and inserts them again.</p>
+          <p>Three of them carry the main work. <code>getSchedule</code> reads one week's assignments. <code>saveSchedule</code> rewrites that week in one transaction. <code>listSchedules</code> runs one query for the list of weeks in a date range, then two queries for each week through <code>getSchedule</code>.</p>
+          <p>Several details recur across the functions. A value written inside a <code>sql</code> template, such as <code>${tokenHash}</code>, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.] <code>ON CONFLICT DO UPDATE</code> inserts a row, or updates it when a row with the same key already exists, which is how saves work. <code>addSickCall</code> uses <code>ON CONFLICT DO NOTHING</code>, so it skips a duplicate. <code>::text</code>, <code>::date</code>, <code>::float8</code> and <code>::int</code> are casts that convert a value to the named type. <code>COALESCE</code> returns the first value that is not null. The standing-rule key uses it to turn a missing shift list into <code>'all'</code>, which means the whole day.</p>
+          <p>Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
+          <p>Most functions send one SQL statement through the driver and touch a single table. The <code>getSchedule</code> and <code>saveSchedule</code> functions touch two tables. <code>listSchedules</code> touches them through <code>getSchedule</code>, and <code>createSession</code> sends two statements: one clears expired sessions, and one inserts the new one.</p>
+          <div class="step">Create <code>lib/db/neon.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
 import type { Assignment, Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
@@ -183,7 +189,7 @@ import { standingKey, type Repository } from './repository'
 
 // Dates are selected as text, so the driver never builds a JavaScript Date in the server's time zone.
 export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Repository {
-  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Run `vercel env pull`.')
+  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Add the pooled connection string from Neon to .env.local.')
   const sql = neon(databaseUrl)
 
   return {
@@ -432,7 +438,8 @@ function toRequest(r: RequestRow): Request {
     status: r.status,
   }
 }</code></pre>
-          <div class="step">Create lib/db/schema.sql</div>
+          <div class="step">Create <code>lib/db/schema.sql</code></div>
+          <p>A schema is the list of tables and their columns that the database keeps. This file writes that list in SQL, the language databases understand.</p>
 <pre><code class="language-sql" data-source="lib/db/schema.sql">CREATE TABLE IF NOT EXISTS employees (
   id          TEXT PRIMARY KEY,
   name        TEXT NOT NULL,
@@ -505,9 +512,10 @@ CREATE TABLE IF NOT EXISTS login_attempts (
         </div>
       </div>
       <div class="section">
-        <h2>Choose the store</h2>
+        <h2>Choose the store and load a week</h2>
         <div class="section-content">
-          <div class="step">Create lib/db/index.ts</div>
+          <p>The app picks its store each time a page needs one. The manager pages load a week through <code>loadContext</code> and <code>loadSchedule</code>, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
+          <div class="step">Create <code>lib/db/index.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
 import { createNeonRepository } from './neon'
 import { createMemoryRepository } from './repository'
@@ -516,7 +524,7 @@ import type { Repository } from './repository'
 export { standingKey } from './repository'
 
 // Without DATABASE_URL the app keeps its data in memory, seeded from lib/seed.ts, for development.
-// Restarting the server resets it. Production must set DATABASE_URL: the app won't start without it.
+// Restarting the server resets it. Production must set DATABASE_URL: without it, every page that reads data fails.
 let memory: Repository | undefined
 
 export function getRepository(): Repository {
@@ -527,7 +535,7 @@ export function getRepository(): Repository {
   memory ??= createMemoryRepository({ staff: STAFF, standing: STANDING, holidays: HOLIDAYS })
   return memory
 }</code></pre>
-          <div class="step">Create lib/context.ts</div>
+          <div class="step">Create <code>lib/context.ts</code></div>
 <pre><code class="language-ts" data-source="lib/context.ts">import { addDays } from './dates'
 import type { Repository } from './db/repository'
 import type { RuleContext } from './rules'
@@ -562,8 +570,9 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
       <div class="section">
         <h2>Signing in</h2>
         <div class="section-content">
-          <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and action checks the session before it runs. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
-          <div class="step">Create lib/auth.ts</div>
+          <p>The manager signs in once with the password. This section writes the sign-in code. The app checks the password, gives the browser a random session token in a cookie, and keeps a record of that session on the server. The section also covers sign-out and a limit on wrong guesses.</p>
+          <p>The session works as Part 3 describes, and it lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
+          <div class="step">Create <code>lib/auth.ts</code></div>
 <pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
@@ -625,17 +634,18 @@ export async function requireManager(): Promise&lt;void&gt; {
       <div class="section">
         <h2>Optional: create the tables in Neon</h2>
         <div class="section-content">
-          <div class="step">Create scripts/setup-db.ts</div>
+          <p>This section is optional for local work and required before you deploy. It creates the database tables and loads the example data. Run it once against a new, empty database.</p>
+          <div class="step">Create <code>scripts/setup-db.ts</code></div>
 <pre><code class="language-ts" data-source="scripts/setup-db.ts">// Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
-// Safe to run again: it adds missing rows and never overwrites a manager's edits.
+// Run once per database. A re-run re-adds any seed holiday or staff row that was deleted. Standing rules load only into an empty table.
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
 import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
 
 const url = process.env.DATABASE_URL
 if (!url) {
-  console.error('DATABASE_URL is not set. Run `vercel env pull .env.local` first.')
+  console.error('DATABASE_URL is not set. Add the pooled connection string from Neon to .env.local, or put it on the command line.')
   process.exit(1)
 }
 const sql = neon(url)
@@ -670,15 +680,17 @@ await sql.transaction([
 ])
 
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
-          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. Running it again adds only what is missing, so the manager's edits are kept.</p>
+          <p>Run the setup against the database you created in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds back any missing staff or holiday row. On that run the count reads <code>Standing rules: kept</code>, because standing rules load only into an empty table.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
-          <p>The output reports the counts it loaded.</p>
+          <p>The output ends with the counts it loaded:</p>
+<pre><code class="language-plaintext">Staff: 8. Standing rules: 6. Holidays: 3.</code></pre>
         </div>
       </div>
       <div class="section">
         <h2>Test the repository</h2>
         <div class="section-content">
-          <div class="step">Create tests/repository.test.ts</div>
+          <p>You'll test the memory store, the context loader, and the sign-in records, because a broken save would otherwise reach a page unnoticed. No test covers the Neon store, so its functions are checked only by reading the code and by running the app.</p>
+          <div class="step">Create <code>tests/repository.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/repository.test.ts">import { describe, expect, it } from 'vitest'
 import { createMemoryRepository } from '@/lib/db/repository'
 import { loadContext, loadSchedule } from '@/lib/context'
@@ -706,7 +718,7 @@ describe('repository', () =&gt; {
   })
 
   it('carries the closings of the week before into the context', async () =&gt; {
-    // Alvin closed Saturday 2026-11-21; he can't open Sunday 2026-11-22.
+    // A closing on Saturday 2026-11-21 blocks an opening on Sunday 2026-11-22.
     const previous = {
       weekStart: '2026-11-15',
       status: 'published' as const,
@@ -742,8 +754,9 @@ describe('repository', () =&gt; {
     expect(await repo.countFailedLogins(Date.now() + 60_000)).toBe(0)
   })
 })</code></pre>
+<p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: Vitest reports no failures. Every test so far runs without a database.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files  5 passed (5)</code> and <code>Tests  39 passed (39)</code>. Every test so far runs without a database.</p>
         </div>
       </div>
 

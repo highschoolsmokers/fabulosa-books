@@ -14,8 +14,8 @@ export const STAFF: Employee[] = [
 
 export const STANDING: StandingRule[] = [
   { employeeId: 'marcus', day: 0 }, // Sundays off
-  { employeeId: 'joel', day: 4 }, // Thursday class
-  { employeeId: 'dylan', day: 2, shifts: ['closing'] }, // Tuesday evenings
+  { employeeId: 'joel', day: 4 }, // Out on Thursdays
+  { employeeId: 'dylan', day: 2, shifts: ['closing'] }, // Out for Tuesday closing
   { employeeId: 'violet', day: 1 }, // Mondays off
   { employeeId: 'johnny', day: 5, shifts: ['mid', 'closing'] },
   { employeeId: 'johnny', day: 6, shifts: ['mid', 'closing'] },

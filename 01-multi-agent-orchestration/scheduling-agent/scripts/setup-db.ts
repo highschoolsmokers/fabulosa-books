@@ -1,13 +1,13 @@
 // Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
-// Safe to run again: it adds missing rows and never overwrites a manager's edits.
+// Run once per database. A re-run re-adds any seed holiday or staff row that was deleted. Standing rules load only into an empty table.
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
 import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
 
 const url = process.env.DATABASE_URL
 if (!url) {
-  console.error('DATABASE_URL is not set. Run `vercel env pull .env.local` first.')
+  console.error('DATABASE_URL is not set. Add the pooled connection string from Neon to .env.local, or put it on the command line.')
   process.exit(1)
 }
 const sql = neon(url)

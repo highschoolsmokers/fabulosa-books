@@ -61,7 +61,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
     )
     .map((x) => x.slot)
 
-  // Depth-first search with backtracking, so a full week is found when one exists.
+  // Depth-first search with backtracking, so a full week is found when the search finishes within SEARCH_LIMIT steps.
   const current = [...base]
   let budget = SEARCH_LIMIT
   const search = (i: number): boolean => {

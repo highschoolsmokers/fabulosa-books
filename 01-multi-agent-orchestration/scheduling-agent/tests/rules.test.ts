@@ -91,7 +91,7 @@ describe('validateSchedule', () => {
   })
 
   it('flags a person who closed the last night of the week before and opens Sunday', () => {
-    // Alvin opens Sunday; if he closed Saturday of the week before, he can't.
+    // Alvin opens Sunday. A Saturday closing in the week before blocks that opening.
     expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['alvin'] }))).toContain('rest-after-closing')
     expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['marcus'] }))).not.toContain('rest-after-closing')
   })
