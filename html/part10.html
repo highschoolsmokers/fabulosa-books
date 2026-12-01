@@ -28,7 +28,7 @@
         <h2>The fairness reviewer</h2>
         <div class="section-content">
           <p>A rule can't see every pattern. For example, one person may close too many nights in one week. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
-          <p>The reviewer uses <code>ToolLoopAgent</code>, which runs the model in a loop until it gives an answer. This reviewer has no tools, so the loop ends after one call. <code>Output.object</code> asks the model for JSON that matches a zod schema, so the code can read the answer.</p>
+          <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177, the version this tutorial was tested with. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, so the loop ends after one call. <code>Output.object</code> asks the model for JSON that matches a zod schema, so the code can read the answer.</p>
           <p>A legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.</p>
           <p>The code counts first. <code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
@@ -116,7 +116,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
         <h2>The announcement writer</h2>
         <div class="section-content">
           <p>After a week is published, the manager posts a note to the staff chat. This section writes the model job that drafts that note. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
-          <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back. The code checks nothing in that text.</p>
+          <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back.</p>
           <p>Nothing checks the draft against the shift lines, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
           <p>Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
           <div class="step">Create <code>lib/agents/announcement.ts</code></div>
@@ -267,7 +267,7 @@ describe('draftAnnouncement', () =&gt; {
         <div class="section-content">
           <p>You'll write the review page, where the manager sees the fairness review and the draft note for one week. Nothing is sent or saved on this page.</p>
           <p>The review page runs both model jobs when it opens. It takes a few seconds, because it waits for the model. It sends nothing and saves nothing. It counts only published weeks as history, and it shows a message if the model call fails. The manager copies the draft into the staff chat. Each view calls the model twice, which costs money. The catch covers only the two model calls. A database error shows the error page instead.</p>
-          <div class="step">Create <code>app/manager/week/[<code>weekStart</code>]/review/page.tsx</code></div>
+          <div class="step">Create <code>app/manager/week/[weekStart]/review/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/review/page.tsx">import { notFound } from 'next/navigation'
 import { draftAnnouncement } from '@/lib/agents/announcement'
 import { reviewFairness } from '@/lib/agents/reviewer'
@@ -334,7 +334,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The page needs the AI Gateway from the optional section in Part 3. Without it, the page shows a message. The rest of this part still works.</p>
+          <p>The page needs the AI Gateway from the optional section in Part 3. Without it, the page shows a message. The rest of this part still works. If the app isn't still running from Part 9, start it with this command.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open a week that has shifts, then choose <strong>Review fairness and draft the announcement</strong>.</p>
           <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.</p>
@@ -414,7 +414,7 @@ git push -u origin main</code></pre>
             <li><strong>One shared password.</strong> Anyone who knows the manager password is the manager. The app has no separate accounts.</li>
             <li><strong>No rate limit on requests.</strong> The request form accepts any number of requests from anyone.</li>
             <li><strong>Manual schema changes.</strong> The app has no migrations. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>
-            <li><strong>Message matching.</strong> The fill and setShift identify a problem by its message text. Two different problems with the same text count as one, and a changed message counts as new.</li>
+            <li><strong>Message matching.</strong> The fill and setShift compare problems by their message text, as Part 6 explains.</li>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>

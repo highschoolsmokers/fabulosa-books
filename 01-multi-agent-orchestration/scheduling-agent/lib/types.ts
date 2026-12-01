@@ -59,7 +59,7 @@ export interface Holiday {
   shifts: ShiftType[]
 }
 
-// A request from staff. PTO covers from..to. A sick report covers one date (from === to).
+// A request from staff. Time off (PTO, paid time off) covers from..to. A sick report covers one date (from === to).
 export interface Request {
   id: string
   employeeId: string

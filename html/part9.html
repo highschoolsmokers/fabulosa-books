@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>The pages share a layout, a calendar grid and some Next.js concepts. This section explains those shared pieces and the Next.js terms the rest of the part uses, so the pages make sense when you read them.</p>
           <p>These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.</p>
-        <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. A function passed to a form's <code>action</code> attribute runs when the form submits. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> arrives as a promise, so each page awaits it.</p>
+        <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. A function passed to a form's <code>action</code> attribute runs when the form submits. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them.</p>
           <div class="step">Create <code>components/Calendar.tsx</code></div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
 import { shiftsOn } from '@/lib/calendar'
@@ -210,7 +210,7 @@ export async function submitRequest(formData: FormData) {
   await repo.saveRequest({ id: randomUUID(), employeeId, kind, from, to, note, status: 'pending' })
   redirect('/request?sent=1')
 }</code></pre>
-          <p>The manager actions in <code>app/manager/actions.ts</code> follow the order from the start of this section. login, logout and <code>submitRequest</code> are public. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.</p>
+          <p>The manager actions in <code>app/manager/actions.ts</code> follow the order from the start of this section. The <code>login</code>, <code>logout</code>, and <code>submitRequest</code> actions are public. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.</p>
           <p><code>setShift</code> refuses only the changes that add a problem. It checks the week before the change and after it, collects the problem messages from each, and refuses the change if the after list has a message the before list lacks. A problem that was already there does not block an unrelated edit.</p>
           <div class="step">Create <code>app/manager/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'
@@ -446,7 +446,7 @@ export default async function Home() {
   )
 }</code></pre>
           <p>This page shows one published week to anyone with the link. It reads the saved week and shows each shift, or Open when no one holds it.</p>
-          <div class="step">Create <code>app/published/[<code>weekStart</code>]/page.tsx</code></div>
+          <div class="step">Create <code>app/published/[weekStart]/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/published/[weekStart]/page.tsx">import { notFound } from 'next/navigation'
 import { Calendar } from '@/components/Calendar'
 import { getRepository } from '@/lib/db'
@@ -556,7 +556,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
       <div class="section">
         <h2>The manager pages</h2>
         <div class="section-content">
-          <p>The manager pages show the week grid. The review link on the week page opens a page that Part 10 builds, so it doesn't work until then. This section writes the week page, where the manager fills a week, edits its shifts and publishes it.</p>
+          <p>The manager pages show the week grid. The review link on the week page opens a page that Part 10 builds, so it doesn't work until then. This section writes two pages: the week page, where the manager fills a week, edits its shifts and publishes it, and the manager home page.</p>
           <p>The manager home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.</p>
           <p>The manager home page checks the manager with <code>requireManager</code> first, and it shows any error from the URL.</p>
           <div class="step">Create <code>app/manager/page.tsx</code></div>
@@ -601,7 +601,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
   )
 }</code></pre>
           <p>The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result. The select lists the people that <code>candidatesFor</code> allows, in the order it returns them, and it keeps the current person in the list even when a rule would now refuse them.</p>
-          <div class="step">Create <code>app/manager/week/[<code>weekStart</code>]/page.tsx</code></div>
+          <div class="step">Create <code>app/manager/week/[weekStart]/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/page.tsx">import { notFound } from 'next/navigation'
 import { Calendar } from '@/components/Calendar'
 import { loadContext, loadSchedule } from '@/lib/context'
@@ -690,7 +690,7 @@ export default async function WeekPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>Each cell lists the people who can legally take that shift. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.</p>
+          <p>Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.</p>
         </div>
       </div>
       <div class="section">

@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Hours and holidays</h2>
         <div class="section-content">
-          <p>The store's calendar comes first: the regular hours, and the holidays that close the store or change its shifts. The app uses both to decide which shifts exist in a given week.</p>
+          <p>In this section you'll write the store's calendar as code: the regular hours, and the holidays that close the store or change its shifts. The app uses both to decide which shifts exist in a given week.</p>
           <p>The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.</p>
         </div>
       </div>
@@ -105,7 +105,7 @@ export interface Holiday {
   shifts: ShiftType[]
 }
 
-// A request from staff. PTO covers from..to. A sick report covers one date (from === to).
+// A request from staff. Time off (PTO, paid time off) covers from..to. A sick report covers one date (from === to).
 export interface Request {
   id: string
   employeeId: string

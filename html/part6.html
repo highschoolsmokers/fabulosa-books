@@ -27,7 +27,7 @@
       <div class="section">
         <h2>How the fill places people</h2>
         <div class="section-content">
-          <p>Filling a week is the app's main job: put one person in every open slot without breaking a rule. This section explains how the fill chooses people, and what it does when it can't find a complete answer. Read it before the code, which follows the same steps. A problem is identified by its message text. Two different problems with the same text count as one, and a changed message counts as new.</p>
+          <p>Filling a week is the app's main job: put one person in every open slot without breaking a rule. This section explains how the fill chooses people, and what it does when it can't find a complete answer. Read it before the code, which follows the same steps. A problem is identified by its message text. For example, when Alvin's count goes from 6 shifts to 7, the message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so setShift treats it as a new problem.</p>
           <p>The fill places one person on one slot at a time. Before the search it sorts the open slots once, by how few legal candidates each has before the fill places anyone, so the hard slots come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.</p>
           <p>Every try goes through <code>validateSchedule</code> with <code>complete: false</code>. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.</p>
           <p>When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never adds a problem the week did not already have. A slot it cannot fill stays open.</p>
@@ -134,7 +134,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
       <div class="section">
         <h2>Test the fill</h2>
         <div class="section-content">
-          <p>You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill. The cover test is artificial: it records a sick day for someone who never held that shift, so it isolates the rule that the latest absence decides who covered it.</p>
+          <p>You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill. The test named <em>credits a cover to the latest recorded absence on the shift</em> is artificial: it records a sick day for someone who never held that shift, so it isolates the rule that the latest absence decides who covered it.</p>
           <div class="step">Create <code>tests/fill.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/fill.test.ts">import { describe, expect, it } from 'vitest'
 import { candidatesFor, fill } from '@/lib/fill'
@@ -223,7 +223,7 @@ describe('fill', () =&gt; {
 })</code></pre>
 <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: the summary ends with <code>Test Files  3 passed (3)</code> and <code>Tests  29 passed (29)</code>. The fill places 21 people in an empty week and 18 around Thanksgiving.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files  3 passed (3)</code> and <code>Tests  29 passed (29)</code>. The fill places people in 21 slots in an empty week and in 18 around Thanksgiving.</p>
         </div>
       </div>
 
