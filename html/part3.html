@@ -47,7 +47,7 @@ npm init -y</code></pre>
           <div class="step">Install the dependencies</div>
 <pre><code class="language-bash">npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
-          <p><code>ai</code> gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types. <code>zod</code> checks that data has the shape the code expects, such as a model's answer.</p>
+          <p><code>ai</code> gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. [ASSUMPTION: from the AI SDK documentation at the time of writing; check it before you rely on it.] <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types. <code>zod</code> checks that data has the shape the code expects, such as a model's answer.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
           <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here.</p>
@@ -84,7 +84,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "vitest": "^5.1.1"
   }
 }</code></pre>
-          <p><code>"type": "module"</code> lets Node run the TypeScript files in <code>scripts/</code> directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases label the feature differently, so check the notes for the version you install.</p>
+          <p><code>"type": "module"</code> makes the TypeScript files in <code>scripts/</code> ES modules. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases label the feature differently, so check the notes for the version you install.</p>
           <p>The <code>db:setup</code> script runs a file that Part 8 creates. Save package.json now. The file <code>scripts/setup-db.ts</code> comes in Part 8.</p>
           <div class="step">Install the packages</div>
           <ol>
@@ -192,12 +192,12 @@ next-env.d.ts
 <pre><code class="language-bash">vercel link</code></pre>
           <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run <code>vercel login</code> first. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes.</p>
           <div class="step">Add a card to the AI Gateway</div>
-          <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type <code>customer_verification_required</code>. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.</p>
+          <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type <code>customer_verification_required</code>. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.] Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.</p>
           <ol>
             <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page. [ASSUMPTION: the page name is from the Vercel dashboard at the time of writing.]</li>
             <li>Add a card.</li>
           </ol>
-          <p>With a card on file, the gateway's free credit is available. <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request.</p>
+          <p>With a card on file, the gateway's free credit is available. <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]</p>
           <div class="step">Create a Neon database</div>
           <ol>
             <li>Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>

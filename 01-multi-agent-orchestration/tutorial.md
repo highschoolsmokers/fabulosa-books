@@ -46,7 +46,7 @@ Staff send requests for time off and sick days. A sick report is the request; a 
 
 Nothing is published until every shift has one person and no rule is broken. Staff see the published week on a read-only page.
 
-A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and nothing is sent without the manager.
+A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and the manager copies any draft to staff by hand.
 
 The stack:
 
@@ -91,7 +91,7 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 
 ### What you need
 
-This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Neon and a credit card are optional, and Git is an optional tool. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.
+This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The Vercel, GitHub, and Neon accounts and a credit card on the Vercel team are optional. Git is optional too. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.
 
 - Node.js 22.18 or later in the 22 line, or Node.js 24 or later.
 - A code editor, such as VS Code.
@@ -123,7 +123,7 @@ Each part of the app has one job, named here. The rules check a schedule, the fi
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff note from the calendar's facts. Nothing is sent.
-- **The manager** makes every change to the calendar, and a single-shift edit is refused when it adds a problem. Approvals skip that check. Holiday edits have their own check, which refuses a holiday that would close a staffed shift. Staff send requests; the manager decides.
+- **The manager** makes every change to the calendar. Approvals skip the rules check. Holiday edits have their own check, which refuses a holiday that would close a staffed shift. Staff send requests; the manager decides.
 
 ### Dates, not weekdays
 
@@ -184,7 +184,7 @@ npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider
 ```
 
-`ai` gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. `@ai-sdk/provider` is for the tests only: they build a fake model from its types. `zod` checks that data has the shape the code expects, such as a model's answer.
+`ai` gives you the agent loop (the part that calls the model, runs the tools it asks for, and repeats until it has an answer) and the model calls. [ASSUMPTION: from the AI SDK documentation at the time of writing; check it before you rely on it.] `@ai-sdk/provider` is for the tests only: they build a fake model from its types. `zod` checks that data has the shape the code expects, such as a model's answer.
 
 Checkpoint: both installs finish without errors, and the folder has a `node_modules` directory.
 
@@ -229,7 +229,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 }
 ```
 
-`"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
+`"type": "module"` makes the TypeScript files in `scripts/` ES modules. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
 
 The `db:setup` script runs a file that Part 8 creates. Save package.json now. The file `scripts/setup-db.ts` comes in Part 8.
 
@@ -375,12 +375,12 @@ vercel link
 
 **Add a card to the AI Gateway**
 
-Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.
+Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type `customer_verification_required`. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.] Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.
 
 1. In the Vercel dashboard, open your team's **AI Gateway** page. [ASSUMPTION: the page name is from the Vercel dashboard at the time of writing.]
 2. Add a card.
 
-With a card on file, the gateway's free credit is available. [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request.
+With a card on file, the gateway's free credit is available. [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]
 
 **Create a Neon database**
 
@@ -430,7 +430,7 @@ Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, `MANAGER_PASSWORD`, and `DATAB
 
 ### Hours and holidays
 
-The store's calendar comes first: the regular hours, and the holidays that close the store or change its shifts. The app uses both to decide which shifts exist in a given week, so this comes first.
+The store's calendar comes first: the regular hours, and the holidays that close the store or change its shifts. The app uses both to decide which shifts exist in a given week.
 
 The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.
 
@@ -438,7 +438,7 @@ The store's hours and shifts are the ones Part 1 set out. A holiday can close a 
 
 Dates are easy to get wrong in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.
 
-Don't call `toISOString()` on a date made from local time. Call it only on a date made with `Date.UTC`, as the helper below does. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The `toUTC` helper builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
+Don't call `toISOString()` on a date made from local time. Call it only on a date made with `Date.UTC`, as the helper below does. `toISOString()` returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The `toUTC` helper builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
 The code keeps every date as a `YYYY-MM-DD` string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.
 
@@ -529,7 +529,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store-hours code. The store's hours decide which shifts exist, so every later part depends on this code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. The tests at the end of this part check the week's dates and slot counts, not the hours.
+You'll write the store-hours code. The store's hours decide which shifts exist, so every later part depends on this code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then run the tests at the end of this part. Those tests check the week's dates and slot counts, not the hours.
 
 **Create `lib/store.ts`**
 
@@ -1127,7 +1127,7 @@ describe('validateSchedule', () => {
   })
 
   it('flags a person who closed the last night of the week before and opens Sunday', () => {
-    // Alvin opens Sunday; if he closed Saturday of the week before, he can't.
+    // Alvin opens Sunday. A Saturday closing in the week before blocks that opening.
     expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['alvin'] }))).toContain('rest-after-closing')
     expect(rules(check(validSchedule(), { ...ctx, previousClosings: ['marcus'] }))).not.toContain('rest-after-closing')
   })
@@ -1157,9 +1157,9 @@ Checkpoint: the summary ends with `Test Files 2 passed (2)` and `Tests 20 passed
 
 ### How the fill places people
 
-Filling a week is the app's main job: put one person in every open slot without breaking a rule. This section explains how the fill chooses people, and what it does when it can't find a complete answer. Read it before the code, which follows the same steps. A problem is identified by its message text, so rewording a message changes what the fill accepts.
+Filling a week is the app's main job: put one person in every open slot without breaking a rule. This section explains how the fill chooses people, and what it does when it can't find a complete answer. Read it before the code, which follows the same steps. A problem is identified by its message text. Two different problems with the same text count as one, and a changed message counts as new.
 
-The fill places one person on one slot at a time. Before the search it sorts the open slots once, by how few legal candidates each has at the start of the week, so the hard slots come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
+The fill places one person on one slot at a time. Before the search it sorts the open slots once, by how few legal candidates each has before the fill places anyone, so the hard slots come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
 
 Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.
 
@@ -1324,7 +1324,7 @@ describe('fill', () => {
     const sickCtx = { ...ctx, sickCalls: [{ id: 's1', employeeId: 'dylan', date: '2026-11-25' }] }
     const base = validSchedule().assignments.filter((a) => !(a.date === '2026-11-25' && a.shift === 'closing'))
     const ids = candidatesFor({ date: '2026-11-25', shift: 'closing' }, base, WEEK, sickCtx).map((e) => e.id)
-    // Alvin can't close Wednesday: he opens Thursday, and the rest rule forbids that.
+    // Alvin can't close Wednesday and also open Thursday: the rest rule forbids that.
     expect(ids).toEqual(['billy', 'marcus'])
   })
 
@@ -2195,7 +2195,7 @@ await sql.transaction([
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)
 ```
 
-Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.
+Run the setup against the database you created in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds back any missing staff or holiday row, but it loads standing rules only into an empty table.
 
 ```bash
 npm run db:setup
@@ -2242,7 +2242,7 @@ describe('repository', () => {
   })
 
   it('carries the closings of the week before into the context', async () => {
-    // Alvin closed Saturday 2026-11-21; he can't open Sunday 2026-11-22.
+    // A closing on Saturday 2026-11-21 blocks an opening on Sunday 2026-11-22.
     const previous = {
       weekStart: '2026-11-15',
       status: 'published' as const,
@@ -2444,7 +2444,7 @@ td select { max-width: 100%; }
 
 Actions are the server functions that run when a form submits. This section writes them. Each manager action calls `requireManager` first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call `requireManager`.
 
-Server actions run when a form is submitted. The public actions sign the manager in and accept staff requests. The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists.
+The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists.
 
 The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.
 
@@ -3025,7 +3025,7 @@ export default async function WeekPage({
 }
 ```
 
-Each cell lists the people who can legally take that shift, in the order `candidatesFor` returns them. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.
+Each cell lists the people who can legally take that shift. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.
 
 ### Requests, staff, and holidays
 
@@ -3265,7 +3265,7 @@ Checkpoint: run `npm run typecheck`. It finishes without errors. Nothing has run
 
 ### Run the calendar
 
-You'll walk through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your `.env.local` sets `DATABASE_URL`, run `npm run db:setup` first. The review link on the week page works only after Part 10.
+You'll walk through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your `.env.local` sets `DATABASE_URL`, run `npm run db:setup` first.
 
 **Start the app**
 
@@ -3308,7 +3308,7 @@ A rule can't see every pattern. For example, one person may close too many night
 
 The reviewer uses `ToolLoopAgent`, which runs the model in a loop until it gives an answer. This reviewer has no tools, so the loop ends after one call. `Output.object` asks the model for JSON that matches a zod schema, so the code can read the answer.
 
-A legal week can still be unfair. If Dylan closes four nights and Violet closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.
+A legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.
 
 The code counts first. `fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.
 
@@ -3356,7 +3356,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 
 **Create `lib/models.ts`**
 
-The model id is a gateway string, read from the code below. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in `lib/models.ts`.]
+The model id is the string the AI Gateway uses to pick a model. The code below sets it. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in `lib/models.ts`.]
 
 <!-- source: lib/models.ts -->
 ```ts
@@ -3387,7 +3387,7 @@ export const fairnessReport = z.object({
   summary: z.string().describe('Two sentences at most.'),
 })
 
-// The fairness reviewer: a subagent with its own short instructions and no tools.
+// The fairness reviewer: a separate model call with its own short instructions and no tools.
 export function createFairnessReviewer(model: LanguageModel) {
   return new ToolLoopAgent({
     id: 'fairness-reviewer',
@@ -3407,7 +3407,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
 }
 ```
 
-The reviewer is a subagent: a separate agent with its own short instructions and no tools. `Output.object` makes it return data that matches `fairnessReport`, so the page reads `findings` and `summary` rather than parsing prose.
+The reviewer is a separate model job with its own short instructions and no tools. `Output.object` makes it return data that matches `fairnessReport`, so the page reads `findings` and `summary` rather than parsing prose.
 
 ### The announcement writer
 
@@ -3718,6 +3718,8 @@ git remote add origin https://github.com/your-user/fabulosa-scheduler.git
 git push -u origin main
 ```
 
+The `-b` flag needs Git 2.28 or later. Run `git --version` to check.
+
 The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit.
 
 The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]
@@ -3746,29 +3748,30 @@ Here is what the app doesn't do yet. Read it before you rely on the app for real
 
 The app is a working core, not a finished product. These gaps are the next work:
 
-1. **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.
-2. **Staff list.** The pages can't add, rename, or remove staff, so the list changes only through the seed file or the Neon console.
-3. **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.
-4. **Notifications and calendar export.** The app doesn't send staff anything, and it has no calendar file to subscribe to.
-5. **An audit log.** The records show what was approved. They don't show who changed a shift, or when.
-6. **Review calls.** The review page calls the model twice on every view. Its error message names the actual error, but the hint after it always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request would fix the first problem, and a hint chosen by error type would fix the second.
-7. **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
-8. **Time-off covers.** The fill labels a cover only when the absence is a sick call. A cover for approved time off gets no label.
-9. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
-10. **Undo.** An approval can't be reversed in the app. To put a person back, back up the `sick_calls` or `time_off` row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.
-11. **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
-12. **Approval writes.** Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.
-13. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
-14. **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.
-15. **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
-16. **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
-17. **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in `lib/store.ts`. Changing the store's hours means editing that file.
-18. **One shared password.** Anyone who knows the manager password is the manager. The app has no separate accounts.
-19. **No rate limit on requests.** The request form accepts any number of requests from anyone.
-20. **Manual schema changes.** The app has no migrations. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
-21. **Message matching.** The fill identifies a problem by its message text, so rewording a message changes what the fill accepts.
-22. **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
-23. **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
-24. **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
-25. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so `lib/store.ts` is checked only by reading it.
-26. **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems.
+- **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.
+- **Staff list.** The pages can't add, rename, or remove staff, so the list changes only through the seed file or the Neon console.
+- **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.
+- **Notifications and calendar export.** The app doesn't send staff anything, and it has no calendar file to subscribe to.
+- **An audit log.** The records show what was approved. They don't show who changed a shift, or when.
+- **Review calls.** The review page calls the model twice on every view. Its error message names the actual error, but the hint after it always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request would fix the first problem, and a hint chosen by error type would fix the second.
+- **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
+- **Time-off covers.** The fill labels a cover only when the absence is a sick call. A cover for approved time off gets no label.
+- **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
+- **Undo.** An approval can't be reversed in the app. To put a person back, back up the `sick_calls` or `time_off` row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.
+- **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
+- **Approval writes.** Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.
+- **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
+- **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the week page shows how many slots are open and marks their cells Open.
+- **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
+- **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
+- **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
+- **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in `lib/store.ts`. Changing the store's hours means editing that file.
+- **One shared password.** Anyone who knows the manager password is the manager. The app has no separate accounts.
+- **No rate limit on requests.** The request form accepts any number of requests from anyone.
+- **Manual schema changes.** The app has no migrations. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
+- **Message matching.** The fill and setShift identify a problem by its message text. Two different problems with the same text count as one, and a changed message counts as new.
+- **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
+- **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
+- **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
+- **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so `lib/store.ts` is checked only by reading it.
+- **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems.

@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>A rule can't see every pattern. For example, one person may close too many nights in one week. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
           <p>The reviewer uses <code>ToolLoopAgent</code>, which runs the model in a loop until it gives an answer. This reviewer has no tools, so the loop ends after one call. <code>Output.object</code> asks the model for JSON that matches a zod schema, so the code can read the answer.</p>
-          <p>A legal week can still be unfair. If Dylan closes four nights and Violet closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.</p>
+          <p>A legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.</p>
           <p>The code counts first. <code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fairness.ts">import { dayOfWeek } from './dates'
@@ -69,7 +69,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
   }))
 }</code></pre>
           <div class="step">Create <code>lib/models.ts</code></div>
-          <p>The model id is a gateway string, read from the code below. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in <code>lib/models.ts</code>.]</p>
+          <p>The model id is the string the AI Gateway uses to pick a model. The code below sets it. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in <code>lib/models.ts</code>.]</p>
 <pre><code class="language-ts" data-source="lib/models.ts">// Model ids go through the Vercel AI Gateway. Both model jobs here are narrow and run on
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
@@ -91,7 +91,7 @@ export const fairnessReport = z.object({
   summary: z.string().describe('Two sentences at most.'),
 })
 
-// The fairness reviewer: a subagent with its own short instructions and no tools.
+// The fairness reviewer: a separate model call with its own short instructions and no tools.
 export function createFairnessReviewer(model: LanguageModel) {
   return new ToolLoopAgent({
     id: 'fairness-reviewer',
@@ -109,7 +109,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
   const { output } = await createFairnessReviewer(model).generate({ prompt: JSON.stringify(stats) })
   return output
 }</code></pre>
-          <p>The reviewer is a subagent: a separate agent with its own short instructions and no tools. <code>Output.object</code> makes it return data that matches <code>fairnessReport</code>, so the page reads <code>findings</code> and <code>summary</code> rather than parsing prose.</p>
+          <p>The reviewer is a separate model job with its own short instructions and no tools. <code>Output.object</code> makes it return data that matches <code>fairnessReport</code>, so the page reads <code>findings</code> and <code>summary</code> rather than parsing prose.</p>
         </div>
       </div>
       <div class="section">
@@ -371,6 +371,7 @@ git add .
 git commit -m "First commit"
 git remote add origin https://github.com/your-user/fabulosa-scheduler.git
 git push -u origin main</code></pre>
+          <p>The <code>-b</code> flag needs Git 2.28 or later. Run <code>git --version</code> to check.</p>
           <p>The <code>.gitignore</code> from Part 3 keeps <code>.env.local</code> and <code>node_modules</code> out of the commit.</p>
           <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
           <div class="step">Deploy the app</div>
@@ -391,7 +392,7 @@ git push -u origin main</code></pre>
         <div class="section-content">
           <p>Here is what the app doesn't do yet. Read it before you rely on the app for real schedules.</p>
           <p>The app is a working core, not a finished product. These gaps are the next work:</p>
-          <ol>
+          <ul>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.</li>
             <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff, so the list changes only through the seed file or the Neon console.</li>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.</li>
@@ -405,20 +406,21 @@ git push -u origin main</code></pre>
             <li><strong>Hand-set covers.</strong> Setting a covered shift by hand clears its "covering" label. Only the fill records covers.</li>
             <li><strong>Approval writes.</strong> Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
-            <li><strong>Partial fills.</strong> Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.</li>
+            <li><strong>Partial fills.</strong> Fill keeps the placements it finds even when some slots stay open, and the week page shows how many slots are open and marks their cells Open.</li>
+            <li><strong>Rest across weeks.</strong> Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.</li>
             <li><strong>Public open shifts.</strong> Staff see open shifts on the published page until the manager fills them.</li>
             <li><strong>Public pages.</strong> Anyone with the address can read a published week and the staff names on the request form.</li>
             <li><strong>Hard-coded hours.</strong> The opening and mid starts, and the closing hours by day, are fixed in <code>lib/store.ts</code>. Changing the store's hours means editing that file.</li>
             <li><strong>One shared password.</strong> Anyone who knows the manager password is the manager. The app has no separate accounts.</li>
             <li><strong>No rate limit on requests.</strong> The request form accepts any number of requests from anyone.</li>
             <li><strong>Manual schema changes.</strong> The app has no migrations. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>
-            <li><strong>Message matching.</strong> The fill identifies a problem by its message text, so rewording a message changes what the fill accepts.</li>
+            <li><strong>Message matching.</strong> The fill and setShift identify a problem by its message text. Two different problems with the same text count as one, and a changed message counts as new.</li>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
             <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so <code>lib/store.ts</code> is checked only by reading it.</li>
             <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems.</li>
-          </ol>
+          </ul>
         </div>
       </div>
 

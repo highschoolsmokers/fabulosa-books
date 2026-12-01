@@ -158,7 +158,7 @@ td select { max-width: 100%; }</code></pre>
         <h2>The actions</h2>
         <div class="section-content">
           <p>Actions are the server functions that run when a form submits. This section writes them. Each manager action calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call <code>requireManager</code>.</p>
-          <p>Server actions run when a form is submitted. The public actions sign the manager in and accept staff requests. The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists.</p>
+          <p>The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists.</p>
           <p>The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.</p>
           <p>The public actions do the two things that need no manager cookie: signing in and sending a staff request. Login checks the password. A request is checked for a real person and for valid dates.</p>
           <div class="step">Create <code>app/actions.ts</code></div>
@@ -690,7 +690,7 @@ export default async function WeekPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>Each cell lists the people who can legally take that shift, in the order <code>candidatesFor</code> returns them. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.</p>
+          <p>Each cell lists the people who can legally take that shift. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.</p>
         </div>
       </div>
       <div class="section">
@@ -914,7 +914,7 @@ export default async function HolidaysPage({
       <div class="section">
         <h2>Run the calendar</h2>
         <div class="section-content">
-          <p>You'll walk through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run <code>npm run db:setup</code> first. The review link on the week page works only after Part 10.</p>
+          <p>You'll walk through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run <code>npm run db:setup</code> first.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
 <p>Checkpoint: the terminal shows the local address and keeps running. Leave it open.</p>

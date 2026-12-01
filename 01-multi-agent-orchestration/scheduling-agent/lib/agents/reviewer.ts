@@ -14,7 +14,7 @@ export const fairnessReport = z.object({
   summary: z.string().describe('Two sentences at most.'),
 })
 
-// The fairness reviewer: a subagent with its own short instructions and no tools.
+// The fairness reviewer: a separate model call with its own short instructions and no tools.
 export function createFairnessReviewer(model: LanguageModel) {
   return new ToolLoopAgent({
     id: 'fairness-reviewer',

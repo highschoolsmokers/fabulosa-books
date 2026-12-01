@@ -679,7 +679,7 @@ await sql.transaction([
 ])
 
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
-          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds any seed row that is missing, including a holiday the manager deleted, so run it once per database.</p>
+          <p>Run the setup against the database you created in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds back any missing staff or holiday row, but it loads standing rules only into an empty table.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
           <p>The output ends with the counts it loaded:</p>
 <pre><code class="language-plaintext">Staff: 8. Standing rules: 6. Holidays: 3.</code></pre>
@@ -717,7 +717,7 @@ describe('repository', () =&gt; {
   })
 
   it('carries the closings of the week before into the context', async () =&gt; {
-    // Alvin closed Saturday 2026-11-21; he can't open Sunday 2026-11-22.
+    // A closing on Saturday 2026-11-21 blocks an opening on Sunday 2026-11-22.
     const previous = {
       weekStart: '2026-11-15',
       status: 'published' as const,

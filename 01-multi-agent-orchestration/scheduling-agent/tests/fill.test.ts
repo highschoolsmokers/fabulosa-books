@@ -46,7 +46,7 @@ describe('fill', () => {
     const sickCtx = { ...ctx, sickCalls: [{ id: 's1', employeeId: 'dylan', date: '2026-11-25' }] }
     const base = validSchedule().assignments.filter((a) => !(a.date === '2026-11-25' && a.shift === 'closing'))
     const ids = candidatesFor({ date: '2026-11-25', shift: 'closing' }, base, WEEK, sickCtx).map((e) => e.id)
-    // Alvin can't close Wednesday: he opens Thursday, and the rest rule forbids that.
+    // Alvin can't close Wednesday and also open Thursday: the rest rule forbids that.
     expect(ids).toEqual(['billy', 'marcus'])
   })
 
