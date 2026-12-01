@@ -173,7 +173,7 @@ next-env.d.ts
       <div class="section">
         <h2>Set the manager password</h2>
         <div class="section-content">
-          <p>The manager's password goes in a local settings file, which git doesn't commit. Choose a long one and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
+          <p>The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as MANAGER_PASSWORD, that the program reads when it starts. Next.js reads them from .env.local. Choose a long one and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
           <p>The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need it, so set it now.</p>
           <div class="step">Create .env.local</div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
@@ -191,7 +191,7 @@ next-env.d.ts
 <pre><code class="language-bash">npm install -g vercel</code></pre>
           <div class="step">Link the folder to a Vercel project</div>
 <pre><code class="language-bash">vercel link</code></pre>
-          <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes.</p>
+          <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. If the CLI asks you to sign in, run <code>vercel login</code> first. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes.</p>
           <div class="step">Add a card to the AI Gateway</div>
           <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 and the error type <code>customer_verification_required</code>. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.</p>
           <ol>
@@ -209,7 +209,7 @@ next-env.d.ts
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]</p>
-          <p>The pull overwrites <code>.env.local</code>. The pull also removes the <code>MANAGER_PASSWORD</code> line, because it writes only Vercel's Development variables. Check the file with <code>grep MANAGER_PASSWORD .env.local</code>. If nothing prints, add that line back in the next step.</p>
+          <p>The pull overwrites <code>.env.local</code>. Each pull also removes the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines, because it writes only Vercel's Development variables. Check the file with <code>grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local</code>. If a line is missing, add it back in the next step.</p>
           <div class="step">Add the password back</div>
           <p>Open <code>.env.local</code> and add this line, with the password you chose:</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>

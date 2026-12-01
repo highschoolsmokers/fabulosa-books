@@ -53,7 +53,7 @@ The stack:
 - **Next.js 16** for the manager and staff pages, and for the server actions behind their forms.
 - **AI SDK 7** for the two model jobs.
 - **Vercel AI Gateway** for model access, with no provider key in the code.
-- **Neon** for Postgres. Without a database, the app keeps its data in memory.
+- **Neon** for Postgres, the database the deployed app uses. Without a database, the app keeps its data in memory.
 - **Vitest** for the tests of the rules, the fill, and the requests.
 
 Each code block that names a source file is copied from the finished app. Shell commands and sample output are typed by hand.
@@ -91,7 +91,7 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 
 ### What you need
 
-Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Git, Neon and a credit card are optional. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.
+This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Git, Neon and a credit card are optional. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.
 
 - Node.js 22.18 or later.
 - A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.
@@ -100,7 +100,7 @@ Check what you need before you start. The local run needs only Node.js and a pas
 - A Neon account, optional, for a database that survives a restart and for deployment in Part 10.
 - A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3).
 - A macOS or Linux terminal. The commands use bash syntax.
-- Some TypeScript and React. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.
+- Some TypeScript and React, and Next.js. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.
 
 The local run needs Node.js and the MANAGER_PASSWORD line from Part 3. The other accounts are for a database that survives a restart, the optional model calls, and deployment in Part 10.
 
@@ -340,7 +340,7 @@ next-env.d.ts
 
 ### Set the manager password
 
-The manager's password goes in a local settings file, which git doesn't commit. Choose a long one and keep it private. If you run `vercel env pull` later, check this line afterwards.
+The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as MANAGER_PASSWORD, that the program reads when it starts. Next.js reads them from .env.local. Choose a long one and keep it private. If you run `vercel env pull` later, check this line afterwards.
 
 The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need it, so set it now.
 
@@ -374,7 +374,7 @@ npm install -g vercel
 vercel link
 ```
 
-`vercel link` asks for your team, then creates a project or links an existing one. It writes a `.vercel` folder, which `.gitignore` already excludes.
+`vercel link` asks for your team, then creates a project or links an existing one. If the CLI asks you to sign in, run `vercel login` first. It writes a `.vercel` folder, which `.gitignore` already excludes.
 
 **Add a card to the AI Gateway**
 
@@ -401,7 +401,7 @@ vercel env pull .env.local
 
 This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
 
-The pull overwrites `.env.local`. The pull also removes the `MANAGER_PASSWORD` line, because it writes only Vercel's Development variables. Check the file with `grep MANAGER_PASSWORD .env.local`. If nothing prints, add that line back in the next step.
+The pull overwrites `.env.local`. Each pull also removes the `MANAGER_PASSWORD` and `DATABASE_URL` lines, because it writes only Vercel's Development variables. Check the file with `grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local`. If a line is missing, add it back in the next step.
 
 **Add the password back**
 
@@ -526,7 +526,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store-hours code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. No test checks the hours, so you check lib/store.ts by reading it.
+You'll write the store-hours code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. No test checks the hours. Checkpoint: in `shiftTimes`, the Friday closing shift starts at 15 and ends at 21, which matches the table in Part 1.
 
 **Create lib/store.ts**
 
@@ -1266,7 +1266,7 @@ A new assignment in a slot that a recorded absence opened is marked as a cover o
 
 ### Test the fill
 
-You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill.
+You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill. The cover test is artificial: it records a sick day for someone who never held that shift, so it isolates the rule that the latest absence decides who covered it.
 
 **Create tests/fill.test.ts**
 
@@ -1373,7 +1373,7 @@ Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed
 
 ### Requests
 
-Staff send requests for time off or a sick day, and the manager decides on each one. This section explains what a request is and how a request moves from pending to approved. The next section writes the approval logic in lib/requests.ts. The one-week rule for requests is enforced in submitRequest, which Part 9 covers. The next section covers what happens when a request is approved.
+Staff send requests for time off or a sick day, and the manager decides on each one. This section explains what a request is and how a request moves from pending to approved. The approval logic in lib/requests.ts comes in the next section. The one-week rule for requests is enforced in submitRequest, which Part 9 covers. Approval follows in the next section.
 
 Staff send two kinds of request. Time off covers a range of dates. A sick report applies to one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.
 
@@ -1658,9 +1658,9 @@ You'll write the Neon store, which keeps data in a Postgres database. Each funct
 
 The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and a function that saves or adds a row. Requests have a get, a save and a list. A week is read with `getSchedule` and written with `saveSchedule`, which deletes the week's rows and inserts them again.
 
-Three of them carry the main work. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction. `listSchedules` reads every week in a date range, with one query for each week.
+Three of them carry the main work. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction. `listSchedules` runs one query for the list of weeks in a date range, then two queries for each week through `getSchedule`.
 
-Two details appear in almost every function. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. `ON CONFLICT DO NOTHING` inserts the row, or skips it when a row with the same key already exists. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. `COALESCE` returns the first value that is not null, which is how a missing shift becomes the whole-day rule.
+Two details recur across the functions. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `ON CONFLICT DO NOTHING` is used by `addSickCall`, which skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. `COALESCE` returns the first value that is not null, which is how a missing shift becomes the whole-day rule.
 
 The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
@@ -3021,7 +3021,7 @@ export default async function WeekPage({
 }
 ```
 
-Each cell lists the people who can legally take that shift, least-loaded first. Choosing "Open" clears the shift. The page shows the number of open shifts and the the number of problems that block publishing. A refused publish names the first three.
+Each cell lists the people who can legally take that shift, least-loaded first. Choosing "Open" clears the shift. The page shows the number of open shifts and the number of problems that block publishing. A refused publish names the first three.
 
 ### Requests, staff, and holidays
 
@@ -3271,6 +3271,8 @@ npm run dev
 
 1. Open `http://localhost:3000/login` and sign in with the password from `.env.local`.
 
+Checkpoint: the terminal shows the local address and keeps running. Leave it open.
+
 **Fill a week**
 
 1. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22.
@@ -3408,7 +3410,7 @@ The writer uses `generateText`, which sends one prompt and returns the text it g
 
 After a week is published, the manager posts a note to the staff chat. This section writes the model job that drafts that note. The code writes each shift line from the calendar, and the model writes the wording around those lines.
 
-After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
+The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
 
 **Create lib/agents/announcement.ts**
 
@@ -3724,7 +3726,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 DATABASE_URL='paste-the-production-connection-string' npm run db:setup
 ```
 
-1. Import the repository in the Vercel dashboard, and select the project that `vercel link` created in Part 3 when the import asks for a project. [ASSUMPTION: not confirmed. If the import creates a second project, delete it and keep the one that vercel link created.]
+1. Import the repository in the Vercel dashboard, and select the project that `vercel link` created in Part 3 when the import asks for a project. If the CLI asks you to log in during Part 3, run `vercel login` first. [ASSUMPTION: not confirmed. If the import creates a second project, delete it and keep the one that vercel link created.]
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
 3. Create a separate, empty Neon database for production.
 The value on the command line overrides the local one in `.env.local`.

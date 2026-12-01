@@ -122,7 +122,7 @@ export interface Request {
       <div class="section">
         <h2>Store hours</h2>
         <div class="section-content">
-          <p>You'll write the store-hours code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. No test checks the hours, so you check lib/store.ts by reading it.</p>
+          <p>You'll write the store-hours code. The opening and mid starts are the same every day. Only the closing hour changes by day, and the closing shift is worked out from it. You'll read the code, then check its slot counts with the tests at the end of this part. No test checks the hours. Checkpoint: in <code>shiftTimes</code>, the Friday closing shift starts at 15 and ends at 21, which matches the table in Part 1.</p>
           <div class="step">Create lib/store.ts</div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 

@@ -117,7 +117,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
         <div class="section-content">
           <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back. The code checks nothing in that text, which is why the manager reads the draft before posting.</p>
           <p>After a week is published, the manager posts a note to the staff chat. This section writes the model job that drafts that note. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
-          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
+          <p>The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
           <div class="step">Create lib/agents/announcement.ts</div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'
@@ -374,7 +374,7 @@ git push -u origin main</code></pre>
           <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
           <div class="step">Deploy the app</div>
           <ol>
-            <li>Import the repository in the Vercel dashboard, and select the project that <code>vercel link</code> created in Part 3 when the import asks for a project. [ASSUMPTION: not confirmed. If the import creates a second project, delete it and keep the one that vercel link created.]</li>
+            <li>Import the repository in the Vercel dashboard, and select the project that <code>vercel link</code> created in Part 3 when the import asks for a project. If the CLI asks you to log in during Part 3, run <code>vercel login</code> first. [ASSUMPTION: not confirmed. If the import creates a second project, delete it and keep the one that vercel link created.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
             <li>Create a separate, empty Neon database for production.</li>
             <li>Run the table setup against it, with the production connection string on the command line:<pre><code class="language-bash">DATABASE_URL='paste-the-production-connection-string' npm run db:setup</code></pre>The value on the command line overrides the local one in <code>.env.local</code>.</li>
