@@ -16,7 +16,7 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part5.html">&larr; Previous</a>
-      <a href="part7.html">Next: Requests, Sick Reports, and Cover &rarr;</a>
+      <a href="part7.html">Next: Requests and Sick Reports &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 6</div>
@@ -100,7 +100,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
     )
     .map((x) =&gt; x.slot)
 
-  // Depth-first search with backtracking, so a full week is found when one exists.
+  // Depth-first search with backtracking, so a full week is found when the search finishes within SEARCH_LIMIT steps.
   const current = [...base]
   let budget = SEARCH_LIMIT
   const search = (i: number): boolean =&gt; {
@@ -194,7 +194,7 @@ describe('fill', () =&gt; {
     expect(fill(base, WEEK, problemCtx).unfilled).toEqual([])
   })
 
-  it('credits a cover to the latest absence on the shift, the person who left the slot', () =&gt; {
+  it('credits a cover to the latest recorded absence on the shift', () =&gt; {
     const sickCalls = [
       { id: 'a', employeeId: 'dylan', date: '2026-11-25', shift: 'closing' as const },
       { id: 'b', employeeId: 'billy', date: '2026-11-25', shift: 'closing' as const },
@@ -226,7 +226,7 @@ describe('fill', () =&gt; {
     </main>
     <nav class="bottom-nav">
       <a href="part5.html">&larr; Previous</a>
-      <a href="part7.html">Next: Requests, Sick Reports, and Cover &rarr;</a>
+      <a href="part7.html">Next: Requests and Sick Reports &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

@@ -59,7 +59,7 @@ describe('fill', () => {
     expect(fill(base, WEEK, problemCtx).unfilled).toEqual([])
   })
 
-  it('credits a cover to the latest absence on the shift, the person who left the slot', () => {
+  it('credits a cover to the latest recorded absence on the shift', () => {
     const sickCalls = [
       { id: 'a', employeeId: 'dylan', date: '2026-11-25', shift: 'closing' as const },
       { id: 'b', employeeId: 'billy', date: '2026-11-25', shift: 'closing' as const },

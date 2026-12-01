@@ -116,7 +116,7 @@ A shift belongs to a date. A holiday closes a particular date, and time off cove
 
 ### Changes after a week is published
 
-A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval still makes three separate writes.
+A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval still makes three separate writes. Every change to a published week goes live at once, so staff see it on the public page.
 
 ### No chat
 
@@ -353,7 +353,7 @@ With a card on file, the gateway's free credit is available. [Vercel's pricing p
 2. Open the project's Connect dialog and leave connection pooling on.
 3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.
 
-Use a new, empty database. Create the database in Neon, not through a Vercel integration. If the project already has `DATABASE_` variables from another database, Vercel won't let a second integration use that prefix. [ASSUMPTION: confirm this limit on the current Vercel dashboard.]
+Use a new, empty database. Create the database in Neon, not through a Vercel integration.
 
 **Pull the environment**
 
@@ -1166,7 +1166,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
     )
     .map((x) => x.slot)
 
-  // Depth-first search with backtracking, so a full week is found when one exists.
+  // Depth-first search with backtracking, so a full week is found when the search finishes within SEARCH_LIMIT steps.
   const current = [...base]
   let budget = SEARCH_LIMIT
   const search = (i: number): boolean => {
@@ -1263,7 +1263,7 @@ describe('fill', () => {
     expect(fill(base, WEEK, problemCtx).unfilled).toEqual([])
   })
 
-  it('credits a cover to the latest absence on the shift, the person who left the slot', () => {
+  it('credits a cover to the latest recorded absence on the shift', () => {
     const sickCalls = [
       { id: 'a', employeeId: 'dylan', date: '2026-11-25', shift: 'closing' as const },
       { id: 'b', employeeId: 'billy', date: '2026-11-25', shift: 'closing' as const },
@@ -1297,7 +1297,7 @@ Checkpoint: Vitest reports no failures. The fill places 21 people in the fixture
 
 ---
 
-## Part 7: Requests, Sick Reports, and Cover
+## Part 7: Requests and Sick Reports
 
 ### Requests
 
@@ -1309,7 +1309,7 @@ A request must fall within one week, from Sunday to Saturday. That keeps each ap
 
 Approving time off records the leave, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.
 
-The functions return the shifts they remove and the shifts they keep. The page saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.
+The functions return the shifts they remove and the shifts they keep. The decideRequest action saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.
 
 **Create lib/requests.ts**
 
@@ -2765,13 +2765,15 @@ import { addDays, storeToday, weekStartFor } from '@/lib/dates'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ManagerHome() {
+export default async function ManagerHome({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   await requireManager()
+  const { error } = await searchParams
   const thisWeek = weekStartFor(storeToday())
   const pending = await getRepository().listRequests('pending')
   return (
     <>
       <h1>Manager</h1>
+      {error && <p role="alert">{error}</p>}
       <ul>
         <li>
           <Link href={`/manager/week/${thisWeek}`}>This week</Link>
@@ -2895,7 +2897,7 @@ Each cell lists the people who can legally take that shift, least-loaded first. 
 
 ### Requests, staff, and holidays
 
-The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them and publish again. Staff see those shifts as Open on the public page until then.
+The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because a change to a published week goes live at once.
 
 **Create app/manager/requests/page.tsx**
 
@@ -3137,7 +3139,7 @@ Checkpoint: the week page shows no open shifts and the week is published. Withou
 
 ---
 
-## Part 10: Reviews and Announcements
+## Part 10: Reviews, Deployment, and What's Left
 
 ### The fairness reviewer
 
@@ -3200,6 +3202,8 @@ export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'
 
 **Create lib/agents/reviewer.ts**
 
+The fairness reviewer and the announcement writer use `ToolLoopAgent`, `Output.object` and `generateText` from ai 7.0.177, the version the app pins. The app's typecheck and tests pass against that version.
+
 <!-- source: lib/agents/reviewer.ts -->
 ```ts
 import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
@@ -3242,7 +3246,7 @@ The reviewer is a subagent: a separate agent with its own short instructions and
 
 ### The announcement writer
 
-After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
+After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
 
 **Create lib/agents/announcement.ts**
 
@@ -3538,7 +3542,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: confirm the current G
 
 **Deploy the app**
 
-3. Create a separate, empty Neon database for production, then run the table setup against it:
+4. Run the table setup against it, with the production connection string on the command line:
 
 ```bash
 DATABASE_URL='paste-the-production-connection-string' npm run db:setup
@@ -3546,12 +3550,13 @@ DATABASE_URL='paste-the-production-connection-string' npm run db:setup
 
 1. Import the repository in the Vercel dashboard, and select the project that `vercel link` created in Part 3 when the import asks for a project. [ASSUMPTION: confirm the import offers that project, rather than creating a second one.]
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
+3. Create a separate, empty Neon database for production.
 The value on the command line overrides the local one in `.env.local`.
-4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
-5. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
-6. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
+5. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
+6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
+7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
 
-Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 of Deploy the app again against it.
+Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 4 of Deploy the app again against it.
 
 ### What's left before launch
 
@@ -3570,5 +3575,5 @@ The app is a working core, not a finished product. These gaps are the next work,
 11. **Approval writes.** Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.
 12. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 13. **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.
-14. **Public open shifts.** Staff see open shifts on the published page until the manager fills and publishes again.
-15. **Tests.** The tests cover the code in lib/. The pages and server actions have none.
+14. **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
+15. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions.

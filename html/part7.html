@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 7: Requests, Sick Reports, and Cover</title>
+  <title>Part 7: Requests and Sick Reports</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
     </nav>
     <header>
       <div class="part-label">Part 7</div>
-      <h1>Requests, Sick Reports, and Cover</h1>
+      <h1>Requests and Sick Reports</h1>
     </header>
     <main id="main">
 
@@ -35,7 +35,7 @@
         <h2>Approving a request</h2>
         <div class="section-content">
           <p>Approving time off records the leave, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.</p>
-          <p>The functions return the shifts they remove and the shifts they keep. The page saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
+          <p>The functions return the shifts they remove and the shifts they keep. The decideRequest action saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
           <div class="step">Create lib/requests.ts</div>
 <pre><code class="language-ts" data-source="lib/requests.ts">import type { Assignment, Request, SickCall, TimeOff } from './types'
 

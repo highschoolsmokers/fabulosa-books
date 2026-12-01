@@ -16,7 +16,7 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part8.html">&larr; Previous</a>
-      <a href="part10.html">Next: Reviews and Announcements &rarr;</a>
+      <a href="part10.html">Next: Reviews, Deployment, and What's Left &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 9</div>
@@ -555,13 +555,15 @@ import { addDays, storeToday, weekStartFor } from '@/lib/dates'
 
 export const dynamic = 'force-dynamic'
 
-export default async function ManagerHome() {
+export default async function ManagerHome({ searchParams }: { searchParams: Promise&lt;{ error?: string }&gt; }) {
   await requireManager()
+  const { error } = await searchParams
   const thisWeek = weekStartFor(storeToday())
   const pending = await getRepository().listRequests('pending')
   return (
     &lt;&gt;
       &lt;h1&gt;Manager&lt;/h1&gt;
+      {error &amp;&amp; &lt;p role="alert"&gt;{error}&lt;/p&gt;}
       &lt;ul&gt;
         &lt;li&gt;
           &lt;Link href={`/manager/week/${thisWeek}`}&gt;This week&lt;/Link&gt;
@@ -680,7 +682,7 @@ export default async function WeekPage({
       <div class="section">
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
-          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them and publish again. Staff see those shifts as Open on the public page until then.</p>
+          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because a change to a published week goes live at once.</p>
           <div class="step">Create app/manager/requests/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
@@ -909,7 +911,7 @@ export default async function HolidaysPage({
     </main>
     <nav class="bottom-nav">
       <a href="part8.html">&larr; Previous</a>
-      <a href="part10.html">Next: Reviews and Announcements &rarr;</a>
+      <a href="part10.html">Next: Reviews, Deployment, and What's Left &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

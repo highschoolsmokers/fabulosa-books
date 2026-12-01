@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 10: Reviews and Announcements</title>
+  <title>Part 10: Reviews, Deployment, and What's Left</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
     </nav>
     <header>
       <div class="part-label">Part 10</div>
-      <h1>Reviews and Announcements</h1>
+      <h1>Reviews, Deployment, and What's Left</h1>
     </header>
     <main id="main">
 
@@ -72,6 +72,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
           <div class="step">Create lib/agents/reviewer.ts</div>
+          <p>The fairness reviewer and the announcement writer use <code>ToolLoopAgent</code>, <code>Output.object</code> and <code>generateText</code> from ai 7.0.177, the version the app pins. The app's typecheck and tests pass against that version.</p>
 <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
 import type { FairnessStats } from '../fairness'
@@ -112,7 +113,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
       <div class="section">
         <h2>The announcement writer</h2>
         <div class="section-content">
-          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
+          <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
           <div class="step">Create lib/agents/announcement.ts</div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'
@@ -364,12 +365,13 @@ git push -u origin main</code></pre>
           <ol>
             <li>Import the repository in the Vercel dashboard, and select the project that <code>vercel link</code> created in Part 3 when the import asks for a project. [ASSUMPTION: confirm the import offers that project, rather than creating a second one.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
-            <li>Create a separate, empty Neon database for production, then run the table setup against it:<pre><code class="language-bash">DATABASE_URL='paste-the-production-connection-string' npm run db:setup</code></pre>The value on the command line overrides the local one in <code>.env.local</code>.</li>
+            <li>Create a separate, empty Neon database for production.</li>
+            <li>Run the table setup against it, with the production connection string on the command line:<pre><code class="language-bash">DATABASE_URL='paste-the-production-connection-string' npm run db:setup</code></pre>The value on the command line overrides the local one in <code>.env.local</code>.</li>
             <li>Open Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.</li>
           </ol>
-          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 3 of Deploy the app again against it.</p>
+          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts your manager password. If the home page fails with <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 4 of Deploy the app again against it.</p>
         </div>
       </div>
       <div class="section">
@@ -390,8 +392,8 @@ git push -u origin main</code></pre>
             <li><strong>Approval writes.</strong> Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Partial fills.</strong> Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.</li>
-            <li><strong>Public open shifts.</strong> Staff see open shifts on the published page until the manager fills and publishes again.</li>
-            <li><strong>Tests.</strong> The tests cover the code in lib/. The pages and server actions have none.</li>
+            <li><strong>Public open shifts.</strong> Staff see open shifts on the published page until the manager fills them.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions.</li>
           </ol>
         </div>
       </div>

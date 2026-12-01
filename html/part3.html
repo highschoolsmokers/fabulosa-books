@@ -197,7 +197,7 @@ next-env.d.ts
             <li>Open the project's Connect dialog and leave connection pooling on.</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
-          <p>Use a new, empty database. Create the database in Neon, not through a Vercel integration. If the project already has <code>DATABASE_</code> variables from another database, Vercel won't let a second integration use that prefix. [ASSUMPTION: confirm this limit on the current Vercel dashboard.]</p>
+          <p>Use a new, empty database. Create the database in Neon, not through a Vercel integration.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.</p>
