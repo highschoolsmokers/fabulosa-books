@@ -38,7 +38,7 @@
       <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <p>This section creates the project folder and writes the list of packages the app uses. A package is a library someone else wrote, such as Next.js. Installing from this list gives you the packages this tutorial was written against, so follow the file as written.</p>
+          <p>This section creates the project folder and writes the list of packages the app uses. A package is a library someone else wrote, such as Next.js. This list sets version ranges, so npm installs the newest matching releases. The versions named later in this part show what the tutorial was tested with.</p>
           <p>You'll create folders and files as the tutorial shows. Make a folder with the command given. Make a file in your editor at the path named in its heading, such as <code>lib/rules.ts</code>, then paste in the code.</p>
           <div class="step">Create the project folder</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler
@@ -173,7 +173,7 @@ next-env.d.ts
       <div class="section">
         <h2>Set the manager password</h2>
         <div class="section-content">
-          <p>The manager signs in with one password. This section sets that password in a local settings file, which git doesn't commit. Choose a long one and keep it private.</p>
+          <p>This section sets the manager's password in a local settings file, which git doesn't commit. Choose a long one and keep it private.</p>
           <p>The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. Parts 8 and 9 need it, so set it now.</p>
           <div class="step">Create .env.local</div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
@@ -208,7 +208,7 @@ next-env.d.ts
           <p>Use a new, empty database. Create the database in Neon, not through a Vercel integration.</p>
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.</p>
+          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]</p>
           <p>The pull overwrites <code>.env.local</code>. The pull also removes the <code>MANAGER_PASSWORD</code> line, because it writes only Vercel's Development variables. Add that line back in the next step.</p>
           <div class="step">Add the password back</div>
           <p>Open <code>.env.local</code> and add this line, with the password you chose:</p>

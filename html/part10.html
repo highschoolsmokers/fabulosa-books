@@ -73,7 +73,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
           <div class="step">Create lib/agents/reviewer.ts</div>
-          <p>The fairness reviewer and the announcement writer use <code>ToolLoopAgent</code>, <code>Output.object</code> and <code>generateText</code> from ai 7.0.177, the version this tutorial was tested with. The app's typecheck and tests pass against that version.</p>
+          <p>The fairness reviewer uses <code>ToolLoopAgent</code> and <code>Output.object</code>, and the announcement writer uses <code>generateText</code>, all from ai 7.0.177, the version this tutorial was tested with. The app's typecheck and tests pass against that version.</p>
 <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
 import type { FairnessStats } from '../fairness'
@@ -354,7 +354,7 @@ npm run build</code></pre>
         <h2>Deploy to Vercel</h2>
         <div class="section-content">
           <p>This section puts the app on the internet. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.</p>
-          <p>The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production. This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.</p>
+          <p>The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.</p>
           <div class="step">Put the app on GitHub</div>
           <p>A repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <ol>
@@ -406,7 +406,7 @@ git push -u origin main</code></pre>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
-            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. Shift hours in lib/store.ts are untested, and staff, limit and standing-rule saves skip the rules check.</li>
           </ol>
         </div>
       </div>

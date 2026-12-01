@@ -210,7 +210,7 @@ export async function submitRequest(formData: FormData) {
   await repo.saveRequest({ id: randomUUID(), employeeId, kind, from, to, note, status: 'pending' })
   redirect('/request?sent=1')
 }</code></pre>
-          <p>Each manager action in app/manager/actions.ts calls requireManager first, then reads the week, changes it, and redirects. login, logout and submitRequest are public. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice.</p>
+          <p>Each manager action in app/manager/actions.ts calls requireManager first, then reads the week, changes it, and redirects. login, logout and submitRequest are public. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice. decideRequest has two branches. A rejection only changes the request. An approval removes the affected shifts, records the absence, and saves the week and the request.</p>
           <div class="step">Create app/manager/actions.ts</div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'
 
@@ -599,7 +599,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result.</p>
+          <p>The week page is the main screen. It loads one week, draws the grid, and gives each cell a select with the people who can take that shift. Each Set and Fill posts to an action, and the page shows the result. The select lists the people that candidatesFor allows, least-loaded first, and it keeps the current person in the list even when a rule would now refuse them.</p>
           <div class="step">Create app/manager/week/[weekStart]/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/page.tsx">import { notFound } from 'next/navigation'
 import { Calendar } from '@/components/Calendar'
@@ -918,8 +918,8 @@ export default async function HolidaysPage({
           <ol>
             <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
             <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Read the <strong>Fill</strong> button label. On the week of 2026-11-22 it reads Fill 18 open shift(s), because the store closes on Thanksgiving. Choose <strong>Fill</strong> to place people in those shifts.</li>
-            <li>Submit a sick report at <code>http://localhost:3000/request</code> for someone scheduled on a day that week.</li>
-            <li>Approve it on the requests page. The approval opens that person's shifts on that date on the week page.</li>
+            <li>Submit a sick report at <code>http://localhost:3000/request</code> for whoever holds Wednesday 2026-11-25 closing after the fill. The calendar shows the name.</li>
+            <li>Approve it on the requests page at <code>/manager/requests</code>. The approval opens that person's shifts on that date on the week page. You should see <code>Approved. 1 shift(s) are open for cover.</code></li>
             <li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>
             <li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today. If it doesn't, open <code>/published/2026-11-22</code> directly.</li>
           </ol>
