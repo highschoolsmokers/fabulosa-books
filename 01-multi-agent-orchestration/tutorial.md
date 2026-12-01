@@ -20,7 +20,7 @@ A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s
 
 The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
-Alvin Orloff, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, the store hosts author readings, an LGBT book club, and co-hosts a trans book club with Queer A.F., where it provides the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
+Alvin, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. Carrying on the literary tradition of the stores before it, the store hosts author readings, an LGBT book club, and co-hosts a trans book club with Queer A.F., where it provides the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
 
 Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.
 
