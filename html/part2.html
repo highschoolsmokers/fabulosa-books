@@ -32,11 +32,11 @@
         </div>
       </div>
       <div class="section">
-        <h2>Where each piece runs</h2>
+        <h2>What each piece does</h2>
         <div class="section-content">
           <ul>
             <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.</li>
-            <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it cannot place someone the checker would reject.</li>
+            <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
             <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>
             <li><strong>The manager</strong> approves every change to the calendar. Staff send requests; the manager decides.</li>

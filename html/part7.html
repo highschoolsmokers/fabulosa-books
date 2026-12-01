@@ -35,7 +35,7 @@
         <h2>Approving a request</h2>
         <div class="section-content">
           <p>Approving time off records the leave, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.</p>
-          <p>The functions return the shifts they remove and the shifts they keep. The page saves the kept shifts, so the schedule and the records change together.</p>
+          <p>The functions return the shifts they remove and the shifts they keep. The page saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
           <div class="step">Create lib/requests.ts</div>
 <pre><code class="language-ts" data-source="lib/requests.ts">import type { Assignment, Request, SickCall, TimeOff } from './types'
 

@@ -28,6 +28,7 @@
         <h2>Shared pieces</h2>
         <div class="section-content">
           <p>These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.</p>
+        <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. Passing one to a form's <code>action</code> attribute makes it a form action. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> arrives as a promise, so each page awaits it.</p>
           <div class="step">Create components/Calendar.tsx</div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
 import { shiftsOn } from '@/lib/calendar'
@@ -896,7 +897,7 @@ export default async function HolidaysPage({
           <ol>
             <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
             <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22. Choose <strong>Fill</strong> to fill the open shifts.</li>
-            <li>Submit a sick report at <code>http://localhost:3000/request</code> for someone scheduled that week, then approve it on the requests page. The approval opens that person's shifts on the week page.</li>
+            <li>Submit a sick report at <code>http://localhost:3000/request</code> for someone scheduled on a day that week, then approve it on the requests page. The approval opens that person's shifts on the week page.</li>
             <li>Choose <strong>Fill</strong> again. A cover for a sick day is marked "covering" the person who was out.</li>
             <li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today.</li>
           </ol>

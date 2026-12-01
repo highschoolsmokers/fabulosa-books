@@ -84,9 +84,10 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 - Node.js 22.18 or later.
 - A Vercel account and team, for the AI Gateway and for deploying the app.
 - A GitHub account, for deploying the app in Part 10.
+- Git, for pushing the app to GitHub in Part 10.
 - A Neon account, for the database. Part 3 covers it, and the deployed app needs one.
 - A credit card on the Vercel team, for the model calls in Part 10 (see Part 3).
-- Some TypeScript and React. Parts 9 and 10 explain the pages.
+- Some TypeScript and React. Parts 9 and 10 explain the pages, and Part 9 explains the Next.js terms they use.
 
 The local run needs only Node.js. The other accounts are for the optional model calls and the deployment in Part 10.
 
@@ -100,10 +101,10 @@ Building a schedule has two kinds of work. Some of it has a right answer: Marcus
 
 This app puts the first kind in code. Code gives the same answer every time, so a test can pin it down. The judgment goes to a model, which reads numbers and writes words. The model never decides who works a shift.
 
-### Where each piece runs
+### What each piece does
 
 - **The rules** (`validateSchedule`) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.
-- **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it cannot place someone the checker would reject.
+- **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff note from the calendar's facts. Nothing is sent.
 - **The manager** approves every change to the calendar. Staff send requests; the manager decides.
@@ -126,7 +127,7 @@ The manager works in the calendar. The app doesn't need a conversation to build 
 
 ### Check the prerequisites
 
-This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, and for the model calls in Part 10.
+This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.
 
 **Check the Node version**
 
@@ -202,7 +203,13 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` lets Node run the TypeScript files in `scripts/` directly. Node strips the types when it loads a file, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases label the feature differently, so check the notes for the version you install.
 
-The `snippets` and `snippets:check` scripts belong to the tutorial's own build, so the calendar doesn't use them. Leave them in place: they run only when you call them, and the file stays valid JSON. The `db:setup` script runs a file that Part 8 creates. After you save this file, run `npm install` again.
+The `snippets` and `snippets:check` scripts belong to the tutorial's own build, so the calendar doesn't use them. Leave them in place: they run only when you call them, and the file stays valid JSON. The `db:setup` script runs a file that Part 8 creates. Save this file before the next step.
+
+**Install the packages**
+
+1. Run `npm install` in the project folder.
+
+Checkpoint: `npm install` finishes without errors, and `package.json` is valid JSON.
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -300,7 +307,7 @@ next-env.d.ts
 
 ### Set the manager password
 
-The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. Part 9 needs it, so set it now.
+The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. Parts 8 and 9 need it, so set it now.
 
 **Create .env.local**
 
@@ -357,7 +364,15 @@ vercel env pull .env.local
 
 This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there.
 
-The pull overwrites `.env.local`. If `MANAGER_PASSWORD` or `DATABASE_URL` is gone afterward, add those lines back.
+The pull overwrites `.env.local`. The pull also removes the `MANAGER_PASSWORD` line, because it writes only Vercel's Development variables. Add that line back in the next step.
+
+**Add the password back**
+
+Open `.env.local` and add this line, with the password you chose:
+
+```bash
+MANAGER_PASSWORD=choose-a-long-password
+```
 
 **Add the database URL**
 
@@ -367,7 +382,7 @@ Open `.env.local` and add this line, with the connection string from the Neon st
 DATABASE_URL=paste-the-pooled-connection-string
 ```
 
-Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, and `DATABASE_URL` if you created the database.
+Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, `MANAGER_PASSWORD`, and `DATABASE_URL` if you created the database.
 
 ---
 
@@ -379,7 +394,7 @@ The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10a
 
 ### Dates as strings
 
-Don't build date strings with `new Date().toISOString()`. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening.
+Don't build date strings from a local time with `new Date().toISOString()`. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening. The `fromUTC` helper avoids this: it builds its date with `Date.UTC`, so the UTC date is the calendar date.
 
 The code keeps every date as a `YYYY-MM-DD` string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.
 
@@ -1077,9 +1092,9 @@ Checkpoint: Vitest reports no failures. The dates tests from Part 4 still pass.
 
 The fill places one person on one slot at a time. It starts with the slot that has the fewest legal candidates, so the hard slots get filled while there is still room. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then the name.
 
-Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it cannot place someone the checker would reject. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.
+Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.
 
-When a slot has no candidate, the search backtracks and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never adds a problem the week did not already have.
+When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never adds a problem the week did not already have.
 
 The fill is deterministic. The same inputs give the same week, so the tests can check exact results.
 
@@ -1295,7 +1310,7 @@ A request must fall within one week, from Sunday to Saturday. That keeps each ap
 
 Approving time off records the leave, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.
 
-The functions return the shifts they remove and the shifts they keep. The page saves the kept shifts, so the schedule and the records change together.
+The functions return the shifts they remove and the shifts they keep. The page saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.
 
 **Create lib/requests.ts**
 
@@ -1407,7 +1422,7 @@ Checkpoint: Vitest reports no failures.
 
 ### One interface, two stores
 
-The app reaches storage only through the `Repository` interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, every page fails until `DATABASE_URL` is set. The Neon version stores the data in Postgres.
+The app reaches storage only through the `Repository` interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, every page that reads data fails until `DATABASE_URL` is set. The Neon version stores the data in Postgres.
 
 `getRepository` picks the version from `DATABASE_URL`. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.
 
@@ -1912,7 +1927,7 @@ import type { Repository } from './repository'
 export { standingKey } from './repository'
 
 // Without DATABASE_URL the app keeps its data in memory, seeded from lib/seed.ts, for development.
-// Restarting the server resets it. Production must set DATABASE_URL: without it, every page fails.
+// Restarting the server resets it. Production must set DATABASE_URL: without it, every page that reads data fails.
 let memory: Repository | undefined
 
 export function getRepository(): Repository {
@@ -2035,7 +2050,7 @@ export async function requireManager(): Promise<void> {
 ```ts
 // Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
-// Safe to run again: it adds missing rows and never overwrites a manager's edits.
+// Safe to run again: it adds missing rows and never overwrites a manager's edits. The one exception: standing rules load only into an empty table, so a run after every rule was removed loads them again.
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
 import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
@@ -2175,6 +2190,8 @@ Checkpoint: Vitest reports no failures. Every test so far runs without a databas
 ### Shared pieces
 
 These pieces are shared across the pages. The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions handle sign-in and staff requests.
+
+Next.js terms used below: a file that starts with `'use server'` exports functions that run on the server when a form posts to them. Passing one to a form's `action` attribute makes it a form action. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` arrives as a promise, so each page awaits it.
 
 **Create components/Calendar.tsx**
 
@@ -3109,7 +3126,7 @@ npm run dev
 
 1. Open `http://localhost:3000/login` and sign in with the password from `.env.local`.
 2. Open `http://localhost:3000/manager/week/2026-11-22`, the week of Sunday, 2026-11-22. Choose **Fill** to fill the open shifts.
-3. Submit a sick report at `http://localhost:3000/request` for someone scheduled that week, then approve it on the requests page. The approval opens that person's shifts on the week page.
+3. Submit a sick report at `http://localhost:3000/request` for someone scheduled on a day that week, then approve it on the requests page. The approval opens that person's shifts on the week page.
 4. Choose **Fill** again. A cover for a sick day is marked "covering" the person who was out.
 5. Choose **Publish**. The week appears on the home page while it is within 28 days of today.
 
@@ -3168,6 +3185,8 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 ```
 
 **Create lib/models.ts**
+
+The model id is a gateway string, read from the code below. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 is available through the AI Gateway.]
 
 <!-- source: lib/models.ts -->
 ```ts
@@ -3523,7 +3542,7 @@ The app is a working core, not a finished product. These gaps are the next work,
 3. **Notifications and calendar export.** The app doesn't send staff anything, and it has no calendar file to subscribe to.
 4. **An audit log.** The records show what was approved. They don't show who changed a shift, or when.
 5. **Review calls.** The review page calls the model twice on every view, and its error message covers only a failed model call. A button that makes the calls on request, and an error message that names the actual error, would fix this.
-6. **Optimal fills.** The fill finds a legal week, but not the fairest one. The fairness review points out imbalance after the fact.
+6. **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
 7. **Time-off covers.** Approved time off opens its shifts without recording who was out, so those covers are not labelled.
 8. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
 9. **Undo.** An approval can't be reversed in the app. Put the shifts back by hand.

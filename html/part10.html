@@ -67,6 +67,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
   }))
 }</code></pre>
           <div class="step">Create lib/models.ts</div>
+          <p>The model id is a gateway string, read from the code below. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 is available through the AI Gateway.]</p>
 <pre><code class="language-ts" data-source="lib/models.ts">// Model ids go through the Vercel AI Gateway. Both model jobs here are narrow and run on
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
@@ -377,7 +378,7 @@ git push -u origin main</code></pre>
             <li><strong>Notifications and calendar export.</strong> The app doesn't send staff anything, and it has no calendar file to subscribe to.</li>
             <li><strong>An audit log.</strong> The records show what was approved. They don't show who changed a shift, or when.</li>
             <li><strong>Review calls.</strong> The review page calls the model twice on every view, and its error message covers only a failed model call. A button that makes the calls on request, and an error message that names the actual error, would fix this.</li>
-            <li><strong>Optimal fills.</strong> The fill finds a legal week, but not the fairest one. The fairness review points out imbalance after the fact.</li>
+            <li><strong>Optimal fills.</strong> The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.</li>
             <li><strong>Time-off covers.</strong> Approved time off opens its shifts without recording who was out, so those covers are not labelled.</li>
             <li><strong>Concurrent saves.</strong> Two managers editing one week can overwrite each other. The last save wins.</li>
             <li><strong>Undo.</strong> An approval can't be reversed in the app. Put the shifts back by hand.</li>

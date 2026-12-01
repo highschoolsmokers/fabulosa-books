@@ -33,7 +33,7 @@
       <div class="section">
         <h2>Dates as strings</h2>
         <div class="section-content">
-          <p>Don't build date strings with <code>new Date().toISOString()</code>. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening.</p>
+          <p>Don't build date strings from a local time with <code>new Date().toISOString()</code>. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week every weekend evening. The <code>fromUTC</code> helper avoids this: it builds its date with <code>Date.UTC</code>, so the UTC date is the calendar date.</p>
           <p>The code keeps every date as a <code>YYYY-MM-DD</code> string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.</p>
         </div>
       </div>
