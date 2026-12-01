@@ -7,7 +7,7 @@ import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
 
 const url = process.env.DATABASE_URL
 if (!url) {
-  console.error('DATABASE_URL is not set. Run `vercel env pull .env.local` first.')
+  console.error('DATABASE_URL is not set. Add the pooled connection string from Neon to .env.local, or put it on the command line.')
   process.exit(1)
 }
 const sql = neon(url)

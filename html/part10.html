@@ -115,9 +115,9 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
       <div class="section">
         <h2>The announcement writer</h2>
         <div class="section-content">
-          <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back. The code checks nothing in that text, which is why the manager reads the draft before posting.</p>
           <p>After a week is published, the manager posts a note to the staff chat. This section writes the model job that drafts that note. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
-          <p>The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
+          <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back. The code checks nothing in that text.</p>
+          <p>Nothing checks the draft against the shift lines, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
           <p>Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
           <div class="step">Create lib/agents/announcement.ts</div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
@@ -343,8 +343,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
       <div class="section">
         <h2>Check the whole app</h2>
         <div class="section-content">
-          <p>Three checks don't need a model: a typecheck, the tests, and a production build. Run all three before you deploy.</p>
-          <p>These commands don't call the model, so they work without the AI Gateway.</p>
+          <p>Three checks don't need a model or the AI Gateway: a typecheck, the tests, and a production build. Run all three before you deploy.</p>
 <pre><code class="language-bash">npm run typecheck
 npm test
 npm run build</code></pre>
@@ -376,7 +375,7 @@ git push -u origin main</code></pre>
           <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
           <div class="step">Deploy the app</div>
           <ol>
-            <li>Import the repository in the Vercel dashboard, and select the project that <code>vercel link</code> created in Part 3 when the import asks for a project. If the CLI asks you to log in during Part 3, run <code>vercel login</code> first. [ASSUMPTION: not confirmed. If the import creates a second project, delete it and keep the one that vercel link created.]</li>
+            <li>Import the repository in the Vercel dashboard, and select the project that <code>vercel link</code> created in Part 3 when the import asks for a project. [ASSUMPTION: not confirmed. If the import creates a second project, delete it and keep the one that vercel link created.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
             <li>Create a separate, empty Neon database for production.</li>
             <li>Run the table setup against it, with the production connection string on the command line:<pre><code class="language-bash">DATABASE_URL='paste-the-production-connection-string' npm run db:setup</code></pre>The value on the command line overrides the local one in <code>.env.local</code>.</li>
@@ -394,12 +393,13 @@ git push -u origin main</code></pre>
           <p>The app is a working core, not a finished product. These gaps are the next work:</p>
           <ol>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.</li>
+            <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff, so the list changes only through the seed file or the Neon console.</li>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.</li>
             <li><strong>Notifications and calendar export.</strong> The app doesn't send staff anything, and it has no calendar file to subscribe to.</li>
             <li><strong>An audit log.</strong> The records show what was approved. They don't show who changed a shift, or when.</li>
-            <li><strong>Review calls.</strong> The review page calls the model twice on every view, and its error message covers only a failed model call. A button that makes the calls on request, and an error message that names the actual error, would fix this.</li>
+            <li><strong>Review calls.</strong> The review page calls the model twice on every view. Its error message names the actual error, but the hint after it always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request would fix the first problem, and a hint chosen by error type would fix the second.</li>
             <li><strong>Optimal fills.</strong> The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.</li>
-            <li><strong>Time-off covers.</strong> Approved time off opens its shifts without recording who was out, so those covers are not labelled.</li>
+            <li><strong>Time-off covers.</strong> The fill labels a cover only when the absence is a sick call. A cover for approved time off gets no label.</li>
             <li><strong>Concurrent saves.</strong> Two managers editing one week can overwrite each other. The last save wins.</li>
             <li><strong>Undo.</strong> An approval can't be reversed in the app. To put a person back, back up the sick_calls or time_off row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered shift by hand clears its "covering" label. Only the fill records covers.</li>
@@ -416,7 +416,8 @@ git push -u origin main</code></pre>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
-            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. No test checks any shift's hours, so lib/store.ts is checked only by reading it, and staff, limit and standing-rule saves skip the rules check.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. No test checks any shift's hours, so lib/store.ts is checked only by reading it.</li>
+            <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves skip the rules check. Publishing still refuses a week with problems.</li>
           </ol>
         </div>
       </div>

@@ -180,7 +180,7 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
           <p>Three of them carry the main work. <code>getSchedule</code> reads one week's assignments. <code>saveSchedule</code> rewrites that week in one transaction. <code>listSchedules</code> runs one query for the list of weeks in a date range, then two queries for each week through <code>getSchedule</code>.</p>
           <p>Two details recur across the functions. A value written inside a <code>sql</code> template, such as <code>${tokenHash}</code>, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. <code>ON CONFLICT DO UPDATE</code> inserts a row, or updates it when a row with the same key already exists, which is how saves work. <code>ON CONFLICT DO NOTHING</code> is used by <code>addSickCall</code>, which skips a duplicate. <code>::text</code>, <code>::date</code>, <code>::float8</code> and <code>::int</code> are casts that convert a value to the named type. <code>COALESCE</code> returns the first value that is not null, which is how a missing shift becomes the whole-day rule.</p>
           <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
-          <p>Most functions send one SQL statement through the driver, and most touch a single table. The getSchedule and saveSchedule functions touch two.</p>
+          <p>Most functions send one SQL statement through the driver and touch a single table. The getSchedule and saveSchedule functions touch two tables. listSchedules touches them through getSchedule, and createSession sends two statements: one clears expired sessions, and one inserts the new one.</p>
           <div class="step">Create lib/db/neon.ts</div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
@@ -189,7 +189,7 @@ import { standingKey, type Repository } from './repository'
 
 // Dates are selected as text, so the driver never builds a JavaScript Date in the server's time zone.
 export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Repository {
-  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Run `vercel env pull`.')
+  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Add the pooled connection string from Neon to .env.local.')
   const sql = neon(databaseUrl)
 
   return {
@@ -513,7 +513,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
       <div class="section">
         <h2>Choose the store and load a week</h2>
         <div class="section-content">
-          <p>The app picks its store each time a page needs one, and the manager pages load a week through loadContext and loadSchedule, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
+          <p>The app picks its store each time a page needs one. The manager pages load a week through loadContext and loadSchedule, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
           <div class="step">Create lib/db/index.ts</div>
 <pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
 import { createNeonRepository } from './neon'
@@ -644,7 +644,7 @@ import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
 
 const url = process.env.DATABASE_URL
 if (!url) {
-  console.error('DATABASE_URL is not set. Run `vercel env pull .env.local` first.')
+  console.error('DATABASE_URL is not set. Add the pooled connection string from Neon to .env.local, or put it on the command line.')
   process.exit(1)
 }
 const sql = neon(url)

@@ -414,7 +414,7 @@ export async function deleteHoliday(formData: FormData) {
         <h2>The public pages</h2>
         <div class="section-content">
           <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name. Part 10 lists this as an open item.</p>
-          <p>The home page lists the published weeks. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.</p>
+          <p>A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.</p>
           <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
           <div class="step">Create app/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/page.tsx">import Link from 'next/link'
@@ -558,7 +558,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div class="section-content">
           <p>The manager pages show the week grid. The review link on the week page opens a page that Part 10 builds, so it doesn't work until then. This section writes the week page, where the manager fills a week, edits its shifts and publishes it.</p>
           <p>The manager home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.</p>
-          <p>The manager home page links to this week, next week, the requests, the staff and the holidays. It checks the manager with requireManager first, and it shows any error from the URL.</p>
+          <p>The manager home page checks the manager with requireManager first, and it shows any error from the URL.</p>
           <div class="step">Create app/manager/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
@@ -917,10 +917,10 @@ export default async function HolidaysPage({
           <p>You'll walk through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run <code>npm run db:setup</code> first. The review link on the week page works only after Part 10.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
+<p>Checkpoint: the terminal shows the local address and keeps running. Leave it open.</p>
 <ol>
 <li>Open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</li>
 </ol>
-<p>Checkpoint: the terminal shows the local address and keeps running. Leave it open.</p>
 <div class="step">Fill a week</div>
 <ol>
 <li>Open <code>http://localhost:3000/manager/week/2026-11-22</code>, the week of Sunday, 2026-11-22.</li>

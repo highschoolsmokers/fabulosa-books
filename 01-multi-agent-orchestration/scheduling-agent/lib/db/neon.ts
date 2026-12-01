@@ -5,7 +5,7 @@ import { standingKey, type Repository } from './repository'
 
 // Dates are selected as text, so the driver never builds a JavaScript Date in the server's time zone.
 export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Repository {
-  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Run `vercel env pull`.')
+  if (!databaseUrl) throw new Error('DATABASE_URL is not set. Add the pooled connection string from Neon to .env.local.')
   const sql = neon(databaseUrl)
 
   return {

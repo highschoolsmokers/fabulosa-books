@@ -8,6 +8,7 @@ class Conv(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.out=[]; self.buf=''; self.stack=[]; self.list=[]; self.pre=None
         self.table=None; self.row=None; self.cell=None; self.cls=None; self.href=None
+        self.li_prefix=''; self.li_parts=None
     def flush(self, prefix='', suffix=''):
         t=re.sub(r'\s+',' ',self.buf).strip()
         if t: self.out.append(prefix+t+suffix)
@@ -19,7 +20,7 @@ class Conv(HTMLParser):
                 self.pre['lang']=(a.get('class') or '').replace('language-','')
                 self.pre['src']=a.get('data-source')
             return
-        if tag=='pre': self.flush(); self.pre={'text':''}; return
+        if tag=='pre': (self.li_flush() if self.li_parts is not None else self.flush()); self.pre={'text':''}; return
         if tag in ('h2','h3','p'): self.flush()
         if tag=='div' and a.get('class')=='step': self.flush(); self.cls='step'
         if tag in ('ul','ol'): self.flush(); self.list.append([tag,0])
@@ -27,8 +28,8 @@ class Conv(HTMLParser):
             self.flush()
             kind=self.list[-1]
             kind[1]+=1
-            self.buf = ('1. ' if kind[0]=='ol' else '- ') if kind[0]=='ul' else f'{kind[1]}. '
-            if kind[0]=='ul': self.buf='- '
+            self.li_prefix = '- ' if kind[0]=='ul' else f'{kind[1]}. '
+            self.li_parts=[]
         if tag=='table': self.flush(); self.table=[]
         if tag=='tr': self.row=[]
         if tag in ('td','th'): self.cell=''
@@ -39,6 +40,13 @@ class Conv(HTMLParser):
         if tag=='code': self.emit('`')
         if tag=='a': self.href=a.get('href'); self.emit('[')
         if tag=='br': self.emit(' ')
+    def li_flush(self):
+        t=re.sub(r'\s+',' ',self.buf).strip()
+        if t and self.li_parts is not None: self.li_parts.append(('t',t))
+        self.buf=''
+    def add_block(self, text):
+        if self.li_parts is not None: self.li_parts.append(('b',text))
+        else: self.out.append(text)
     def emit(self, s):
         if self.cell is not None: self.cell+=s
         else: self.buf+=s
@@ -50,14 +58,14 @@ class Conv(HTMLParser):
                 block=[]
                 if p.get('src'): block.append(f"<!-- source: {p['src']} -->")
                 block.append(f"```{p.get('lang') or ''}\n{code}\n```")
-                self.out.append('\n'.join(block))
+                self.add_block('\n'.join(block))
             return
         if tag=='h2': self.flush('### ')
         elif tag=='p': self.flush()
         elif tag=='div' and self.cls=='step' and self.buf.strip(): self.flush('**','**'); self.cls=None
         elif tag=='li':
-            t=re.sub(r'\s+',' ',self.buf).strip()
-            self.out.append(('LI:'+t)); self.buf=''
+            self.li_flush()
+            self.out.append('LI:'+li_text(self.li_prefix, self.li_parts)); self.li_parts=None
         elif tag in ('ul','ol'): self.list.pop(); self.out.append('ENDLIST')
         elif tag=='strong': self.emit('**')
         elif tag=='em': self.emit('*')
@@ -73,6 +81,17 @@ class Conv(HTMLParser):
         if self.pre is not None: self.pre['text']+=d; return
         if self.cell is not None: self.cell+=d; return
         self.buf+=d
+
+def li_text(prefix, parts):
+    width=len(prefix)
+    def pad(t): return '\n'.join((' '*width+l) if l else '' for l in t.split('\n'))
+    out=''
+    for i,(kind,text) in enumerate(parts or []):
+        if kind=='t':
+            out += (prefix+text) if i==0 else '\n\n'+pad(text)
+        else:
+            out += (prefix.rstrip()+'\n\n'+pad(text)) if i==0 else '\n\n'+pad(text)
+    return out or prefix.rstrip()
 
 def convert(page):
     s=open(page).read()

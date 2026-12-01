@@ -27,9 +27,9 @@
       <div class="section">
         <h2>Check the prerequisites</h2>
         <div class="section-content">
-          <p>Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.</p>
-          <p>To check your version, run <code>node --version</code>. If it prints a number below 22.18, install Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later, from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.</p>
-          <p>This tutorial needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.</p>
+          <p>Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later in the 22 line, or Node.js 24 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.</p>
+          <p>To check your version, run <code>node --version</code>. If the version doesn't meet the requirement above, install Node.js from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.</p>
+          <p>The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
           <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later.</p>
@@ -184,8 +184,7 @@ next-env.d.ts
       <div class="section">
         <h2>Optional: Vercel, the AI Gateway, and Neon</h2>
         <div class="section-content">
-          <p>This section is optional. It connects the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart. Skip it to run the calendar with data kept in memory and no model calls. Part 10 and the deployment need it.</p>
-          <p>The calendar runs without this section. Skip it to keep the data in memory and to skip model calls. You need it for a database that survives a restart, and for the review page in Part 10.</p>
+          <p>This section is optional. It connects the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart. Skip it to run the calendar with data kept in memory and no model calls.</p>
           <p>The app calls models through the Vercel AI Gateway. It needs a token from Vercel, and it doesn't need a provider key in your code.</p>
           <div class="step">Install the Vercel CLI</div>
 <pre><code class="language-bash">npm install -g vercel</code></pre>
@@ -202,15 +201,15 @@ next-env.d.ts
           <div class="step">Create a Neon database</div>
           <ol>
             <li>Sign in to the Neon console and create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
-            <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them.</li>
+            <li>Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them.</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
           <p>Use a new, empty database. Create the database in Neon, not through a Vercel integration.</p>
           <div class="step">Pull the environment</div>
           <p>Before you run the pull, copy <code>.env.local</code> to a backup, because the pull replaces the file.</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]</p>
-          <p>The pull overwrites <code>.env.local</code>. Each pull also removes the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines, because it writes only Vercel's Development variables. Check the file with <code>grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local</code>. It prints nothing, because the pull removed both lines. Add them back in the next two steps.</p>
+          <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default. Run <code>vercel env pull --help</code> to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]</p>
+          <p>When we ran the pull, it also removed the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines from <code>.env.local</code>. [ASSUMPTION: the cause is inferred from that run: the pull writes only the Development variables from Vercel. Check your file after the pull.] Open <code>.env.local</code> and confirm that both lines are gone; if either is still there, leave it. The next two steps add them back.</p>
           <div class="step">Add the password back</div>
           <p>Open <code>.env.local</code> and add this line, with the password you chose:</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>

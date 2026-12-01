@@ -66,7 +66,7 @@ export const HOLIDAYS: Holiday[] = [
         <h2>Every hard rule, in code</h2>
         <div class="section-content">
           <p>A hard rule is one a schedule must never break, such as one person in each shift, or no one working two shifts at once. This section writes each rule as code that returns the problems it finds. The fill and the manager's shift edits both rely on these checks.</p>
-          <p>One more case belongs with the rules: every assignment must name someone on staff, and the unknown-employee rule checks that.</p>
+          <p>The rules below also cover one more case: every assignment must name someone on staff, and the unknown-employee rule checks that.</p>
           <p><code>validateSchedule</code> checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick days, and holidays. It returns every violation, so the fix can happen in one pass.</p>
           <ul>
             <li><strong>Coverage.</strong> Every slot the store runs has exactly one person.</li>
