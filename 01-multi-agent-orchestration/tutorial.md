@@ -110,7 +110,7 @@ The local run needs Node.js and the MANAGER_PASSWORD line from Part 3. The other
 
 ### Two kinds of work
 
-Before any code, this section explains how the app splits its work. Some decisions follow fixed rules, and code can check them every time. Other decisions need judgement, and a model can help with those. Getting this split right is the main design choice in the tutorial, because it decides what the model is allowed to change.
+Before any code, this section explains how the app splits its work. Some decisions follow fixed rules, and code can check them every time. Other decisions need judgment, and a model can help with those. Getting this split right is the main design choice in the tutorial, because it decides what the model is allowed to change.
 
 Building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether one person keeps getting the late closings.
 
@@ -136,7 +136,7 @@ A shift belongs to a date. A holiday closes a particular date, and time off cove
 
 Sometimes a week that staff can already see has to change, for example after a sick call. This section explains what the app allows in that case and why. Read it before Part 7. The approval action that makes these changes is in Part 9.
 
-A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval still makes three separate writes. Each save reaches the public page once it completes. An approval makes three saves, so a failure between them can leave the records out of step.
+A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. Each save reaches the public page once it completes. An approval makes three saves, so a failure between them can leave the records out of step.
 
 ### No chat
 
@@ -401,7 +401,7 @@ vercel env pull .env.local
 
 This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
 
-The pull overwrites `.env.local`. The pull also removes the `MANAGER_PASSWORD` line, because it writes only Vercel's Development variables. Add that line back in the next step.
+The pull overwrites `.env.local`. The pull also removes the `MANAGER_PASSWORD` line, because it writes only Vercel's Development variables. Check the file with `grep MANAGER_PASSWORD .env.local`. If nothing prints, add that line back in the next step.
 
 **Add the password back**
 
@@ -433,7 +433,7 @@ The store is open 10am–8pm Sunday through Thursday, 10am–9pm Friday, and 10a
 
 ### Dates as strings
 
-Dates cause more bugs than almost anything else in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.
+Dates are easy to get wrong in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.
 
 Don't call `toISOString()` on a date made from local time. Call it only on a date made with `Date.UTC`, as the helper below does. That method returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The `toUTC` helper builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
@@ -777,9 +777,9 @@ The holidays at the end are examples. Thanksgiving closes the store. Christmas E
 
 ### Every hard rule, in code
 
-A hard rule is one a schedule must never break, such as one person in each shift, or no one working two shifts at once. This section writes each rule as code that returns the problems it finds. The fill and the manager's edits both rely on these checks.
+A hard rule is one a schedule must never break, such as one person in each shift, or no one working two shifts at once. This section writes each rule as code that returns the problems it finds. The fill and the manager's shift edits both rely on these checks.
 
-The list below has one more case: every assignment must name someone on staff. The unknown-employee rule checks that.
+One more case belongs with the rules: every assignment must name someone on staff, and the unknown-employee rule checks that.
 
 `validateSchedule` checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick days, and holidays. It returns every violation, so the fix can happen in one pass.
 
@@ -968,7 +968,7 @@ The `complete` option controls the coverage rule. A finished week needs every sl
 
 ### Test the rules
 
-You'll test the rules against a fixture, which is a small schedule made for testing. Most tests break one rule on purpose and check that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.
+You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.
 
 The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.
 
@@ -1503,7 +1503,7 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has.
 
-The app reaches storage only through the `Repository` interface. Two versions implement it. The memory version keeps the data in a Map, seeded from Part 5, and resets when the server restarts. In production, every page that reads data fails until `DATABASE_URL` is set. The Neon version stores the data in Postgres.
+The app reaches storage only through the `Repository` interface. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. In production, every page that reads data fails until `DATABASE_URL` is set. The Neon version stores the data in Postgres.
 
 `getRepository` picks the version from `DATABASE_URL`. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database.
 
@@ -1657,6 +1657,8 @@ export function createMemoryRepository(seed: Partial<Seed> = {}): Repository & {
 You'll write the Neon store, which keeps data in a Postgres database. Each function sends SQL to the database, the language that databases understand. The deployed app uses this version.
 
 The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and a function that saves or adds a row. Requests have a get, a save and a list. A week is read with `getSchedule` and written with `saveSchedule`, which deletes the week's rows and inserts them again inside one transaction, so a failed save never leaves a half-written week.
+
+Two details appear in almost every function. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. `ON CONFLICT DO NOTHING` inserts the row, or skips it when a row with the same key already exists. `::text` and `::timestamptz` are casts that convert a value to the named type. `COALESCE` returns the first value that is not null, which is how a missing shift becomes the whole-day rule.
 
 The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
@@ -2143,7 +2145,7 @@ This section is optional for local work and required before you deploy. It creat
 ```ts
 // Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
-// Safe to run again, but it re-adds any seed holiday or staff row that was deleted, so run it once per database. Standing rules load only into an empty table.
+// Run once per database. A re-run re-adds any seed holiday or staff row that was deleted. Standing rules load only into an empty table.
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
 import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
@@ -2498,6 +2500,8 @@ export async function submitRequest(formData: FormData) {
 
 Each manager action in app/manager/actions.ts calls requireManager first, then reads the week, changes it, and redirects. login, logout and submitRequest are public. A redirect carries the result back to the page: a `?notice=` or `?error=` query, which the page reads and shows. For example, `decideRequest` loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice. decideRequest has two branches. A rejection only changes the request. An approval removes the affected shifts, records the absence, and saves the week and the request.
 
+Checkpoint: run `npm run typecheck`. It finishes without errors. The pages come next, so nothing has run in a browser yet.
+
 **Create app/manager/actions.ts**
 
 <!-- source: app/manager/actions.ts -->
@@ -2701,7 +2705,7 @@ export async function deleteHoliday(formData: FormData) {
 
 ### The public pages
 
-Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Staff don't sign in, so these pages show only what staff are allowed to see.
+Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name. Part 10 lists this as an open item.
 
 The home page lists the published weeks. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.
 
@@ -3253,7 +3257,7 @@ export default async function HolidaysPage({
 
 ### Run the calendar
 
-This section walks you through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together.
+This section walks you through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your `.env.local` sets `DATABASE_URL`, run `npm run db:setup` first. The review link on the week page works only after Part 10.
 
 **Start the app**
 
@@ -3662,7 +3666,7 @@ Checkpoint: all three commands finish without errors.
 
 This section puts the app on the internet. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.
 
-The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.
+The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.
 
 **Put the app on GitHub**
 
@@ -3677,7 +3681,7 @@ git config --global user.email "you@example.com"
 
 1. Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.
 
-3. Run these commands in the project folder, with your repository's address in place of the example.
+3. Run these commands in the project folder, in order, with your repository's address in place of the example.
 
 ```bash
 git init -b main
@@ -3723,13 +3727,16 @@ The app is a working core, not a finished product. These gaps are the next work,
 6. **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
 7. **Time-off covers.** Approved time off opens its shifts without recording who was out, so those covers are not labelled.
 8. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
-9. **Undo.** An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists.
+9. **Undo.** An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists. Back up the row before you change it.
 10. **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
 11. **Approval writes.** Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.
 12. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 13. **Partial fills.** Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.
 14. **Public open shifts.** Staff see open shifts on the published page until the manager fills them.
-15. **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
-16. **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
-17. **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
-18. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. Shift hours in lib/store.ts are untested, and staff, limit and standing-rule saves skip the rules check.
+15. **Public pages.** Anyone with the address can read a published week and the staff names on the request form.
+16. **Manual schema changes.** The app has no migrations. A change to the tables means editing lib/db/schema.sql and running the new statements by hand.
+17. **Message matching.** The fill identifies a problem by its message text, so rewording a message changes what the fill accepts.
+18. **Sign-in lockout.** After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.
+19. **Holiday restore.** Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.
+20. **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
+21. **Tests.** The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. Shift hours in lib/store.ts are untested, and staff, limit and standing-rule saves skip the rules check.

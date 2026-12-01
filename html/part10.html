@@ -354,14 +354,14 @@ npm run build</code></pre>
         <h2>Deploy to Vercel</h2>
         <div class="section-content">
           <p>This section puts the app on the internet. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.</p>
-          <p>The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.</p>
+          <p>The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.</p>
           <div class="step">Put the app on GitHub</div>
           <p>A repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <ol>
             <li>Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.</li>
             <li>Set your Git name and email once, if you have not already, with your own values:<pre><code class="language-bash">git config --global user.name "Your Name"
 git config --global user.email "you@example.com"</code></pre></li>
-            <li>Run these commands in the project folder, with your repository's address in place of the example.</li>
+            <li>Run these commands in the project folder, in order, with your repository's address in place of the example.</li>
           </ol>
 <pre><code class="language-bash">git init -b main
 git add .
@@ -397,12 +397,15 @@ git push -u origin main</code></pre>
             <li><strong>Optimal fills.</strong> The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.</li>
             <li><strong>Time-off covers.</strong> Approved time off opens its shifts without recording who was out, so those covers are not labelled.</li>
             <li><strong>Concurrent saves.</strong> Two managers editing one week can overwrite each other. The last save wins.</li>
-            <li><strong>Undo.</strong> An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists.</li>
+            <li><strong>Undo.</strong> An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists. Back up the row before you change it.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered shift by hand clears its "covering" label. Only the fill records covers.</li>
             <li><strong>Approval writes.</strong> Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Partial fills.</strong> Fill keeps the placements it finds even when some slots stay open, and the page lists the open ones.</li>
             <li><strong>Public open shifts.</strong> Staff see open shifts on the published page until the manager fills them.</li>
+            <li><strong>Public pages.</strong> Anyone with the address can read a published week and the staff names on the request form.</li>
+            <li><strong>Manual schema changes.</strong> The app has no migrations. A change to the tables means editing lib/db/schema.sql and running the new statements by hand.</li>
+            <li><strong>Message matching.</strong> The fill identifies a problem by its message text, so rewording a message changes what the fill accepts.</li>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>

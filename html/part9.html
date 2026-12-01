@@ -211,6 +211,7 @@ export async function submitRequest(formData: FormData) {
   redirect('/request?sent=1')
 }</code></pre>
           <p>Each manager action in app/manager/actions.ts calls requireManager first, then reads the week, changes it, and redirects. login, logout and submitRequest are public. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request, stops if it is no longer pending, records the sick call or time off, removes the shifts it covers, saves the week and the request, and then redirects with a notice. decideRequest has two branches. A rejection only changes the request. An approval removes the affected shifts, records the absence, and saves the week and the request.</p>
+          <p>Checkpoint: run <code>npm run typecheck</code>. It finishes without errors. The pages come next, so nothing has run in a browser yet.</p>
           <div class="step">Create app/manager/actions.ts</div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'
 
@@ -412,7 +413,7 @@ export async function deleteHoliday(formData: FormData) {
       <div class="section">
         <h2>The public pages</h2>
         <div class="section-content">
-          <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Staff don't sign in, so these pages show only what staff are allowed to see.</p>
+          <p>Staff see the published weeks, and they send requests, through public pages. This section writes those pages. Anyone with the address can read these pages, and the request form lists every staff name. Part 10 lists this as an open item.</p>
           <p>The home page lists the published weeks. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For a one-day leave, enter the same date twice. The manager checks each request before approving it.</p>
           <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
           <div class="step">Create app/page.tsx</div>
@@ -912,7 +913,7 @@ export default async function HolidaysPage({
       <div class="section">
         <h2>Run the calendar</h2>
         <div class="section-content">
-          <p>This section walks you through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together.</p>
+          <p>This section walks you through the app in a browser. You'll sign in, fill a week, record a sick day, approve it and publish. Running the whole flow once shows how the parts fit together. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run <code>npm run db:setup</code> first. The review link on the week page works only after Part 10.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
           <ol>

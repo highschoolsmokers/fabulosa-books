@@ -1,6 +1,6 @@
 // Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
-// Safe to run again, but it re-adds any seed holiday or staff row that was deleted, so run it once per database. Standing rules load only into an empty table.
+// Run once per database. A re-run re-adds any seed holiday or staff row that was deleted. Standing rules load only into an empty table.
 import { readFile } from 'node:fs/promises'
 import { neon } from '@neondatabase/serverless'
 import { HOLIDAYS, STAFF, STANDING } from '../lib/seed.ts'
