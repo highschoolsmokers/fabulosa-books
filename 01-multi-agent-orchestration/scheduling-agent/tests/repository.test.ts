@@ -44,4 +44,20 @@ describe('repository', () => {
     expect(ctx.timeOff).toHaveLength(1)
     expect(ctx.staff).toHaveLength(8)
   })
+
+  it('keeps a session until it is deleted', async () => {
+    const repo = createMemoryRepository()
+    await repo.createSession('hash-a', Date.now() + 60_000)
+    expect(await repo.findSession('hash-a')).not.toBeNull()
+    await repo.deleteSession('hash-a')
+    expect(await repo.findSession('hash-a')).toBeNull()
+  })
+
+  it('counts failed sign-ins only after the given time', async () => {
+    const repo = createMemoryRepository()
+    await repo.recordFailedLogin()
+    await repo.recordFailedLogin()
+    expect(await repo.countFailedLogins(Date.now() - 60_000)).toBe(2)
+    expect(await repo.countFailedLogins(Date.now() + 60_000)).toBe(0)
+  })
 })

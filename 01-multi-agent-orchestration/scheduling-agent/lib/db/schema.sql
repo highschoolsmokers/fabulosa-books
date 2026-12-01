@@ -57,3 +57,12 @@ CREATE TABLE IF NOT EXISTS assignments (
   covered_for  TEXT REFERENCES employees(id),
   PRIMARY KEY (date, shift)
 );
+
+CREATE TABLE IF NOT EXISTS manager_sessions (
+  token_hash  TEXT PRIMARY KEY,
+  expires_at  TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  attempted_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);

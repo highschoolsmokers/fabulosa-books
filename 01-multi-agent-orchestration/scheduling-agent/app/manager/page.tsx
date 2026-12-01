@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
+import { logout } from '../actions'
 import { getRepository } from '@/lib/db'
 import { addDays, storeToday, weekStartFor } from '@/lib/dates'
 
@@ -29,6 +30,9 @@ export default async function ManagerHome() {
           <Link href="/manager/holidays">Holidays</Link>
         </li>
       </ul>
+      <form action={logout}>
+        <button type="submit">Sign out</button>
+      </form>
     </>
   )
 }

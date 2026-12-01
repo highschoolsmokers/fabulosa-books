@@ -159,27 +159,26 @@ td select { max-width: 100%; }</code></pre>
 <pre><code class="language-ts" data-source="app/actions.ts">'use server'
 
 import { randomUUID } from 'node:crypto'
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { MANAGER_COOKIE, managerToken, passwordMatches } from '@/lib/auth'
+import { endSession, passwordMatches, signInLocked, startSession } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
 import { isDate, weekStartFor } from '@/lib/dates'
 import type { Request } from '@/lib/types'
 
 export async function login(formData: FormData) {
-  const token = managerToken()
-  if (!token || !passwordMatches(String(formData.get('password') ?? ''))) {
+  const repo = getRepository()
+  if (await signInLocked(repo)) redirect('/login?error=Too+many+attempts.+Wait+15+minutes.')
+  if (!passwordMatches(String(formData.get('password') ?? ''))) {
+    await repo.recordFailedLogin()
     redirect('/login?error=Wrong+password')
   }
-  const jar = await cookies()
-  jar.set(MANAGER_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/',
-    maxAge: 60 * 60 * 24 * 30,
-  })
+  await startSession(repo)
   redirect('/manager')
+}
+
+export async function logout() {
+  await endSession()
+  redirect('/login')
 }
 
 // Staff send requests without signing in. The manager checks the name against the request.
@@ -548,6 +547,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <div class="step">Create app/manager/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
+import { logout } from '../actions'
 import { getRepository } from '@/lib/db'
 import { addDays, storeToday, weekStartFor } from '@/lib/dates'
 
@@ -577,6 +577,9 @@ export default async function ManagerHome() {
           &lt;Link href="/manager/holidays"&gt;Holidays&lt;/Link&gt;
         &lt;/li&gt;
       &lt;/ul&gt;
+      &lt;form action={logout}&gt;
+        &lt;button type="submit"&gt;Sign out&lt;/button&gt;
+      &lt;/form&gt;
     &lt;/&gt;
   )
 }</code></pre>

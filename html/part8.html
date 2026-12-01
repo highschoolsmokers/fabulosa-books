@@ -53,6 +53,12 @@ export interface Repository {
   getSchedule(weekStart: string): Promise&lt;Schedule | null&gt;
   saveSchedule(schedule: Schedule): Promise&lt;void&gt;
   listSchedules(from: string, to: string): Promise&lt;Schedule[]&gt;
+  // Manager sign-in. Sessions are kept as hashes. Times are milliseconds since the epoch.
+  createSession(tokenHash: string, expiresAt: number): Promise&lt;void&gt;
+  findSession(tokenHash: string): Promise&lt;number | null&gt;
+  deleteSession(tokenHash: string): Promise&lt;void&gt;
+  recordFailedLogin(): Promise&lt;void&gt;
+  countFailedLogins(since: number): Promise&lt;number&gt;
 }
 
 export interface Seed {
@@ -83,6 +89,8 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
   const requests = new Map((seed.requests ?? []).map((r) =&gt; [r.id, r]))
   const schedules = new Map((seed.schedules ?? []).map((s) =&gt; [s.weekStart, s]))
   const saved: Schedule[] = []
+  const sessions = new Map&lt;string, number&gt;()
+  const failedLogins: number[] = []
 
   return {
     saved,
@@ -140,6 +148,21 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
     async saveSchedule(schedule) {
       schedules.set(schedule.weekStart, schedule)
       saved.push(schedule)
+    },
+    async createSession(tokenHash, expiresAt) {
+      sessions.set(tokenHash, expiresAt)
+    },
+    async findSession(tokenHash) {
+      return sessions.get(tokenHash) ?? null
+    },
+    async deleteSession(tokenHash) {
+      sessions.delete(tokenHash)
+    },
+    async recordFailedLogin() {
+      failedLogins.push(Date.now())
+    },
+    async countFailedLogins(since) {
+      return failedLogins.filter((t) =&gt; t &gt;= since).length
     },
     async listSchedules(from, to) {
       return [...schedules.values()].filter((s) =&gt; s.weekStart &gt;= from &amp;&amp; s.weekStart &lt;= to)
@@ -345,6 +368,35 @@ export function createNeonRepository(databaseUrl = process.env.DATABASE_URL): Re
       ])
     },
 
+    async createSession(tokenHash, expiresAt) {
+      await sql`DELETE FROM manager_sessions WHERE expires_at &lt; now()`
+      await sql`
+        INSERT INTO manager_sessions (token_hash, expires_at)
+        VALUES (${tokenHash}, to_timestamp(${expiresAt}::float8 / 1000.0))`
+    },
+
+    async findSession(tokenHash) {
+      const rows = (await sql`
+        SELECT (extract(epoch FROM expires_at) * 1000)::float8 AS expires_ms
+        FROM manager_sessions WHERE token_hash = ${tokenHash}`) as { expires_ms: number }[]
+      return rows[0] ? Number(rows[0].expires_ms) : null
+    },
+
+    async deleteSession(tokenHash) {
+      await sql`DELETE FROM manager_sessions WHERE token_hash = ${tokenHash}`
+    },
+
+    async recordFailedLogin() {
+      await sql`INSERT INTO login_attempts DEFAULT VALUES`
+    },
+
+    async countFailedLogins(since) {
+      const rows = (await sql`
+        SELECT COUNT(*)::int AS n FROM login_attempts
+        WHERE attempted_at &gt; to_timestamp(${since}::float8 / 1000.0)`) as { n: number }[]
+      return rows[0].n
+    },
+
     async listSchedules(from, to) {
       const weeks = (await sql`SELECT week_start::text AS week_start FROM schedules WHERE week_start BETWEEN ${from} AND ${to} ORDER BY week_start`) as {
         week_start: string
@@ -439,6 +491,15 @@ CREATE TABLE IF NOT EXISTS assignments (
   employee_id  TEXT NOT NULL REFERENCES employees(id),
   covered_for  TEXT REFERENCES employees(id),
   PRIMARY KEY (date, shift)
+);
+
+CREATE TABLE IF NOT EXISTS manager_sessions (
+  token_hash  TEXT PRIMARY KEY,
+  expires_at  TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+  attempted_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );</code></pre>
           <p>The schema accepts only the kinds and statuses the code uses. A week starts on a Sunday, and each date and shift has one assignment.</p>
         </div>
@@ -501,23 +562,21 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
       <div class="section">
         <h2>Signing in</h2>
         <div class="section-content">
-          <p>The manager signs in with the password from <code>.env.local</code>. The browser keeps a SHA-256 hash of the password in a cookie, and that hash is the login. Anyone who copies the cookie can sign in. The login has no logout and no limit on wrong guesses. Part 10 lists both as open. Every manager page and action checks the cookie before it runs. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
+          <p>The manager signs in with the password from <code>.env.local</code>. A correct password starts a session. The browser gets a random token in a cookie, and the database keeps only a hash of it. The session lasts twelve hours. Every manager page and action checks the session before it runs. Sign out ends the session at once. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
           <div class="step">Create lib/auth.ts</div>
-<pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, timingSafeEqual } from 'node:crypto'
+<pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
+import { getRepository } from '@/lib/db'
+import type { Repository } from '@/lib/db/repository'
 
 export const MANAGER_COOKIE = 'fabulosa-manager'
+const SESSION_MS = 12 * 60 * 60 * 1000
+export const LOGIN_WINDOW_MS = 15 * 60 * 1000
+export const LOGIN_LIMIT = 10
 
 function digest(text: string): Buffer {
   return createHash('sha256').update(text).digest()
-}
-
-// The cookie holds a hash of the password, never the password itself.
-// With no MANAGER_PASSWORD set, nobody can sign in.
-export function managerToken(password = process.env.MANAGER_PASSWORD): string | null {
-  if (!password) return null
-  return digest(password).toString('hex')
 }
 
 // Compares in constant time, so a wrong guess takes as long as the right one would.
@@ -526,16 +585,40 @@ export function passwordMatches(input: string, password = process.env.MANAGER_PA
   return timingSafeEqual(digest(input), digest(password))
 }
 
-export function isManagerToken(value: string | undefined): boolean {
-  const token = managerToken()
-  if (!token || !value || value.length !== token.length) return false
-  return timingSafeEqual(Buffer.from(value), Buffer.from(token))
+// Ten failed sign-ins in fifteen minutes refuse sign-in for everyone until the failures age out.
+export async function signInLocked(repo: Repository): Promise&lt;boolean&gt; {
+  return (await repo.countFailedLogins(Date.now() - LOGIN_WINDOW_MS)) &gt;= LOGIN_LIMIT
+}
+
+// A correct password starts a session. The cookie holds a random token; the database holds only its hash.
+export async function startSession(repo: Repository): Promise&lt;void&gt; {
+  const token = randomBytes(32).toString('hex')
+  await repo.createSession(digest(token).toString('hex'), Date.now() + SESSION_MS)
+  const jar = await cookies()
+  jar.set(MANAGER_COOKIE, token, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+    maxAge: SESSION_MS / 1000,
+  })
+}
+
+// Signing out deletes the session on the server, so a copy of the cookie stops working too.
+export async function endSession(): Promise&lt;void&gt; {
+  const jar = await cookies()
+  const token = jar.get(MANAGER_COOKIE)?.value
+  if (token) await getRepository().deleteSession(digest(token).toString('hex'))
+  jar.delete(MANAGER_COOKIE)
 }
 
 // Call at the top of every manager page and every manager action.
 export async function requireManager(): Promise&lt;void&gt; {
   const jar = await cookies()
-  if (!isManagerToken(jar.get(MANAGER_COOKIE)?.value)) redirect('/login')
+  const token = jar.get(MANAGER_COOKIE)?.value
+  if (!token) redirect('/login')
+  const expires = await getRepository().findSession(digest(token).toString('hex'))
+  if (expires === null || expires &lt;= Date.now()) redirect('/login')
 }</code></pre>
         </div>
       </div>
@@ -641,6 +724,22 @@ describe('repository', () =&gt; {
     const ctx = await loadContext(repo, WEEK)
     expect(ctx.timeOff).toHaveLength(1)
     expect(ctx.staff).toHaveLength(8)
+  })
+
+  it('keeps a session until it is deleted', async () =&gt; {
+    const repo = createMemoryRepository()
+    await repo.createSession('hash-a', Date.now() + 60_000)
+    expect(await repo.findSession('hash-a')).not.toBeNull()
+    await repo.deleteSession('hash-a')
+    expect(await repo.findSession('hash-a')).toBeNull()
+  })
+
+  it('counts failed sign-ins only after the given time', async () =&gt; {
+    const repo = createMemoryRepository()
+    await repo.recordFailedLogin()
+    await repo.recordFailedLogin()
+    expect(await repo.countFailedLogins(Date.now() - 60_000)).toBe(2)
+    expect(await repo.countFailedLogins(Date.now() + 60_000)).toBe(0)
   })
 })</code></pre>
 <pre><code class="language-bash">npm test</code></pre>
