@@ -337,11 +337,11 @@ Adding a card also unlocks the gateway's free credits. [ASSUMPTION: confirm the 
 
 **Create a Neon database**
 
-1. In the Vercel dashboard, open your project.
-2. Open the database options for the project, under **Storage** or **Marketplace**.
-3. Create a Neon Postgres database connected to the project. [ASSUMPTION: confirm this menu path; Vercel now offers databases through the Marketplace.]
+1. Sign in to the Neon console and create a project. Pick the US West region nearest Vercel's San Francisco region, sfo1. [ASSUMPTION: confirm the region names against Neon's current list.]
+2. Open the project's Connect dialog and leave connection pooling on.
+3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file.
 
-Use a new, empty database. The tables from an earlier version of this app have different columns.
+Use a new, empty database. The tables from an earlier version of this app have different columns. Create the database in Neon, not through a Vercel integration. If the project already has `DATABASE_` variables from another database, Vercel won't let a second integration use that prefix.
 
 **Pull the environment**
 
@@ -349,9 +349,9 @@ Use a new, empty database. The tables from an earlier version of this app have d
 vercel env pull .env.local
 ```
 
-This writes `VERCEL_OIDC_TOKEN` and, if you created the database, `DATABASE_URL` to `.env.local`. [ASSUMPTION: confirm the variable names the Neon integration sets.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]
+This writes `VERCEL_OIDC_TOKEN` to `.env.local`. [ASSUMPTION: confirm which environment the pull reads by default; Production variables may not come with it.] The AI SDK uses the OIDC token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after about twelve hours. [ASSUMPTION: confirm the token lifetime against Vercel's OIDC documentation.] When model calls fail with an authentication error, run `vercel env pull` again. A deployed app gets its token from the platform, so you don't pull the environment there. [ASSUMPTION: confirm how the token reaches a deployed app.]
 
-The pull overwrites `.env.local`. If `MANAGER_PASSWORD` is gone afterward, add that line back.
+The pull overwrites `.env.local`. If `MANAGER_PASSWORD` or `DATABASE_URL` is gone afterward, add those lines back. Add `DATABASE_URL` by hand, with the connection string from the Neon step.
 
 Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, and `DATABASE_URL` if you created the database.
 
@@ -3353,6 +3353,21 @@ npm run build
 ```
 
 Checkpoint: all three commands finish without errors.
+
+### Deploy to Vercel
+
+The app deploys from GitHub. Each push to the main branch builds and deploys Production. A deploy from your terminal doesn't work for this layout. The app sits in a subfolder, so a command-line upload from inside that folder fails with a Root Directory error.
+
+**Deploy the app**
+
+1. Import the repository in the Vercel dashboard. [ASSUMPTION: confirm the import screen's field names.]
+2. Set the Root Directory to the folder that holds the app's `package.json`, such as `01-multi-agent-orchestration/scheduling-agent`.
+3. Create the tables in the new database. Run `npm run db:setup` with `DATABASE_URL` set to its connection string, as Part 8 describes.
+4. Open Settings, then Environment Variables, and add `DATABASE_URL` for Production.
+5. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
+6. Open Deployments, choose the latest Production build, and choose Redeploy. [ASSUMPTION: confirm the Redeploy menu label.] Variables reach a deployment only when it's built.
+
+Checkpoint: the home page answers, and `/login` accepts your manager password. If the home page fails with `relation "schedules" does not exist`, the database has no tables yet. Run step 3 again against it.
 
 ### What's left before launch
 
