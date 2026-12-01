@@ -36,7 +36,7 @@
         <div class="section-content">
           <p>Dates are easy to get wrong in a scheduler, especially near midnight and across time zones. This section sets the one rule the app follows: a date is plain text like 2026-11-25, and the arithmetic happens in UTC. Following this rule prevents the bugs that move a week by a day.</p>
           <p>Don't call <code>toISOString()</code> on a date made from local time. Call it only on a date made with <code>Date.UTC</code>, as the helper below does. <code>toISOString()</code> returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The <code>toUTC</code> helper builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
-          <p>The code keeps every date as a <code>YYYY-MM-DD</code> string and does its arithmetic in UTC, where every day is 24 hours long. "Today" is read in the store's time zone.</p>
+          <p>"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC.</p>
         </div>
       </div>
       <div class="section">
@@ -170,7 +170,7 @@ export function shiftHours(day: Day, shift: ShiftType): string {
   const t = shiftTimes(day, shift)
   return `${formatHour(t.start)}–${formatHour(t.end)}`
 }</code></pre>
-          <p>Checkpoint: open <code>lib/store.ts</code> and find <code>shiftTimes</code>. For Friday, the closing shift starts at 15 and ends at 21, as in the table in Part 1.</p>
+          <p>Checkpoint (a reading check, not a test): open <code>lib/store.ts</code> and find <code>shiftTimes</code>. For Friday, the closing shift starts at 15 and ends at 21, as in the table in Part 1.</p>
           <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
         </div>
       </div>

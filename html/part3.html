@@ -86,7 +86,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
 }</code></pre>
           <p><code>"type": "module"</code> makes the TypeScript files in <code>scripts/</code> ES modules, which use <code>import</code> and <code>export</code>. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]</p>
           <p>The <code>db:setup</code> script runs a file that Part 8 creates. Save package.json now. </p>
-          <div class="step">Install the packages</div>
+          <div class="step">Reinstall from package.json</div>
           <ol>
             <li>Run <code>npm install</code> in the project folder.</li>
           </ol>
@@ -207,7 +207,7 @@ next-env.d.ts
           </ol>
           <p>Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added DATABASE_ variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>
           <div class="step">Pull the environment</div>
-          <p>Before you run the pull, copy <code>.env.local</code> to your home folder. Run the copy from the project folder. The pull replaces the file. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] A copy outside the project keeps Git from committing it.</p>
+          <p>The pull replaces <code>.env.local</code>. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So back it up first. Copy it to your home folder, outside the project, so Git can't commit the copy. Run this from the project folder:</p>
 <pre><code class="language-bash">cp .env.local ~/env-local-backup.txt</code></pre>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. [ASSUMPTION: from the Vercel CLI at the time of writing; check that the line is there after the pull.] The pull reads the Development environment by default. Run <code>vercel env pull --help</code> to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing.] A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]</p>
