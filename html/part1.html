@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
+  <script>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
 </head>
 <body>
   <div class="page-wrap">
@@ -110,11 +110,11 @@
         <div class="section-content">
           <ul>
             <li>Node.js 22.18 or later.</li>
-            <li>A Vercel account and team, for the AI Gateway and for deploying the app.</li>
-            <li>A GitHub account, for deploying the app in Part 10.</li>
-            <li>Git, for pushing the app to GitHub in Part 10.</li>
-            <li>A Neon account, for the database. Part 3 covers it, and the deployed app needs one.</li>
-            <li>A credit card on the Vercel team, for the model calls in Part 10 (see Part 3).</li>
+            <li>A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.</li>
+            <li>A GitHub account, optional, for deploying the app in Part 10.</li>
+            <li>Git, optional, for pushing the app to GitHub in Part 10.</li>
+            <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
+            <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3).</li>
             <li>Some TypeScript and React. Parts 9 and 10 explain the pages, and Part 9 explains the Next.js terms they use.</li>
           </ul>
         <p>The local run needs Node.js and the MANAGER_PASSWORD line from Part 3. The other accounts are for the optional model calls and the deployment in Part 10.</p>

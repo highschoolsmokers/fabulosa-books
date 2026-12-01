@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
+  <script>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
 </head>
 <body>
   <div class="page-wrap">
@@ -175,6 +175,7 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
         <h2>The Neon version</h2>
         <div class="section-content">
           <p>The Neon version writes a week in one transaction. The week is deleted and re-inserted together, so a failed save never leaves half a week behind. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.</p>
+          <p>Read the Neon code as three rules. Most functions send one SQL statement through the driver. Dates come back as text, so the driver never builds a JavaScript date in the server's time zone. Saving a week runs in one transaction, so a failed save never leaves half a week behind.</p>
           <div class="step">Create lib/db/neon.ts</div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
@@ -670,7 +671,7 @@ await sql.transaction([
 ])
 
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
-          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. Running it again adds only what is missing, so the manager's edits are kept.</p>
+          <p>Run the setup only against the empty database from the optional section in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5, so replace them before you publish a week. Running it again adds only what is missing, so the manager's edits are kept.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
           <p>The output ends with the counts it loaded:</p>
 <pre><code class="language-plaintext">Staff: 8. Standing rules: 6. Holidays: 3.</code></pre>

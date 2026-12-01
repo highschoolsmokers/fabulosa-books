@@ -105,7 +105,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     }
   }
   if (check && stale > 0) {
-    console.error('Run `npm run snippets` to update the tutorial.')
+    console.error('Run `node scripts/snippets.ts` to update the tutorial.')
     process.exit(1)
   }
 }

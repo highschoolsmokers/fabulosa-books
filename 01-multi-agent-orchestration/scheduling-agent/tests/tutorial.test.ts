@@ -5,7 +5,7 @@ import { TUTORIAL_MD, tutorialFiles } from '../scripts/snippets'
 
 // The tutorial's code comes from this app, in both the HTML pages and
 // tutorial.md. If either changes without the other, this test fails.
-// Fix it with `npm run snippets`.
+// Fix it with `node scripts/snippets.ts`.
 const files = await tutorialFiles()
 
 describe('tutorial code blocks', () => {

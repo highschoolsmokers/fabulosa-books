@@ -12,9 +12,7 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:setup": "node --env-file-if-exists=.env.local scripts/setup-db.ts",
-    "snippets": "node scripts/snippets.ts",
-    "snippets:check": "node scripts/snippets.ts --check"
+    "db:setup": "node --env-file-if-exists=.env.local scripts/setup-db.ts"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.1",

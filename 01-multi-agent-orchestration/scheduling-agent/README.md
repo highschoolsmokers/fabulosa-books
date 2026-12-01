@@ -22,8 +22,8 @@ npm run dev
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run eval` | Runs the real agent on four scenarios and grades each week with `validateSchedule`. Costs money; needs `.env.local`. |
 | `npm run db:setup` | Creates the tables and loads the staff. Safe to rerun. |
-| `npm run snippets` | Rewrites the code blocks in the tutorial HTML and `tutorial.md` from this app's source. |
-| `npm run snippets:check` | Exits 1 if any block in either copy is out of date. |
+| `node scripts/snippets.ts` | Rewrites the code blocks in the tutorial HTML and `tutorial.md` from this app's source. |
+| `node scripts/snippets.ts --check` | Exits 1 if any block in either copy is out of date. |
 
 ## Layout
 

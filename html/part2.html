@@ -9,7 +9,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
-  <script>hljs.highlightAll();</script>
+  <script>document.addEventListener('DOMContentLoaded', function () { hljs.highlightAll(); });</script>
 </head>
 <body>
   <div class="page-wrap">
@@ -39,7 +39,7 @@
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
             <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>
-            <li><strong>The manager</strong> makes every change to the calendar, and the rules refuse any change that adds a problem. Staff send requests; the manager decides.</li>
+            <li><strong>The manager</strong> makes every change to the calendar, and a single-shift edit is refused when it adds a problem. Approvals and holiday edits skip that check. Staff send requests; the manager decides.</li>
           </ul>
         </div>
       </div>
