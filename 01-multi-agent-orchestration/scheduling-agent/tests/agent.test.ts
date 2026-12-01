@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createSchedulingAgent } from '@/lib/agents/scheduler'
 import { createMemoryRepository } from '@/lib/db/repository'
 import { STAFF, UNAVAILABILITY } from '@/lib/seed'
-import { validSchedule, withAssignment } from './fixtures'
+import { validSchedule, WEEK, withAssignment } from './fixtures'
 import { lastToolResult, scriptedModel } from './mock-model'
 
 const TODAY = '2026-11-18' // a Wednesday; next week starts 2026-11-22
@@ -59,7 +59,7 @@ describe('scheduling agent', () => {
     const { model: specialist, calls: specialistCalls } = scriptedModel([
       {
         text: JSON.stringify({
-          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 3 of 7 nights.' }],
+          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 2 of 7 nights.' }],
           summary: 'Dylan carries most closings.',
         }),
       },
@@ -76,7 +76,7 @@ describe('scheduling agent', () => {
     // The scheduler got a short text summary, not the subagent's transcript.
     expect(lastToolResult(calls[1])).toEqual({
       type: 'text',
-      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 3 of 7 nights.',
+      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 2 of 7 nights.',
     })
   })
 
@@ -89,4 +89,31 @@ describe('scheduling agent', () => {
     await agent.generate({ prompt: 'Show Monday’s week.' })
     expect(JSON.stringify(lastToolResult(calls[1]))).toContain('Must be a Sunday')
   })
+
+// #region sick-call-test
+  it('finds cover for a sick call and stops for approval before saving', async () => {
+    const store = createMemoryRepository({
+      staff: STAFF,
+      unavailability: UNAVAILABILITY,
+      schedules: [validSchedule()],
+    })
+    // Dylan is out on Wednesday closing. Alvin covers it, and Alvin has room for a fifth shift.
+    const cover = withAssignment(validSchedule(), 3, 'closing', 'alvin')
+    const { model, calls } = scriptedModel([
+      { toolCalls: [{ toolName: 'findCover', input: { weekStart: WEEK, day: 3, shift: 'closing' } }] },
+      { toolCalls: [{ toolName: 'proposeSchedule', input: cover }] },
+      { toolCalls: [{ toolName: 'saveSchedule', input: cover }] },
+    ])
+    const agent = createSchedulingAgent({ repo: store, today: TODAY, model })
+    const result = await agent.generate({ prompt: 'Dylan is sick Wednesday closing.' })
+
+    expect(lastToolResult(calls[1])).toMatchObject({
+      type: 'json',
+      value: { candidates: expect.arrayContaining([{ employeeId: 'alvin', name: 'Alvin' }]) },
+    })
+    const approvals = result.finalStep.content.filter((p) => p.type === 'tool-approval-request')
+    expect(approvals).toHaveLength(1)
+    expect(store.saved).toEqual([])
+  })
+// #endregion sick-call-test
 })

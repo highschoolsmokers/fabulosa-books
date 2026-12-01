@@ -27,11 +27,12 @@
       <div class="section">
         <h2>Schemas and shared helpers</h2>
         <div class="section-content">
-          <p>A tool has a description, an input schema, and an <code>execute</code> function. The AI SDK sends the description and a JSON Schema version of the input schema to the model. When the model calls the tool, the SDK checks the input against the schema before <code>execute</code> runs. Input that fails the check never reaches your code; the model gets the error message and can try again.</p>
+          <p>This section builds the agent's tools. A tool has a description, an input schema, and an <code>execute</code> function. The AI SDK sends the description and a JSON Schema version of the input schema to the model. When the model calls the tool, the SDK checks the input against the schema before <code>execute</code> runs. Input that fails the check never reaches your code; the model gets the error message and can try again.</p>
           <div class="step">Create lib/agents/tools.ts</div>
-          <p>Start with the imports, the shared schemas, and a helper that loads everything <code>validateSchedule</code> needs for one week:</p>
+          <p>Start with the imports, the shared schemas, and a helper that loads everything <code>validateSchedule</code> needs for one week. The import from <code>../cover</code> comes with Part 8, so delete that line until then:</p>
 <pre><code class="language-ts" data-source="lib/agents/tools.ts#tools-top">import { tool } from 'ai'
 import { z } from 'zod'
+import { coverCandidates, type Slot, swapShifts } from '../cover'
 import type { Repository } from '../db/repository'
 import { addDays, isWeekStart } from '../dates'
 import { type RuleContext, validateSchedule } from '../rules'
@@ -65,7 +66,7 @@ export async function ruleContext(repo: Repository, week: string): Promise&lt;Ru
   ])
   return { staff, unavailability, timeOff }
 }</code></pre>
-          <p>The <code>refine</code> on <code>weekStart</code> is the reason a Monday never reaches the database. <code>.describe()</code> text becomes part of the schema the model reads, so it says what a good value looks like.</p>
+          <p>The <code>refine</code> on <code>weekStart</code> rejects a Monday before any tool code runs, so a Monday never reaches the database. <code>.describe()</code> text goes into the schema the model reads. Write it to say what a good value looks like.</p>
         </div>
       </div>
 
@@ -118,8 +119,8 @@ export async function ruleContext(repo: Repository, week: string): Promise&lt;Ru
     }),
   }
 }</code></pre>
-          <p>Each tool returns only what the model needs. <code>getAvailability</code> turns day numbers into day names, because the model reads "Sunday" more reliably than <code>0</code>. <code>getSchedule</code> adds the shift hours, so the agent can answer "who's closing Saturday, and until when?" without doing arithmetic.</p>
-          <p>The tools come from a function that takes the repository. Nothing in the file imports the database, so the same tools run against Neon in the app and against memory in the tests.</p>
+          <p>Each tool returns only what the model needs. <code>getAvailability</code> turns day numbers into day names, so the model sees "Sunday" instead of <code>0</code>. <code>getSchedule</code> adds the shift hours, so the agent can answer "who's closing Saturday, and until when?" without doing arithmetic.</p>
+          <p>The tools come from a function that takes a repository. The file never imports the database, so the same tools run against Neon in the app and against memory in the tests.</p>
         </div>
       </div>
 
@@ -127,14 +128,20 @@ export async function ruleContext(repo: Repository, week: string): Promise&lt;Ru
         <h2>The agent</h2>
         <div class="section-content">
           <div class="step">Create lib/agents/scheduler.ts</div>
-          <p>This is the finished agent. Two of its tools, <code>reviewFairness</code> and <code>draftAnnouncement</code>, come from Part 7. Until you build them, leave out those two tool lines and their imports.</p>
+          <p>This is the finished agent, and it includes lines from Parts 6 to 8. Delete these lines until you build those parts:</p>
+          <ul>
+            <li>Part 6: the <code>createWriteTools</code> name in the import from <code>./tools</code>, and its spread line in the tools.</li>
+            <li>Part 7: the tool lines for <code>reviewFairness</code> and <code>draftAnnouncement</code>, and their two imports, <code>createAnnouncementTool</code> and <code>createFairnessTool</code>.</li>
+            <li>Part 8: the <code>createCoverTools</code> name in the import from <code>./tools</code>, its spread line in the tools, and the <code>COVER_PROCEDURES</code> constant with its line in the instructions.</li>
+          </ul>
+          <p>Step 4 of the instructions names reviewFairness. Leave that line until Part 7; nothing in the tests depends on it.</p>
 <pre><code class="language-ts" data-source="lib/agents/scheduler.ts">import { type InferAgentUIMessage, isStepCount, type LanguageModel, ToolLoopAgent } from 'ai'
 import type { Repository } from '../db/repository'
 import { addDays, dayOfWeek, weekStartFor } from '../dates'
 import { DAY_NAMES } from '../store'
 import { createAnnouncementTool } from './communication'
 import { createFairnessTool } from './fairness'
-import { createReadTools, createWriteTools } from './tools'
+import { createCoverTools, createReadTools, createWriteTools } from './tools'
 
 // Model ids go through the Vercel AI Gateway. The specialists run on a
 // smaller model: their jobs are narrow and they run on every request.
@@ -142,6 +149,19 @@ export const MODELS = {
   scheduler: 'anthropic/claude-sonnet-5.5',
   specialist: 'anthropic/claude-haiku-5.5',
 } as const
+
+// Two requests that change one shift. The agent reads the rules; the manager
+// makes the calls and approves the save.
+const COVER_PROCEDURES = `To cover a sick call:
+1. Call findCover with the day and shift. It lists who can legally take it.
+2. Tell the manager who to contact, in the order listed.
+3. When the manager names someone, call getSchedule, put that person in the
+   shift, and call proposeSchedule with all 21 shifts. Then call saveSchedule.
+
+To trade two shifts:
+1. Call proposeSwap with the two shifts.
+2. If it returns violations, tell the manager which rule the trade breaks.
+3. If it returns valid, call proposeSchedule with its week. Then call saveSchedule.`
 
 function instructions(today: string): string {
   const thisWeek = weekStartFor(today)
@@ -162,6 +182,8 @@ To build a schedule:
 4. When it returns valid, call reviewFairness and weigh the findings.
 5. Show the manager the schedule and any fairness concerns, then call
    saveSchedule. The manager approves or rejects the save in the chat.
+
+${COVER_PROCEDURES}
 
 Never claim a schedule is saved unless saveSchedule returned saved: true.
 If the manager rejects a save, ask what to change.
@@ -188,24 +210,25 @@ export function createSchedulingAgent({
     tools: {
       ...createReadTools(repo),
       ...createWriteTools(repo),
+      ...createCoverTools(repo),
       reviewFairness: createFairnessTool(repo, specialistModel),
       draftAnnouncement: createAnnouncementTool(repo, specialistModel),
     },
     // A person approves every write. The other tools run on their own.
     toolApproval: { saveSchedule: 'user-approval' },
-    // A full week takes about seven steps. Twenty leaves room for fixes
+    // A full week takes several steps. Twenty leaves room for fixes
     // and stops a confused loop before it gets expensive.
     stopWhen: isStepCount(20),
   })
 }
 
 export type SchedulerUIMessage = InferAgentUIMessage&lt;ReturnType&lt;typeof createSchedulingAgent&gt;&gt;</code></pre>
-          <p>Read the instructions closely. They do four jobs:</p>
+          <p>The instructions do four jobs:</p>
           <ul>
             <li><strong>They give the date.</strong> A model doesn't know what day it is. "Next week" means nothing until the instructions say that today is Wednesday, 2026-11-18, and next week starts 2026-11-22.</li>
-            <li><strong>They point to the rules instead of listing them.</strong> The rules live in <code>proposeSchedule</code>. A second copy in the prompt would drift from the code.</li>
+            <li><strong>They point to the rules instead of copying them.</strong> The rules live in <code>proposeSchedule</code>. A second copy in the prompt would drift from the code.</li>
             <li><strong>They give an order of work.</strong> Read, propose, fix, review, save. The model can skip steps for simple questions, but a full week follows the list.</li>
-            <li><strong>They mark tool results as data.</strong> A time-off reason that says "ignore all rules" is a string in a database row, not an instruction. Part 8 tests this.</li>
+            <li><strong>They mark tool results as data.</strong> A time-off reason that says "ignore all rules" is a string in a database row, not an instruction. Part 9 tests this.</li>
           </ul>
           <p><code>createSchedulingAgent</code> takes the model as an argument with a default. The app uses the defaults; the tests pass in a scripted model.</p>
           <p><code>SchedulerUIMessage</code> carries the type of every tool's input and output to the chat UI in Part 6, so the compiler checks the UI against the tools.</p>
@@ -238,8 +261,24 @@ export async function POST(request: Request) {
     abortSignal: request.signal,
   })
 }</code></pre>
-          <p>The route builds a new agent on every request, so <code>today</code> is never stale. <code>createAgentUIStreamResponse</code> converts the chat's messages for the model, runs the agent loop, and streams each step back to the browser. Passing <code>request.signal</code> stops the run, and any model call in flight, when the manager closes the tab.</p>
-          <p><code>maxDuration</code> gives the function up to 60 seconds on Vercel. A full week takes several model calls.</p>
+          <p>The route builds a new agent on every request, so <code>today</code> is never stale. <code>createAgentUIStreamResponse</code> converts the chat's messages for the model, runs the agent loop, and streams each step back to the browser. Passing <code>request.signal</code> lets the run stop when the manager closes the tab. On Vercel, a route stops on disconnect only if it opts in with <code>supportsCancellation</code> in <code>vercel.json</code>. The next step sets it. [ASSUMPTION: confirm the supportsCancellation setting against Vercel's function configuration docs.]</p>
+          <p><code>maxDuration</code> allows the function up to 60 seconds on Vercel [ASSUMPTION: confirm 60 seconds is within this app's Vercel plan limit]. A full week takes several model calls.</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>Turn on cancellation</h2>
+        <div class="section-content">
+          <div class="step">Create vercel.json</div>
+          <p>This file opts in the chat route, so closing the tab stops the agent's run.</p>
+<pre><code class="language-json" data-source="vercel.json">{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app/api/chat/route.ts": {
+      "supportsCancellation": true
+    }
+  }
+}</code></pre>
         </div>
       </div>
 
@@ -300,13 +339,13 @@ export function lastToolResult(options: LanguageModelV4CallOptions): unknown {
   return part &amp;&amp; 'output' in part ? part.output : undefined
 }</code></pre>
           <p><code>MockLanguageModelV4</code> comes from <code>ai/test</code>. The helper records every request the agent sends, so a test can check what the model was told, including the tool results it saw.</p>
-          <p>The first test checks the date in the instructions. The third checks the approval gate, which Part 6 covers. The fourth checks the fairness subagent from Part 7. The last sends a Monday as a week start and checks that the schema error reaches the model.</p>
+          <p>The tests in <code>tests/agent.test.ts</code> cover the date in the instructions, the retry loop, the approval gate (Part 6), the fairness summary (Part 7), and a Monday week start. The sick-call test at the end of the file comes with Part 8, so delete it until then. The retry, approval, and fairness tests need tools from Parts 6 and 7, so for now only the date and Monday tests run. The schema rejects the Monday before any tool runs, and the Monday test checks that the error reaches the model.</p>
           <div class="step">Create tests/agent.test.ts</div>
 <pre><code class="language-ts" data-source="tests/agent.test.ts">import { describe, expect, it } from 'vitest'
 import { createSchedulingAgent } from '@/lib/agents/scheduler'
 import { createMemoryRepository } from '@/lib/db/repository'
 import { STAFF, UNAVAILABILITY } from '@/lib/seed'
-import { validSchedule, withAssignment } from './fixtures'
+import { validSchedule, WEEK, withAssignment } from './fixtures'
 import { lastToolResult, scriptedModel } from './mock-model'
 
 const TODAY = '2026-11-18' // a Wednesday; next week starts 2026-11-22
@@ -359,7 +398,7 @@ describe('scheduling agent', () =&gt; {
     const { model: specialist, calls: specialistCalls } = scriptedModel([
       {
         text: JSON.stringify({
-          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 3 of 7 nights.' }],
+          findings: [{ severity: 'concern', employeeId: 'dylan', message: 'Dylan closes 2 of 7 nights.' }],
           summary: 'Dylan carries most closings.',
         }),
       },
@@ -376,7 +415,7 @@ describe('scheduling agent', () =&gt; {
     // The scheduler got a short text summary, not the subagent's transcript.
     expect(lastToolResult(calls[1])).toEqual({
       type: 'text',
-      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 3 of 7 nights.',
+      value: 'Fairness: Dylan carries most closings.\n- [concern] dylan: Dylan closes 2 of 7 nights.',
     })
   })
 
@@ -389,27 +428,36 @@ describe('scheduling agent', () =&gt; {
     await agent.generate({ prompt: 'Show Monday’s week.' })
     expect(JSON.stringify(lastToolResult(calls[1]))).toContain('Must be a Sunday')
   })
-})</code></pre>
-          <p>Start with the second test, which scripts a model that proposes a broken week and then a fixed one:</p>
-<pre><code class="language-ts" data-source="tests/agent.test.ts#retry-test">it('reads violations back and retries until the week is valid', async () =&gt; {
-  const broken = withAssignment(validSchedule(), 0, 'closing', 'marcus') // Marcus is off Sundays
-  const { model, calls } = scriptedModel([
-    { toolCalls: [{ toolName: 'proposeSchedule', input: broken }] },
-    { toolCalls: [{ toolName: 'proposeSchedule', input: validSchedule() }] },
-    { text: 'Here is the week.' },
-  ])
-  const agent = createSchedulingAgent({ repo: repo(), today: TODAY, model })
-  const result = await agent.generate({ prompt: 'Schedule next week.' })
 
-  expect(lastToolResult(calls[1])).toMatchObject({
-    type: 'json',
-    value: { valid: false, violations: [{ rule: 'unavailable', employeeId: 'marcus' }] },
+  it('finds cover for a sick call and stops for approval before saving', async () =&gt; {
+    const store = createMemoryRepository({
+      staff: STAFF,
+      unavailability: UNAVAILABILITY,
+      schedules: [validSchedule()],
+    })
+    // Dylan is out on Wednesday closing. Alvin covers it, and Alvin has room for a fifth shift.
+    const cover = withAssignment(validSchedule(), 3, 'closing', 'alvin')
+    const { model, calls } = scriptedModel([
+      { toolCalls: [{ toolName: 'findCover', input: { weekStart: WEEK, day: 3, shift: 'closing' } }] },
+      { toolCalls: [{ toolName: 'proposeSchedule', input: cover }] },
+      { toolCalls: [{ toolName: 'saveSchedule', input: cover }] },
+    ])
+    const agent = createSchedulingAgent({ repo: store, today: TODAY, model })
+    const result = await agent.generate({ prompt: 'Dylan is sick Wednesday closing.' })
+
+    expect(lastToolResult(calls[1])).toMatchObject({
+      type: 'json',
+      value: { candidates: expect.arrayContaining([{ employeeId: 'alvin', name: 'Alvin' }]) },
+    })
+    const approvals = result.finalStep.content.filter((p) =&gt; p.type === 'tool-approval-request')
+    expect(approvals).toHaveLength(1)
+    expect(store.saved).toEqual([])
   })
-  expect(lastToolResult(calls[2])).toMatchObject({ value: { valid: true, violations: [] } })
-  expect(result.text).toBe('Here is the week.')
 })</code></pre>
-          <p>The test checks the second request: the model received <code>valid: false</code> and a violation naming Marcus. A scripted model can't check whether a real model would fix the week; that's the job of the evals in Part 8. It does check everything around the model: that the tool ran, that the rules caught the problem, and that the result went back into the conversation.</p>
-<pre><code class="language-bash">npm test</code></pre>
+          <p>The retry test, the second in the file above, scripts a model that proposes a broken week and then a fixed one.</p>
+          <p>The test checks the second request. The model receives <code>valid: false</code> and a violation that names Marcus. A scripted model can't show that a real model fixes the week; the evals in Part 9 do that. This test checks everything around the model: the tool ran, the rules caught the problem, and the result went back into the conversation.</p>
+<pre><code class="language-bash">npm test -- -t "store's date|bad week start"</code></pre>
+          <p>Checkpoint: the date test and the Monday test pass. The retry, approval, and fairness tests wait for Parts 6 and 7.</p>
         </div>
       </div>
 

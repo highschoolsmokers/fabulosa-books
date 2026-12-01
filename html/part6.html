@@ -27,11 +27,11 @@
       <div class="section">
         <h2>Three checks before a write</h2>
         <div class="section-content">
-          <p>The agent can read anything, but only one tool can change the database. A week goes through three checks before it saves:</p>
+          <p>The agent can read anything. Only one tool writes to the database: <code>saveSchedule</code>. A week passes three checks before it saves:</p>
           <ol>
             <li><strong>A dry run.</strong> <code>proposeSchedule</code> runs the rules and returns the violations. It never writes.</li>
             <li><strong>A person.</strong> <code>saveSchedule</code> needs Alvin's approval. The loop pauses, the chat shows the week, and the tool runs only if Alvin clicks Save.</li>
-            <li><strong>A second check at write time.</strong> <code>saveSchedule</code> runs the rules again on the input it receives. The model's earlier dry run proves nothing about the week it sends now, and someone may have asked for a day off in between.</li>
+            <li><strong>A second check at write time.</strong> <code>saveSchedule</code> runs the rules again on the input it receives. The earlier dry run doesn't cover the week the model sends now, and someone may have asked for a day off in between.</li>
           </ol>
         </div>
       </div>
@@ -80,6 +80,8 @@
 <pre><code class="language-ts" data-source="lib/agents/scheduler.ts#approval">// A person approves every write. The other tools run on their own.
 toolApproval: { saveSchedule: 'user-approval' },</code></pre>
           <p>The setting lives on the agent, not the tool. A different agent could reuse <code>saveSchedule</code> with its own approval policy.</p>
+          <div class="step">Put the write tools back in scheduler.ts</div>
+          <p>Part 5 had you delete <code>createWriteTools</code> from the import from <code>./tools</code>, and its spread line. Add both back: import <code>createWriteTools</code> alongside <code>createReadTools</code>, and add <code>...createWriteTools(repo),</code> after <code>...createReadTools(repo),</code> in the tools.</p>
         </div>
       </div>
 
@@ -87,20 +89,7 @@ toolApproval: { saveSchedule: 'user-approval' },</code></pre>
         <h2>Test the gate</h2>
         <div class="section-content">
           <div class="step">Read the approval test</div>
-          <p>The test file from Part 5 already has it:</p>
-<pre><code class="language-ts" data-source="tests/agent.test.ts#approval-test">it('stops for approval before saveSchedule runs', async () =&gt; {
-  const store = repo()
-  const { model } = scriptedModel([
-    { toolCalls: [{ toolName: 'saveSchedule', input: validSchedule() }] },
-  ])
-  const agent = createSchedulingAgent({ repo: store, today: TODAY, model })
-  const result = await agent.generate({ prompt: 'Save it.' })
-
-  const approvals = result.finalStep.content.filter((p) =&gt; p.type === 'tool-approval-request')
-  expect(approvals).toHaveLength(1)
-  expect(store.saved).toEqual([])
-})</code></pre>
-          <p>The scripted model calls <code>saveSchedule</code> with a legal week. The run ends with an approval request, and the repository's <code>saved</code> list is still empty.</p>
+          <p>The approval test in <code>tests/agent.test.ts</code>, from Part 5, scripts a model that calls <code>saveSchedule</code> with a legal week. The run ends with an approval request, and the repository's <code>saved</code> list is still empty.</p>
           <div class="step">Create tests/tools.test.ts</div>
           <p>These tests call the tools directly, the way <code>saveSchedule</code> runs after Alvin approves. The <code>run</code> helper unwraps a tool's result; a tool may stream its output, and these don't.</p>
 <pre><code class="language-ts" data-source="tests/tools.test.ts">import type { ToolExecutionOptions } from 'ai'
@@ -161,7 +150,10 @@ describe('getAvailability', () =&gt; {
     expect(result.standing).toContainEqual({ employeeId: 'marcus', day: 'Sunday', shifts: 'all day' })
   })
 })</code></pre>
-          <p>The third test is the reason for the write-time check: the week passed its dry run, then Joel asked for Wednesday off, and the save refuses.</p>
+          <p>The third test covers the write-time check. The week passes its dry run. Then Joel asks for Wednesday off, and the save refuses.</p>
+          <p>Run the tests:</p>
+<pre><code class="language-bash">npm test</code></pre>
+          <p>Checkpoint: Vitest reports no failures except the fairness summary test. It passes after Part 7.</p>
         </div>
       </div>
 
@@ -268,9 +260,9 @@ export function Chat() {
     &lt;/&gt;
   )
 }</code></pre>
-          <p>Each message arrives as a list of parts: text, and one part per tool call. A tool part's <code>type</code> is <code>tool-</code> plus the tool's name, and its <code>state</code> moves from <code>input-streaming</code> through to <code>output-available</code>. A call that needs approval stops at <code>approval-requested</code>.</p>
+          <p>Each message arrives as a list of parts: text, and one part per tool call. A tool part's <code>type</code> is <code>tool-</code> plus the tool's name. Its <code>state</code> moves from <code>input-streaming</code> to <code>output-available</code>. A call that needs approval stops at <code>approval-requested</code>.</p>
           <p>The component draws an approval card for that state. <code>addToolApprovalResponse</code> records the answer. <code>sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses</code> sends it back to the route once every pending approval has an answer, and the agent picks up where it stopped: it runs <code>saveSchedule</code>, or, after a rejection, asks Alvin what to change.</p>
-          <p>Because <code>useChat</code> knows the <code>SchedulerUIMessage</code> type, the compiler knows the types of <code>part.input.assignments</code> and <code>part.output.saved</code>. Rename a field in a tool and this file stops compiling.</p>
+          <p>Because <code>useChat</code> knows the <code>SchedulerUIMessage</code> type, the compiler knows the types of <code>part.input.assignments</code> and <code>part.output.saved</code>. Rename a field in a tool, and <code>npm run typecheck</code> reports an error here.</p>
           <div class="step">Create components/WeekTable.tsx</div>
 <pre><code class="language-tsx" data-source="components/WeekTable.tsx">import { DAY_NAMES, DAYS, SHIFT_TYPES } from '@/lib/store'
 import type { Assignment } from '@/lib/types'
@@ -335,16 +327,122 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     &lt;/html&gt;
   )
 }</code></pre>
-          <p>The stylesheet, <code>app/globals.css</code>, is in the app's repository. It sets 44-pixel touch targets on the buttons and the input; the staff check the schedule on their phones.</p>
+          <div class="step">Create app/globals.css</div>
+<pre><code class="language-plaintext" data-source="app/globals.css">:root {
+  --bg: #fbfaf7;
+  --fg: #1d1b18;
+  --muted: #6b665e;
+  --line: #ddd8cf;
+  --accent: #8a2f2f;
+  --ok: #2f6b3a;
+  font-family: system-ui, sans-serif;
+  color: var(--fg);
+  background: var(--bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171614;
+    --fg: #eeeae3;
+    --muted: #a39d93;
+    --line: #3a3732;
+    --accent: #e08a7d;
+    --ok: #8ccf97;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+.messages {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.message {
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.message[data-role='user'] {
+  color: var(--muted);
+}
+
+.tool {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.approval {
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 0.75rem;
+}
+
+.approval button {
+  margin-right: 0.5rem;
+  min-height: 44px;
+  padding: 0 1rem;
+}
+
+.week {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.week th,
+.week td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+form input {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-size: 1rem;
+}
+
+form button {
+  min-height: 44px;
+  padding: 0 1rem;
+}</code></pre>
+          <p>The file sets a 44-pixel minimum height on the buttons and the input.</p>
         </div>
       </div>
 
       <div class="section">
         <h2>Run it</h2>
         <div class="section-content">
+<p>Start the app:</p>
 <pre><code class="language-bash">npm run dev</code></pre>
-          <p>Open <code>http://localhost:3000</code> and type "Schedule next week." The agent reads the staff and availability, proposes a week, fixes what the rules reject, and shows an approval card with the week laid out. Click <strong>Save</strong> and the week goes to Neon. Click <strong>Not yet</strong> and the agent asks what to change.</p>
+          <ol>
+            <li>Open <code>http://localhost:3000</code> and type "Schedule next week."</li>
+            <li>Wait for the approval card. The agent reads the staff and availability and fixes what the rules reject before it shows the card.</li>
+            <li>Click <strong>Save</strong> to write the week to Neon, or click <strong>Not yet</strong>. The agent then asks what to change.</li>
+          </ol>
           <p>Ask "Who's closing Saturday?" afterward. The agent calls <code>getSchedule</code> and answers from the saved week.</p>
+          <p>Checkpoint: after you click Save, Neon holds 21 rows for the week in <code>assignments</code>.</p>
         </div>
       </div>
 
