@@ -27,9 +27,9 @@
       <div class="section">
         <h2>Check the prerequisites</h2>
         <div class="section-content">
-          <p>Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.</p>
-          <p>To check your version, run <code>node --version</code>. If it prints a number below 22.18, install Node.js 22.18 or later from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.</p>
-          <p>This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.</p>
+          <p>Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.</p>
+          <p>To check your version, run <code>node --version</code>. If it prints a number below 22.18, install Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later, from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.</p>
+          <p>This tutorial needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
           <p>Checkpoint: the output is <code>v22.18</code> or later.</p>
@@ -209,7 +209,7 @@ next-env.d.ts
           <div class="step">Pull the environment</div>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>This writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]</p>
-          <p>The pull overwrites <code>.env.local</code>. Each pull also removes the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines, because it writes only Vercel's Development variables. Check the file with <code>grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local</code>. If a line is missing, add it back in the next step.</p>
+          <p>The pull overwrites <code>.env.local</code>. Each pull also removes the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines, because it writes only Vercel's Development variables. Check the file with <code>grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local</code>. It prints nothing, because the pull removed both lines. Add them back in the next two steps.</p>
           <div class="step">Add the password back</div>
           <p>Open <code>.env.local</code> and add this line, with the password you chose:</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>

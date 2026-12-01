@@ -388,8 +388,8 @@ git push -u origin main</code></pre>
       <div class="section">
         <h2>What's left before launch</h2>
         <div class="section-content">
-          <p>Here is what the app doesn't do yet. Read it before you rely on the app for real schedules. These gaps are the next work, in priority order.</p>
-          <p>The app is a working core, not a finished product. These gaps are the next work, in priority order:</p>
+          <p>Here is what the app doesn't do yet. Read it before you rely on the app for real schedules. These gaps are the next work.</p>
+          <p>The app is a working core, not a finished product. These gaps are the next work:</p>
           <ol>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.</li>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.</li>
@@ -399,7 +399,7 @@ git push -u origin main</code></pre>
             <li><strong>Optimal fills.</strong> The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.</li>
             <li><strong>Time-off covers.</strong> Approved time off opens its shifts without recording who was out, so those covers are not labelled.</li>
             <li><strong>Concurrent saves.</strong> Two managers editing one week can overwrite each other. The last save wins.</li>
-            <li><strong>Undo.</strong> An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists. Back up the row before you change it.</li>
+            <li><strong>Undo.</strong> An approval can't be reversed in the app. To put a person back, back up the sick_calls or time_off row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered shift by hand clears its "covering" label. Only the fill records covers.</li>
             <li><strong>Approval writes.</strong> Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>

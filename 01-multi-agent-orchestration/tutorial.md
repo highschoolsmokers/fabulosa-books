@@ -38,7 +38,7 @@ Writing the names in was the easy part. Alvin also had to keep in mind everythin
 
 ### What you'll build
 
-The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model jobs that review and write. Each later part builds one of these pieces.
+The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model calls: one reviews fairness, and one drafts the staff note. Each sends a prompt to the model. Each later part builds one of these pieces.
 
 You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.
 
@@ -93,7 +93,8 @@ Six regular staff and two on-call staff. Each has a weekly shift limit, and some
 
 This tutorial is for people who have never built an app but know Next.js. Check what you need before you start. The local run needs only Node.js and a password line in a settings file. The accounts for Vercel, GitHub, Git, Neon and a credit card are optional. They're needed only for a database that survives a restart, for the model calls, and for deployment in Part 10. Check this list now, so you don't stop partway through.
 
-- Node.js 22.18 or later.
+- Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later.
+- A code editor, such as VS Code.
 - A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.
 - A GitHub account, optional, for deploying the app in Part 10.
 - Git, optional, for pushing the app to GitHub in Part 10.
@@ -150,11 +151,11 @@ The manager works in the calendar. The app doesn't need a conversation to build 
 
 ### Check the prerequisites
 
-Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.
+Before you install anything, this section confirms your computer is ready. The app needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.
 
-To check your version, run `node --version`. If it prints a number below 22.18, install Node.js 22.18 or later from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.
+To check your version, run `node --version`. If it prints a number below 22.18, install Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later, from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.
 
-This tutorial needs Node.js 22.18 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.
+This tutorial needs Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later. The optional section near the end adds a Vercel account, the AI Gateway, and a Neon database. You need those only for a database that survives a restart, for the model calls in Part 10, and for deploying in Part 10.
 
 **Check the Node version**
 
@@ -401,7 +402,7 @@ vercel env pull .env.local
 
 This writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default, so it doesn't write Production variables. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. [ASSUMPTION: from Vercel's OIDC documentation at the time of writing; check it before you rely on it.] When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: from Vercel's OIDC documentation, not checked against a live deployment.]
 
-The pull overwrites `.env.local`. Each pull also removes the `MANAGER_PASSWORD` and `DATABASE_URL` lines, because it writes only Vercel's Development variables. Check the file with `grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local`. If a line is missing, add it back in the next step.
+The pull overwrites `.env.local`. Each pull also removes the `MANAGER_PASSWORD` and `DATABASE_URL` lines, because it writes only Vercel's Development variables. Check the file with `grep -E 'MANAGER_PASSWORD|DATABASE_URL' .env.local`. It prints nothing, because the pull removed both lines. Add them back in the next two steps.
 
 **Add the password back**
 
@@ -968,7 +969,7 @@ The `complete` option controls the coverage rule. A finished week needs every sl
 
 ### Test the rules
 
-You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.
+You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. Three check that a legal week passes. A rule that doesn't fail when it should has a bug, so these tests matter.
 
 The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.
 
@@ -1159,7 +1160,7 @@ The fill places one person on one slot at a time. Before the search it sorts the
 
 Every try goes through `validateSchedule` with `complete: false`. The fill asks the same rules the checker uses, so it never adds a problem the checker would report. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out.
 
-When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. It stops after 5,000 steps. Then it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never adds a problem the week did not already have. A slot it cannot fill stays open.
+When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled. It never adds a problem the week did not already have. A slot it cannot fill stays open.
 
 The fill is deterministic. The same inputs give the same week, so the tests can check exact results.
 
@@ -1381,11 +1382,11 @@ A request must fall within one week, from Sunday to Saturday. That keeps each ap
 
 ### Approving a request
 
-Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. approvePto (PTO means paid time off) and approveSick take a request and that week's assignments, and return the record to save and the shifts to keep. The action in Part 9 saves the three results: the record, the week, and the request. For a sick day, the person who takes over a shift is recorded against the person who was out, so the schedule shows who is covering for whom.
+Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. approvePto (PTO means paid time off) and approveSick take a request and that week's assignments, and return the record to save and the shifts to keep. In Part 9, decideRequest makes three separate saves: the record, the week, and the request. For a sick day, the person who takes over a shift is recorded against the person who was out, so the schedule shows who is covering for whom.
 
 Approving time off records the leave, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.
 
-The functions return the shifts they remove and the shifts they keep. The decideRequest action, in Part 9, saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.
+The functions return the shifts they remove and the shifts they keep. In Part 9, decideRequest saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.
 
 **Create lib/requests.ts**
 
@@ -1393,7 +1394,7 @@ The functions return the shifts they remove and the shifts they keep. The decide
 ```ts
 import type { Assignment, Request, SickCall, TimeOff } from './types'
 
-// Approving approved PTO: the person's shifts in those dates are removed, so the slots open.
+// Approving time off: the person's shifts in those dates are removed, so the slots open.
 export interface PtoResult {
   timeOff: TimeOff
   removed: Assignment[]
@@ -1501,7 +1502,7 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 ### One interface, two stores
 
-The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has.
+The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. The name Repository, used below, is that list for storage. A Promise is a value that arrives later, which is why the functions use await. A Map is a built-in store that pairs keys with values.
 
 The app reaches storage only through the `Repository` interface. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. In production, every page that reads data fails until `DATABASE_URL` is set. The Neon version stores the data in Postgres.
 
@@ -3027,7 +3028,7 @@ Each cell lists the people who can legally take that shift, least-loaded first. 
 
 You'll write the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.
 
-The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because each save reaches the public page once it completes.
+The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page as soon as the approval save completes, until someone fills them.
 
 This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to decideRequest.
 
@@ -3283,7 +3284,8 @@ Checkpoint: the terminal shows the local address and keeps running. Leave it ope
 
 1. Open `http://localhost:3000/request`.
 2. Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill.
-3. Select **Sick**, enter `2026-11-25` as the first day, and submit the form.
+3. Select **Sick** and enter `2026-11-25` as the first day.
+4. Submit the form.
 
 **Approve the request, fill the cover, and publish**
 
@@ -3738,9 +3740,9 @@ Checkpoint: open the latest Production build from the Deployments page, then che
 
 ### What's left before launch
 
-Here is what the app doesn't do yet. Read it before you rely on the app for real schedules. These gaps are the next work, in priority order.
+Here is what the app doesn't do yet. Read it before you rely on the app for real schedules. These gaps are the next work.
 
-The app is a working core, not a finished product. These gaps are the next work, in priority order:
+The app is a working core, not a finished product. These gaps are the next work:
 
 1. **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.
 2. **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a Christmas Eve that closes at four.
@@ -3750,7 +3752,7 @@ The app is a working core, not a finished product. These gaps are the next work,
 6. **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
 7. **Time-off covers.** Approved time off opens its shifts without recording who was out, so those covers are not labelled.
 8. **Concurrent saves.** Two managers editing one week can overwrite each other. The last save wins.
-9. **Undo.** An approval can't be reversed in the app. Putting the person back needs a direct edit to the sick_calls or time_off row in Neon, because the rules refuse the shift while that record exists. Back up the row before you change it.
+9. **Undo.** An approval can't be reversed in the app. To put a person back, back up the sick_calls or time_off row, delete it in the Neon console, and then set the shift on the week page. The request stays approved, so write down the change.
 10. **Hand-set covers.** Setting a covered shift by hand clears its "covering" label. Only the fill records covers.
 11. **Approval writes.** Approving a request makes three separate writes. A failure between them can leave the request and the week out of step.
 12. **Shared database.** The local database and the production database must be separate, or local edits reach the live app.

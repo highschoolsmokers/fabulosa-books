@@ -697,7 +697,7 @@ export default async function WeekPage({
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
           <p>You'll write the pages where the manager handles requests, edits each person's limits and rules, and manages holidays. Each change goes through an action from the earlier section.</p>
-          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page until then, because each save reaches the public page once it completes.</p>
+          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until you fill them. Staff see those shifts as Open on the public page as soon as the approval save completes, until someone fills them.</p>
           <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to decideRequest.</p>
           <div class="step">Create app/manager/requests/page.tsx</div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
@@ -931,7 +931,8 @@ export default async function HolidaysPage({
 <ol>
 <li>Open <code>http://localhost:3000/request</code>.</li>
 <li>Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill.</li>
-<li>Select <strong>Sick</strong>, enter <code>2026-11-25</code> as the first day, and submit the form.</li>
+<li>Select <strong>Sick</strong> and enter <code>2026-11-25</code> as the first day.</li>
+<li>Submit the form.</li>
 </ol>
 <div class="step">Approve the request, fill the cover, and publish</div>
 <ol>

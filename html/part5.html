@@ -250,7 +250,7 @@ export function validateSchedule(
       <div class="section">
         <h2>Test the rules</h2>
         <div class="section-content">
-          <p>You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. A rule that doesn't fail when it should has a bug, so these tests matter.</p>
+          <p>You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. Three check that a legal week passes. A rule that doesn't fail when it should has a bug, so these tests matter.</p>
           <p>The fixture week is a complete, legal schedule. Each test breaks one rule and checks which rule fires.</p>
           <div class="step">Create tests/fixtures.ts</div>
 <pre><code class="language-ts" data-source="tests/fixtures.ts">import { addDays } from '@/lib/dates'

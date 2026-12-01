@@ -1,6 +1,6 @@
 import type { Assignment, Request, SickCall, TimeOff } from './types'
 
-// Approving approved PTO: the person's shifts in those dates are removed, so the slots open.
+// Approving time off: the person's shifts in those dates are removed, so the slots open.
 export interface PtoResult {
   timeOff: TimeOff
   removed: Assignment[]
