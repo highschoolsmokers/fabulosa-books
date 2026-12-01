@@ -35,7 +35,7 @@
       <div class="section">
         <h2>What each piece does</h2>
         <div class="section-content">
-          <p>This section names the parts of the app and says what each one is responsible for. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. Three words recur. A sick report is the request a staff member sends. A sick call is the absence the manager approves. A cover is the person who takes a shift while someone is out.</p>
+          <p>Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. Three words recur. A sick report is the request a staff member sends. A sick call is the absence the manager approves. A cover is the person who takes a shift while someone is out.</p>
           <ul>
             <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem. Other edits, such as a staff limit or a standing day, save without that check.</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem the checker would report.</li>
@@ -48,7 +48,7 @@
       <div class="section">
         <h2>Dates, not weekdays</h2>
         <div class="section-content">
-          <p>This section explains why the app stores dates as text, such as 2026-11-25, instead of weekday names. A weekday alone can't tell two weeks apart, and a full date can. Every part from Part 4 on relies on this choice.</p>
+          <p>The app stores dates as text, such as 2026-11-25, not as weekday names. Here is why. A weekday alone can't tell two weeks apart, and a full date can. Every part from Part 4 on relies on this choice.</p>
           <p>A shift belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday, and a slot is one shift on one date. A normal week has 21 slots. A holiday removes the slots it closes.</p>
         </div>
       </div>
@@ -62,7 +62,7 @@
       <div class="section">
         <h2>No chat</h2>
         <div class="section-content">
-          <p>This section explains why the manager works in a calendar and not in a chat. A calendar shows the whole week at once, and every change is a visible, checked edit. The model never decides the schedule on its own, so the manager stays in control.</p>
+          <p>The manager works in a calendar, not a chat. Here is why. A calendar shows the whole week at once, and every change is a visible, checked edit. The model never decides the schedule on its own, so the manager stays in control.</p>
           <p>The manager works in the calendar. The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page the manager opens.</p>
         </div>
       </div>

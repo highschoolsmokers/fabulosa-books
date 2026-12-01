@@ -38,7 +38,7 @@
       <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <p>This section creates the project folder and writes the list of packages the app uses. A package is a library someone else wrote, such as Next.js. This list sets version ranges, so npm installs the newest matching releases. The versions named later in this part show what the tutorial was tested with.</p>
+          <p>You'll create the project folder and write the list of packages the app uses. A package is a library someone else wrote, such as Next.js. This list sets version ranges, so npm installs the newest matching releases. The versions named later in this part show what the tutorial was tested with.</p>
           <p>You'll create folders and files as the tutorial shows. Make a folder with the command given. Make a file in your editor at the path named in its heading, such as <code>lib/rules.ts</code>, then paste in the code.</p>
           <div class="step">Create the project folder</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler
@@ -173,7 +173,7 @@ next-env.d.ts
       <div class="section">
         <h2>Set the manager password</h2>
         <div class="section-content">
-          <p>This section sets the manager's password in a local settings file, which git doesn't commit. Choose a long one and keep it private.</p>
+          <p>The manager's password goes in a local settings file, which git doesn't commit. Choose a long one and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
           <p>The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. Parts 8 and 9 need it, so set it now.</p>
           <div class="step">Create .env.local</div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>

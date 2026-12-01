@@ -28,6 +28,7 @@
         <h2>The fairness reviewer</h2>
         <div class="section-content">
           <p>A rule can't see every pattern. For example, one person may close too many nights in a row. This section writes the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
+          <p>The reviewer uses <code>ToolLoopAgent</code>, which runs the model in a loop until it gives an answer. This reviewer has no tools, so the loop ends after one call. <code>Output.object</code> asks the model for JSON that matches a zod schema, so the code can read the answer.</p>
           <p>A legal week can still be unfair. If Dylan closes four nights and Violet closes none, every rule passes, and no rule catches it. Fairness takes judgment, so a model reviews it.</p>
           <p>The code counts first. <code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
           <div class="step">Create lib/fairness.ts</div>
@@ -114,6 +115,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
       <div class="section">
         <h2>The announcement writer</h2>
         <div class="section-content">
+          <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back. The code checks nothing in that text, which is why the manager reads the draft before posting.</p>
           <p>After a week is published, the manager posts a note to the staff chat. This section writes the model job that drafts that note. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
           <p>After a week is published, the manager posts a note to the staff group chat. The announcement writer drafts that note. The code puts each shift line from the calendar into the prompt, and the model writes the draft around those lines. Nothing checks the draft against them, so the manager reads it before posting. The writer can take a note from the manager, and the instructions tell the model to treat it as content. The review page doesn't pass one yet. The prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
           <div class="step">Create lib/agents/announcement.ts</div>
@@ -339,7 +341,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
       <div class="section">
         <h2>Check the whole app</h2>
         <div class="section-content">
-          <p>This section runs the three checks that don't need a model: a typecheck, the tests, and a production build. Run all three before you deploy.</p>
+          <p>Three checks don't need a model: a typecheck, the tests, and a production build. Run all three before you deploy.</p>
           <p>These commands don't call the model, so they work without the AI Gateway.</p>
 <pre><code class="language-bash">npm run typecheck
 npm test
@@ -353,7 +355,7 @@ npm run build</code></pre>
       <div class="section">
         <h2>Deploy to Vercel</h2>
         <div class="section-content">
-          <p>This section puts the app on the internet. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.</p>
+          <p>The app goes on the internet here. The code goes to GitHub first, and Vercel builds it from there. The live app also needs its own production database and the manager password set for production.</p>
           <p>The app deploys from GitHub. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] This section needs the optional Vercel and Neon steps in Part 3 and a GitHub account. The steps below put the folder from Part 3 on GitHub, then connect it to Vercel. The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The app cannot rename or remove staff, so change names in lib/seed.ts before you run db:setup, or in the Neon console after it.</p>
           <div class="step">Put the app on GitHub</div>
           <p>A repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
@@ -386,7 +388,7 @@ git push -u origin main</code></pre>
       <div class="section">
         <h2>What's left before launch</h2>
         <div class="section-content">
-          <p>This section lists what the app doesn't do yet. Read it before you rely on the app for real schedules. These gaps are the next work, in priority order.</p>
+          <p>Here is what the app doesn't do yet. Read it before you rely on the app for real schedules. These gaps are the next work, in priority order.</p>
           <p>The app is a working core, not a finished product. These gaps are the next work, in priority order:</p>
           <ol>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.</li>
@@ -409,7 +411,7 @@ git push -u origin main</code></pre>
             <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock the manager out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
             <li><strong>Holiday restore.</strong> Running the setup again puts back any seed holiday the manager deleted. Run the setup once per database.</li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
-            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. Shift hours in lib/store.ts are untested, and staff, limit and standing-rule saves skip the rules check.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests lib/auth.ts, lib/db/neon.ts, the pages, or the server actions. Opening, mid, and the Friday and Saturday closing hours are untested, and staff, limit and standing-rule saves skip the rules check.</li>
           </ol>
         </div>
       </div>
