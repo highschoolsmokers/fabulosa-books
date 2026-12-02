@@ -176,7 +176,7 @@ td select { max-width: 100%; }</code></pre>
         <h2>The actions</h2>
         <div class="section-content">
           <p>You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks.</p>
-          <p>Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff and holiday lists.</p>
+          <p>Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff limits, standing rules, and holiday list.</p>
           <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action runs the check that <a href="part2.html">Part 2</a> describes.</p>
           <p>The public actions are <code>login</code>, <code>logout</code>, and <code>submitRequest</code>. Login checks the password. The request action checks for a real person, valid dates, the one-week rule, and an identical pending request.</p>
           <div class="step">Create <code>app/actions.ts</code></div>

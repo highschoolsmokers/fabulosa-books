@@ -353,8 +353,8 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
 npm test
 npm run build</code></pre>
           <p>The test run prints a summary like this:</p>
-<pre><code class="language-plaintext">Test Files  7 passed (7)
-     Tests  43 passed (43)</code></pre>
+<pre><code class="language-plaintext"> Test Files  7 passed (7)
+      Tests  43 passed (43)</code></pre>
           <p>Checkpoint: all three commands finish without errors.</p>
         </div>
       </div>
@@ -385,7 +385,7 @@ git push -u origin main</code></pre>
             <li>In the Vercel dashboard, import the repository. When the import asks for a project, select the one that <code>vercel link</code> created in <a href="part3.html">Part 3</a>. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
             <li>Create a separate, empty Neon database for production, with the step "Create a Neon database" in <a href="part3.html">Part 3</a>. Skip the Part 3 step that adds the URL to <code>.env.local</code>, since step 5 sets it in Vercel instead.</li>
-            <li>Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:<pre><code class="language-bash">( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )</code></pre>Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The parentheses run the commands in a subshell, so the variable is gone once the command finishes.</li>
+            <li>Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:<pre><code class="language-bash">( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )</code></pre>Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The <code>read -rs</code> command reads the line without showing it on screen, so nothing appears as you paste. Press Return when you finish. The <code>export</code> makes the value available to <code>npm</code>, which the command runs next.</li>
             <li>In the Vercel dashboard, open the project's Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in <a href="part3.html">Part 3</a>. Alvin uses this one password in both places, so he signs in the same way locally and in production.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>

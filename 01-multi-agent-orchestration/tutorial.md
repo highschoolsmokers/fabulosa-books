@@ -68,7 +68,7 @@ The stack:
 - **AI SDK 7**, a library for calling AI models, for the two model jobs.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
-- **Vitest**, a test runner, for the tests of the rules, the fill, and the requests.
+- **Vitest**, a test runner, for the tests of the dates, the rules, the fill, the requests, the storage code, and the two model jobs.
 
 Each code block that names a source file matches the finished app. Commands you type into a terminal (the window where you run programs) and sample output are written by hand, so the text your terminal shows may differ slightly.
 
@@ -190,7 +190,7 @@ cd fabulosa-scheduler
 npm init -y
 ```
 
-The `npm init -y` line creates a `package.json` file with default values. The `-y` flag accepts the default answer to each setup question, so npm doesn't stop to ask.
+`mkdir` makes the folder, and `cd` moves the terminal into it. The `npm init -y` line creates a `package.json` file with default values. The `-y` flag accepts the default answer to each setup question, so npm doesn't stop to ask.
 
 **Install the packages**
 
@@ -633,7 +633,7 @@ Checkpoint (a reading check, not a test): open `lib/store.ts` and find `shiftTim
 
 ### Date helpers
 
-You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.
+You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part's TypeScript uses these functions rather than doing date arithmetic on its own; the SQL in Part 8 adds days in the database.
 
 Don't call `toISOString()` on a date made from local time. `toISOString()` returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with `Date.UTC`. The `toUTC` helper below builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
@@ -2143,7 +2143,7 @@ The cookie options in the code are: `httpOnly` keeps page scripts from reading t
 
 The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash with the SHA-256 function (named `'sha256'` in the code), and `.digest()` returns it as a `Buffer`, Node's type for raw bytes. The code turns that into hex text (base-16 digits) with `.toString('hex')`. `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
 
-A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until the failures are more than fifteen minutes old: a guesser can't keep trying, but a guesser can also lock Alvin out for fifteen minutes.
+A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until fewer than ten failures fall within the last fifteen minutes: a guesser can't keep trying, but a guesser can also lock Alvin out for up to fifteen minutes.
 
 **Create `lib/auth.ts`**
 
@@ -2265,7 +2265,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
 
 You'll run the table setup once against a new, empty database. Skip this if you use only the memory version.
 
-Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production.
+Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. If the script says `DATABASE_URL is not set`, add the connection string to `.env.local`, as Part 3 describes, rather than typing it on the command line, where the shell saves it in its history.
 
 ```bash
 npm run db:setup
@@ -2534,7 +2534,7 @@ td select { max-width: 100%; }
 
 You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks.
 
-Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff and holiday lists.
+Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff limits, standing rules, and holiday list.
 
 The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action runs the check that Part 2 describes.
 
@@ -3782,8 +3782,8 @@ npm run build
 The test run prints a summary like this:
 
 ```plaintext
-Test Files  7 passed (7)
-     Tests  43 passed (43)
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
 ```
 
 Checkpoint: all three commands finish without errors.
@@ -3834,7 +3834,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
    ( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )
    ```
 
-   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes.
+   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The `read -rs` command reads the line without showing it on screen, so nothing appears as you paste. Press Return when you finish. The `export` makes the value available to `npm`, which the command runs next.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
