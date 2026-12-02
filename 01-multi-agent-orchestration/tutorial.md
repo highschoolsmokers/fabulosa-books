@@ -203,7 +203,7 @@ cd fabulosa-scheduler
 npm init -y
 ```
 
-`mkdir` makes the folder, and `cd` moves the terminal into it. The `npm init -y` line creates a `package.json` file with default values. The `-y` flag accepts the default answer to each setup question, so npm doesn't stop to ask.
+`mkdir` makes the folder, and `cd` moves the terminal into it. The `npm init -y` line creates a `package.json` file with default values. The `-y` flag, an option written after a command that changes what it does, accepts the default answer to each setup question, so npm doesn't stop to ask.
 
 **Install the packages**
 
@@ -393,7 +393,7 @@ Checkpoint: `.env.local` has a `MANAGER_PASSWORD` line. The Vercel, AI Gateway, 
 
 You'll connect the app to Vercel's AI Gateway for the model calls. Skip these steps to run the calendar without model calls. [ASSUMPTION: the Vercel and Neon dashboard and console names and labels in these steps are from their documentation at the time of writing; check them on screen.]
 
-The gateway needs a token from Vercel, a long secret string that identifies you to the service. So the code uses this token in place of a provider key, the secret that a model company issues to an account. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]
+The gateway needs a token from Vercel, a long secret string that identifies you to the service. This token takes the place of a provider key, the secret that a model company issues to an account. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]
 
 **Install the Vercel CLI**
 
@@ -448,7 +448,11 @@ vercel env pull .env.local
 
 The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
-The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether you pulled the environment more than twelve hours ago; if you did, the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull .env.local`, and then add back the lines in the steps "Add the password back" and "Add the database connection string". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
+The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether you pulled the environment more than twelve hours ago; if you did, the token has expired.
+
+To refresh it, back up `.env.local` again, run `vercel env pull .env.local`, and then add back the lines in the steps "Add the password back" and "Add the database connection string". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes.
+
+[Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
 **Add the password back**
 
@@ -3832,7 +3836,7 @@ git push -u origin main
 
 The `-b` flag needs Git 2.28 or later. Run `git --version` to check.
 
-The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit. If Next.js created `AGENTS.md` (Part 9 explains when), `git add .` includes it. It does no harm; delete the file first if you don't want it in the repository.
+The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit. If Next.js created `AGENTS.md` (Part 9 explains when), `git add .` includes it. It does no harm, but `next dev` writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the repository, add the line `AGENTS.md` to `.gitignore`. Or set `agentRules: false` in `next.config.ts`, and Next removes the block it added.
 
 The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]
 
@@ -3971,7 +3975,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `this` refers to the object a method belongs to, so `this.getSchedule` calls another method of the same object.
 - `throw new Error('...')` stops the current code and passes an error to whatever called it, where a `catch` block can handle it.
 - `try` runs code that might throw an error, and the `catch` block runs if it does. `error instanceof Error` checks whether a caught value is an error.
-- `type` gives a name to a type, as in `type Day = 0 | 1`. `import type` brings in a type only, and TypeScript removes it when the code runs.
+- `type` gives a name to a type, as in `type Day = 0 | 1`. `import type` brings in a type only, and TypeScript removes it when the code runs. A `type` before one name inside the braces, as in `import { validateSchedule, type RuleContext }`, brings in only that name as a type; the other names in the braces come in as usual.
 - A type predicate, such as `(s): s is ShiftType =>`, is a function that returns true when its input has that type, so TypeScript knows the type after the check.
 - `Type[]` is a list of values of that type. `Assignment[]` is a list of assignments, and `string[][]` is a list of lists of text.
 - `x || y` gives `x` when it is true, and `y` otherwise. In a sort, the second comparison breaks ties when the first returns zero.
