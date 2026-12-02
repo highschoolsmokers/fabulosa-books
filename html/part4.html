@@ -163,7 +163,7 @@ export function shiftHours(day: Day, shift: ShiftType): string {
   return `${formatHour(t.start)}–${formatHour(t.end)}`
 }</code></pre>
           <p>Checkpoint (a reading check, not a test): open <code>lib/store.ts</code> and find <code>shiftTimes</code>. For Friday, the closing shift starts at 15 and ends at 21, as in the table in <a href="part1.html">Part 1</a>.</p>
-          <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats them for the calendar.</p>
+          <p><code>shiftTimes</code> returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. <code>shiftHours</code> formats the hours from <code>shiftTimes</code> for the calendar.</p>
         </div>
       </div>
       <div class="section">

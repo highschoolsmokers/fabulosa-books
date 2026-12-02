@@ -653,7 +653,7 @@ export function shiftHours(day: Day, shift: ShiftType): string {
 
 Checkpoint (a reading check, not a test): open `lib/store.ts` and find `shiftTimes`. For Friday, the closing shift starts at 15 and ends at 21, as in the table in Part 1.
 
-`shiftTimes` returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. `shiftHours` formats them for the calendar.
+`shiftTimes` returns the hours for any weekday and shift. The Friday and Saturday closing times live in that one function. `shiftHours` formats the hours from `shiftTimes` for the calendar.
 
 ### Date helpers
 
