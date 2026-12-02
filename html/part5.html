@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 5: Staff and Constraints</title>
+  <title>Part 5: Staff and Standing Rules</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,15 +20,15 @@
     </nav>
     <header>
       <div class="part-label">Part 5</div>
-      <h1>Staff and Constraints</h1>
+      <h1>Staff and Standing Rules</h1>
     </header>
     <main id="main">
 
       <div class="section">
         <h2>Staff, limits, and standing rules</h2>
         <div class="section-content">
-          <p>You'll write the data for the people: their shift limits, whether they hold keys, and the days they can't work. These are the example staff the app starts with. The rules in the next section check each week against this data.</p>
-          <p>Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The seed data, which is the starting staff, rules, and holidays the app loads, gives the crew of Fabulosa Books first names and example limits. The real limits belong to the manager, and the staff page in Part 9 edits them.</p>
+          <p>You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in the section "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.</p>
+          <p>The staff are the crew from <a href="part1.html">Part 1</a>, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits and holidays belong to Alvin, who edits them on the Staff and Holidays pages in <a href="part9.html">Part 9</a>.</p>
           <div class="step">Create <code>lib/seed.ts</code></div>
 <pre><code class="language-ts" data-source="lib/seed.ts">import type { Employee, Holiday, StandingRule } from './types'
 
@@ -59,26 +59,26 @@ export const HOLIDAYS: Holiday[] = [
   { date: '2026-12-24', name: 'Christmas Eve', shifts: ['opening', 'mid'] },
   { date: '2026-12-25', name: 'Christmas', shifts: [] },
 ]</code></pre>
-          <p>The holidays at the end are examples. Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store. The manager enters the real calendar in Part 9.</p>
+          <p>Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store.</p>
         </div>
       </div>
       <div class="section">
         <h2>Every hard rule, in code</h2>
         <div class="section-content">
-          <p>A hard rule is one a schedule must never break, such as one person in each shift, or no one working two shifts at once. This section writes each rule as code that returns the problems it finds. The fill and the manager's shift edits both rely on these checks.</p>
-          <p><code>validateSchedule</code> checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick days, and holidays. It returns every violation, so the fix can happen in one pass.</p>
+          <p>You'll write each hard rule as code that returns the problems it finds. The fill and Alvin's edits to single slots both rely on these checks.</p>
+          <p><code>validateSchedule</code> checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick calls, and holidays. It returns every problem, so you can fix them in one pass.</p>
           <ul>
             <li><strong>Coverage.</strong> Every slot the store runs has exactly one person.</li>
             <li><strong>Closed shifts.</strong> A person can't be on a shift the store doesn't run that day.</li>
             <li><strong>Standing rules.</strong> A person can't work a day or shift they have excluded.</li>
-            <li><strong>Time off and sick days.</strong> A person on approved time off, or out sick, can't be placed on that date.</li>
-            <li><strong>Limits.</strong> No one goes over the weekly maximum.</li>
+            <li><strong>Time off and sick calls.</strong> A person on approved time off, or with a sick call, can't be placed on that date.</li>
+            <li><strong>Limits.</strong> No one goes over their weekly limit.</li>
             <li><strong>Keys.</strong> Opening and closing need a key holder.</li>
             <li><strong>Known staff.</strong> Every assignment names someone on the staff list.</li>
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
             <li><strong>Rest.</strong> A person who closes can't open the next morning, including a Sunday after the week before.</li>
           </ul>
-          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. The manager sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.</p>
+          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When <code>setShift</code> refuses a slot change, the page shows its first problem. The model never sees the rules.</p>
           <div class="step">Create <code>lib/rules.ts</code></div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'
@@ -244,15 +244,14 @@ export function validateSchedule(
 
   return violations
 }</code></pre>
-          <p>The <code>complete</code> option controls the coverage rule. A finished week needs every slot filled, so <code>complete</code> is true by default. While a week is being built, <code>complete: false</code> lets empty slots stand and still checks everything else.</p>
+          
         </div>
       </div>
       <div class="section">
         <h2>Test the rules</h2>
         <div class="section-content">
-          <p>You'll test the rules against a fixture, which is a full week made for testing. Most tests break one rule on purpose and check that the right problem is reported. Three check that a legal week passes. A rule that doesn't fail when it should has a bug, so these tests matter.</p>
-          <p>The fixture week is a complete, legal schedule.</p>
-          <div class="step">Create <code>tests/fixtures.ts</code></div>
+          <p>You'll test the rules against a fixture, a complete, legal week made for testing. Most tests break one rule on purpose and check that the rules report the right problem. Three check that a legal or partly filled week passes. These tests catch a rule that doesn't fail when it should.</p>
+                    <div class="step">Create <code>tests/fixtures.ts</code></div>
 <pre><code class="language-ts" data-source="tests/fixtures.ts">import { addDays } from '@/lib/dates'
 import type { RuleContext } from '@/lib/rules'
 import { STAFF, STANDING } from '@/lib/seed'
@@ -301,6 +300,7 @@ export const ctx: RuleContext = {
   holidays: [],
   previousClosings: [],
 }</code></pre>
+          <p>The next file, <code>tests/rules.test.ts</code>, adds three matchers. <code>.toMatchObject(x)</code> checks that an object has the fields of <code>x</code>. <code>.toContain(x)</code> checks that a list or text includes <code>x</code>. Putting <code>.not</code> before a matcher reverses it, so <code>.not.toContain(x)</code> checks that the list or text does not include <code>x</code>.</p>
           <div class="step">Create <code>tests/rules.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/rules.test.ts">import { describe, expect, it } from 'vitest'
 import { validateSchedule, type RuleContext, type Violation } from '@/lib/rules'
@@ -411,7 +411,7 @@ describe('validateSchedule', () =&gt; {
 })</code></pre>
 <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: the summary ends with <code>Test Files  2 passed (2)</code> and <code>Tests  20 passed (20)</code>. The dates tests from Part 4 still pass.</p>
+          <p>Checkpoint: the summary includes <code>Test Files&nbsp; 2 passed (2)</code> and <code>Tests&nbsp; 20 passed (20)</code>. The dates tests from <a href="part4.html">Part 4</a> still pass.</p>
         </div>
       </div>
 

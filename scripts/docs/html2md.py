@@ -9,8 +9,9 @@ class Conv(HTMLParser):
         self.out=[]; self.buf=''; self.stack=[]; self.list=[]; self.pre=None
         self.table=None; self.row=None; self.cell=None; self.cls=None; self.href=None
         self.li_prefix=''; self.li_parts=None
+        self.code_start=None
     def flush(self, prefix='', suffix=''):
-        t=re.sub(r'\s+',' ',self.buf).strip()
+        t=re.sub(r'\s+',' ',self.buf.replace('\xa0','\ue000')).strip().replace('\ue000',' ')
         if t: self.out.append(prefix+t+suffix)
         self.buf=''
     def handle_starttag(self, tag, attrs):
@@ -37,11 +38,17 @@ class Conv(HTMLParser):
             self.flush(); self.out.append(f"![{a.get('alt','')}](../html/{a['src']})")
         if tag=='strong': self.emit('**')
         if tag=='em': self.emit('*')
-        if tag=='code': self.emit('`')
-        if tag=='a': self.href=a.get('href'); self.emit('[')
+        if tag=='code':
+            self.code_start=len(self.buf) if self.cell is None else None
+            self.emit('`')
+        if tag=='a':
+            self.href=a.get('href')
+            # Links between parts (partN.html) become plain text: the Markdown, Word and PDF copies sit beside no part pages.
+            self.internal=bool(re.match(r'^part\d+\.html$', self.href or ''))
+            if not self.internal: self.emit('[')
         if tag=='br': self.emit(' ')
     def li_flush(self):
-        t=re.sub(r'\s+',' ',self.buf).strip()
+        t=re.sub(r'\s+',' ',self.buf.replace('\xa0','\ue000')).strip().replace('\ue000',' ')
         if t and self.li_parts is not None: self.li_parts.append(('t',t))
         self.buf=''
     def add_block(self, text):
@@ -69,8 +76,15 @@ class Conv(HTMLParser):
         elif tag in ('ul','ol'): self.list.pop(); self.out.append('ENDLIST')
         elif tag=='strong': self.emit('**')
         elif tag=='em': self.emit('*')
-        elif tag=='code': self.emit('`')
-        elif tag=='a': self.emit(f']({self.href})')
+        elif tag=='code':
+            if self.cell is None and self.code_start is not None:
+                seg=self.buf[self.code_start+1:]
+                if '`' in seg: self.buf=self.buf[:self.code_start]+'`` '+seg+' ``'
+                else: self.buf+='`'
+            else: self.emit('`')
+            self.code_start=None
+        elif tag=='a':
+            if not self.internal: self.emit(f']({self.href})')
         elif tag in ('td','th'): self.row.append(re.sub(r'\s+',' ',self.cell).strip() or ' '); self.cell=None
         elif tag=='tr': self.table.append(self.row); self.row=None
         elif tag=='table':
@@ -114,6 +128,9 @@ idx=open(f'{root}/index.html').read()
 out=['# '+html.unescape(re.search(r'<h1>(.*?)</h1>',idx).group(1)),
      '### '+html.unescape(re.search(r'<p class="subtitle">(.*?)</p>',idx).group(1)),
      '*Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco\'s Castro. The same tutorial is in [`html/`](../html/index.html), and the app it builds is in [`scheduling-agent/`](scheduling-agent/).*']
+toc=re.findall(r'<span class="part-num">(\d+)</span>\s*<span class="part-title">(.*?)</span>\s*<span class="part-desc">(.*?)</span>',idx,re.S)
+out.append('## Contents')
+out.append('\n'.join(f'- **Part {int(n)}: {html.unescape(t)}.** {html.unescape(d)}' for n,t,d in toc))
 for n in range(1,N+1):
     out.append('---')
     out.append(f'## Part {n}: {html.unescape(titles[n-1])}')

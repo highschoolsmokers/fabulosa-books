@@ -27,17 +27,17 @@
       <div class="section">
         <h2>Requests</h2>
         <div class="section-content">
-          <p>Staff send requests for time off or a sick day, and the manager decides on each one. This section explains what a request is and how a request moves from pending to approved. The approval logic in <code>lib/requests.ts</code> comes in the next section. The one-week rule for requests is enforced in <code>submitRequest</code>, which Part 9 covers.</p>
-          <p>Staff send two kinds of request. Time off covers a range of dates. A sick report applies to one date. Approving it records a sick call, which opens the shifts for that date. Each request is pending until the manager approves or rejects it on the requests page in Part 9.</p>
-          <p>A request must fall within one week, from Sunday to Saturday. That keeps each approval to a single schedule.</p>
+          <p>Learn the two kinds of request staff send, and the rule they share, before you write the approval code in <code>lib/requests.ts</code>. Alvin decides on each request.</p>
+          <p>Time off covers a range of dates, which the code calls PTO (paid time off). A sick report applies to one date. Each request is pending until Alvin approves or rejects it on the requests page in <a href="part9.html">Part 9</a>.</p>
+          <p>A request must fall within one week, from Sunday to Saturday, so each approval changes a single schedule. <code>submitRequest</code> enforces the rule, and <a href="part9.html">Part 9</a> covers it.</p>
         </div>
       </div>
       <div class="section">
         <h2>Approving a request</h2>
         <div class="section-content">
-          <p>Approving a request changes three things: the request itself, the week, and the record of the absence. This section writes the functions that do the approval work. <code>approvePto</code> and <code>approveSick</code> take a request and that week's assignments, and return the record to save and the shifts to keep. For a sick day, the fill records the cover against the person who was out, so the schedule shows who is covering for whom.</p>
-          <p>Approving time off records the time off, then removes that person's shifts in those dates. Approving a sick report records the absence, then removes that person's shifts that day. In both cases the slots open. The absence stays on record, so the rules keep that person off the date when the manager fills the open slots.</p>
-          <p>The functions return the shifts they remove and the shifts they keep. In Part 9, <code>decideRequest</code> saves the kept shifts, and each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
+          <p>You'll write the functions that approve a request. Approval changes three things: the request itself, the week, and the record of the absence. <code>approvePto</code> and <code>approveSick</code> take a request and that week's assignments. Each returns the record to save, the assignments it removes, and the assignments it keeps.</p>
+          <p>Approval removes that person's assignments on those dates. The absence stays on record, so the rules keep that person off the date when Alvin fills the open slots.</p>
+          <p>In <a href="part9.html">Part 9</a>, <code>decideRequest</code> makes three saves for an approval, in this order: the absence record, the kept assignments for the week, and the request's status. Each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
           <div class="step">Create <code>lib/requests.ts</code></div>
 <pre><code class="language-ts" data-source="lib/requests.ts">import type { Assignment, Request, SickCall, TimeOff } from './types'
 
@@ -84,8 +84,8 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
       <div class="section">
         <h2>Test the requests</h2>
         <div class="section-content">
-          <p>You'll test approval. Approval changes a week that staff can already see, so each test checks that a request removes the right shifts and records the right absence.</p>
-          <p>The tests check that approved time off removes the right shifts, that a sick day is recorded with its shift, and that the open shift can be covered by someone else. The cover records the person it covers. The helper <code>onlyOne</code> from the fixtures asserts that exactly one shift was removed.</p>
+          <p>You'll test approval, which can change a week that staff can already see.</p>
+          <p>The tests check that approved time off (one test name says leave) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper <code>onlyOne</code> from the fixtures asserts that the change removes exactly one assignment.</p>
           <div class="step">Create <code>tests/requests.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/requests.test.ts">import { describe, expect, it } from 'vitest'
 import { fill } from '@/lib/fill'
@@ -131,7 +131,7 @@ describe('approveSick', () =&gt; {
 })</code></pre>
 <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: the summary ends with <code>Test Files  4 passed (4)</code> and <code>Tests  32 passed (32)</code>.</p>
+          <p>Checkpoint: the summary includes <code>Test Files&nbsp; 4 passed (4)</code> and <code>Tests&nbsp; 32 passed (32)</code>.</p>
         </div>
       </div>
 

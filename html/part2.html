@@ -27,43 +27,41 @@
       <div class="section">
         <h2>Two kinds of work</h2>
         <div class="section-content">
-          <p>Before any code, this section explains how the app splits its work. Some decisions follow fixed rules, and code can check them every time. Other decisions need judgment, and a model can help with those. Getting this split right is the main design choice in the tutorial, because it decides what the model is allowed to change.</p>
-          <p>Building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether one person keeps getting the late closings.</p>
-          <p>This app puts the first kind in code. Code gives the same answer every time, so a test can pin it down. The judgment goes to a model, which reads numbers and writes words. The model never decides who works a shift.</p>
+                    <p>Learn the one split the design rests on: building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every slot needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether one person keeps getting the late closings. The line decides which work a rule checks and which work a model reviews.</p>
+          <p>The app puts the first kind in code. Code gives the same answer every time, so a test can pin it down. The judgment goes to a model, which reads numbers and writes words. The model never decides who works a shift.</p>
         </div>
       </div>
       <div class="section">
         <h2>What each piece does</h2>
         <div class="section-content">
-          <p>Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. </p>
+          <p>Learn what each piece does before you write any of them.</p>
           <ul>
-            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem with a new message (Part 6 explains what counts as new). Other edits, such as a staff limit or a standing day, save without that check.</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls <code>Violation</code> objects. Publishing uses them too, as <a href="part9.html">Part 9</a> describes, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (<a href="part6.html">Part 6</a> explains what counts as new).</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
-            <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>
-            <li><strong>The manager</strong> makes every change to the calendar. Approvals skip the rules check. Holiday edits have their own check, which refuses a holiday that would close a staffed shift. Staff send requests; the manager decides.</li>
+            <li><strong>The announcement writer</strong> is a model. It drafts the staff announcement from the calendar's facts. Nothing is sent.</li>
+            <li><strong>Alvin</strong> makes every change to the calendar. Holiday edits have their own check, which refuses a holiday that would close a staffed slot. Staff send requests; Alvin decides.</li>
           </ul>
         </div>
       </div>
       <div class="section">
         <h2>Dates, not weekdays</h2>
         <div class="section-content">
-          <p>The app stores dates as text, such as 2026-11-25, not as weekday names. A weekday alone can't tell two weeks apart, and a full date can. Every part from Part 4 on relies on this choice.</p>
-          <p>A shift belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday, and a slot is one shift on one date. A normal week has 21 slots. A holiday removes the slots it closes.</p>
+          <p>Learn why the app stores dates as text, such as 2026-11-25, not as weekday names. Weekday names cannot tell two days with the same name apart, but full dates can. Every part from <a href="part4.html">Part 4</a> on relies on this choice.</p>
+          <p>Each slot belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday. A normal week has 21 slots, as <a href="part1.html">Part 1</a> shows, and a holiday removes the slots it closes.</p>
         </div>
       </div>
       <div class="section">
         <h2>Changes after a week is published</h2>
         <div class="section-content">
-          <p>Sometimes a week that staff can already see has to change, for example after a sick call. This section explains what the app allows in that case and why. The approval action that makes these changes is in Part 9.</p>
-          <p>A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. Each save reaches the public page once it completes. An approval makes several saves, which Part 7 explains.</p>
+                    <p>Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin covers each one. <a href="part7.html">Part 7</a> builds the approval, and <a href="part9.html">Part 9</a> builds the action that runs it. The Neon version (<a href="part8.html">Part 8</a>) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval makes three separate saves; <a href="part7.html">Part 7</a> explains the gap.</p>
         </div>
       </div>
       <div class="section">
         <h2>No chat</h2>
         <div class="section-content">
-          <p>The manager works in a calendar, not a chat. Here is why. A calendar shows the whole week at once, and every change is a visible, checked edit.</p>
-          <p>The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page the manager opens.</p>
+          <p>You'll shape the week as a calendar, not a chat, because that is how Alvin works. A calendar shows the whole week at once, and every change is a visible edit. Slot edits and publishing check the rules first; <a href="part10.html">Part 10</a> lists the saves that do not.</p>
+          <p>The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page Alvin opens.</p>
         </div>
       </div>
 
