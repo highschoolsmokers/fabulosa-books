@@ -95,7 +95,7 @@ The code uses a few symbols that plain JavaScript doesn't. Each one is explained
 - `try` runs code that might throw an error, and the `catch` block runs if it does. `error instanceof Error` checks whether a caught value is an error.
 - `??=` assigns a value only when the variable is currently missing.
 - `ReturnType<typeof fill>['assignments']` takes the type that a function returns, then one field of that type. `typeof` here gives the type of a function or value.
-- `new Map()` creates a table that pairs keys with values, and `.get(key)` reads the value for one key. `new Set()` creates a collection that holds each value once, and `[...set]` copies its values into a list.
+- `new Map()` creates a table that pairs keys with values, and `.get(key)` reads the value for one key. `.set(key, value)` stores a value, `.delete(key)` removes one, and `.values()` returns all the values. `new Set()` creates a collection that holds each value once, and `[...set]` copies its values into a list.
 - A regular expression, such as `/^\d{4}-\d{2}-\d{2}$/`, is a pattern that text must match. This one matches four digits, a dash, two digits, a dash, and two digits, which is the date format the app uses.
 - `extends` in a type says one type builds on another, and `Partial<Seed>` makes every field of `Seed` optional.
 - `renderCell?.(...)` calls a function only if it exists. It is the optional form of `?.` for a function.
@@ -125,6 +125,14 @@ The code uses a few symbols that plain JavaScript doesn't. Each one is explained
 - A function that calls itself, such as `search(i + 1)` inside `search`, is a recursive call. Each call handles one step and hands the next step to another call of itself.
 - `Request['status']` is the type of one field of a type, here the status field of a request. `A & B` is an intersection: a type that has the fields of both A and B.
 - `readFile(path, 'utf8')` reads a file's text. `process.exit(code)` stops the program, where 0 means success and any other number means failure.
+- `===` and `!==` check whether two values are equal or not equal, without converting one type to another. `%` gives the remainder after division, so `7 % 2` is 1.
+- `throw new Error('...')` stops the current code and passes an error to whatever called it, where a `catch` block can handle it. `let` declares a variable that can change, and `const` declares one that is set once.
+- `list.join(', ')` joins the items of a list into one text, with the separator between them. `text.replace(pattern, new)` replaces the parts of text that match a pattern. `/--.*$/gm` matches a double dash and the rest of its line, which is how a SQL comment looks.
+- `Date.now()` returns the current time as a count of milliseconds since 1970. `randomUUID()`, from Node's `crypto` module, makes a random id that is practically unique.
+- `String(value)` turns a value into text, and `Number(text)` turns text into a number. `Number.isInteger(n)` checks that a number has no fraction part. `.trim()` removes spaces from the start and end of text.
+- `formData.getAll(name)` returns every value of a field that appears more than once, as a list.
+- `'\n'` inside quotes is a line break.
+- `new URL('./', import.meta.url)` builds a web-style address for a path, relative to the current file. `fileURLToPath(url)`, from Node's `url` module, turns that address into a file path on disk.
 - `Promise<void>` is a promise that finishes without a value, for a function that saves data and returns nothing.
 - `.toSorted()` returns a sorted copy of a list and leaves the original unchanged. `.at(-1)` returns the last item of a list.
 - A default value, as in `complete = true`, is used when the caller leaves that value out.
@@ -168,8 +176,8 @@ Check this list before you start, so you don't stop partway through. This tutori
 - Node.js 22.18 or later in the 22 line, or Node.js 24 or later.
 - A code editor, such as VS Code.
 - A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.
-- A GitHub account, optional, for deploying the app in Part 10.
-- Git, optional, for pushing the app to GitHub in Part 10.
+- Git, optional, for pushing the app to GitHub in Part 10. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.
+- A GitHub account, optional, for deploying the app in Part 10. GitHub is a website that stores Git folders, which it calls repositories, and shares them.
 - A Neon account, optional, for a database that survives a restart and for deployment in Part 10.
 - A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - A macOS or Linux terminal. The commands use bash syntax.
@@ -301,7 +309,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` makes the TypeScript files in `scripts/` ES modules, which use `import` and `export`. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]
 
-The `db:setup` script runs a file that Part 8 creates. Save package.json now.
+The `db:setup` script runs a file that Part 8 creates. Save package.json now. The flag `--env-file-if-exists=.env.local` tells Node to load the settings in `.env.local`, and to skip the file if it is missing.
 
 **Reinstall from package.json**
 
@@ -365,7 +373,7 @@ You'll write the settings files that tell TypeScript, Next.js, and Vitest how to
 
 With the `@/*` path, any file can import `@/lib/rules`. Next.js adds some of these settings itself the first time it builds. [ASSUMPTION: from the Next.js documentation at the time of writing.] The tsconfig.json file already includes them.
 
-Several keys in the file are new to you. `target` sets the JavaScript version the output targets, and `lib` lists the built-in libraries the code may use: the browser's page objects (`dom`) and modern JavaScript features (`ES2023`). `strict` turns on the strictest type checks. `noEmit` tells TypeScript to check the code without writing JavaScript files, because Next.js handles the build. `jsx` sets how JSX is read: `react-jsx` lets components skip importing React. `incremental` saves progress so later checks run faster. `skipLibCheck` skips checking the type files of installed libraries. `allowImportingTsExtensions` lets an import name a `.ts` file, which `noEmit` makes possible.
+Several keys in the file are new to you. `target` sets the JavaScript version the output targets, and `lib` lists the built-in libraries the code may use: the browser's page objects (`dom`) and modern JavaScript features (`ES2023`). `strict` turns on the strictest type checks. `noEmit` tells TypeScript to check the code without writing JavaScript files, because Next.js handles the build. `jsx` sets how JSX is read: `react-jsx` lets components skip importing React. `incremental` saves progress so later checks run faster. `skipLibCheck` skips checking the type files of installed libraries. `allowImportingTsExtensions` lets an import name a `.ts` file, which `noEmit` makes possible. `module` sets the module format the code is written in, here `esnext`, which uses `import` statements. `moduleResolution` sets how imports are found, and `bundler` matches how Next.js finds them. `resolveJsonModule` lets code import `.json` files. `allowJs` lets TypeScript check JavaScript files too, and `esModuleInterop` lets default imports work with older libraries. `include` lists the files TypeScript checks, and `exclude` lists the folders it skips. `plugins` adds Next.js help to the editor.
 
 **Create next.config.ts**
 
@@ -479,9 +487,9 @@ cp .env.local ~/env-local-backup.txt
 vercel env pull .env.local
 ```
 
-The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, the token may have expired. Back up `.env.local` again, run `vercel env pull`, and then add back the `MANAGER_PASSWORD` and `DATABASE_URL` lines, as the steps after the pull describe. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
+The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need a key from Anthropic, the company that makes the Claude models. The token expires after twelve hours. When model calls fail with an authentication error, the token may have expired. Back up `.env.local` again, run `vercel env pull`, and then add back the `MANAGER_PASSWORD` and `DATABASE_URL` lines, as the steps titled Add the password back and Add the database URL describe. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
-In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. Check your file after your own pull. The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`. Without `DATABASE_URL`, the app uses the in-memory store, so your saved schedules seem to disappear.
+In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. Check your file after your own pull. The steps titled Add the password back and Add the database URL add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`. Without `DATABASE_URL`, the app uses the in-memory store, so your saved schedules seem to disappear.
 
 **Add the password back**
 
@@ -516,6 +524,8 @@ The store's hours and shifts are the ones Part 1 sets out. A holiday is data: it
 Learn the app's one date rule before you write the helpers: a date is plain text like 2026-11-25, as Part 2 explains, and date arithmetic happens in UTC, the standard time zone with no daylight saving changes. The rule keeps dates right near midnight and across time zones.
 
 Don't call `toISOString()` on a date made from local time. `toISOString()` returns the date in UTC, and at 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with `Date.UTC`. The `toUTC` helper in Date helpers builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
+
+Date objects have UTC methods. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers in Date helpers use them.
 
 "Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
 
@@ -606,7 +616,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests at the end of this part check the week's dates and slot counts, not the hours.
+You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests in Test the dates and slots check the week's dates and slot counts, not the hours.
 
 **Create `lib/store.ts`**
 
@@ -1234,7 +1244,7 @@ Checkpoint: the summary ends with `Test Files 2 passed (2)` and `Tests 20 passed
 
 ### How the fill places people
 
-Learn how the fill works before you write it. The fill is the app's main job: it puts one person in every open slot without breaking a rule. The code follows the steps in this part.
+Learn how the fill works before you write it. The fill is the app's main job: it puts one person in every open slot without breaking a rule.
 
 The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then by name.
 
@@ -1246,7 +1256,7 @@ The fill is deterministic. The same inputs give the same week, so the tests can 
 
 ### The fill
 
-You'll write the fill itself, following the steps in this part. The step limit means a hard week can't run forever.
+You'll write the fill itself, as How the fill places people describes. The step limit means a hard week can't run forever.
 
 **Create `lib/fill.ts`**
 
@@ -1745,7 +1755,7 @@ Several details recur across the functions. A value written inside a `sql` templ
 
 Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
-The SQL in this part uses these keywords. `EXCLUDED`, in an `ON CONFLICT` clause, is the row that the insert tried to write. `BETWEEN a AND b` tests that a value falls in a range, including both ends. `DEFAULT VALUES` inserts a row that takes each column's default. `to_timestamp` turns a count of seconds since 1970 into a timestamp, and `extract(epoch FROM ...)` turns a timestamp back into seconds. In the schema, `PRIMARY KEY` marks the column that identifies each row. `REFERENCES ... ON DELETE CASCADE` points a column at a row in another table, and deleting that row also deletes the rows that point at it. `CHECK` limits the values a column can hold, `NOT NULL` forbids an empty value, `DEFAULT` gives a value when none is written, `TEXT[]` is a list of text, and `TIMESTAMPTZ` is a date and time with its time zone. `sql.query(text)` runs one SQL statement written as text.
+The SQL in this part uses these keywords. `EXCLUDED`, in an `ON CONFLICT` clause, is the row that the insert tried to write. `BETWEEN a AND b` tests that a value falls in a range, including both ends. `DEFAULT VALUES` inserts a row that takes each column's default. `to_timestamp` turns a count of seconds since 1970 into a timestamp, and `extract(epoch FROM ...)` turns a timestamp back into seconds. In the schema, `PRIMARY KEY` marks the column that identifies each row. `REFERENCES ... ON DELETE CASCADE` points a column at a row in another table, and deleting that row also deletes the rows that point at it. `CHECK` limits the values a column can hold, `NOT NULL` forbids an empty value, `DEFAULT` gives a value when none is written, `TEXT[]` is a list of text, and `TIMESTAMPTZ` is a date and time with its time zone. `sql.query(text)` runs one SQL statement written as text. `ORDER BY` sorts the rows, `COUNT(*)` counts them, `IN (...)` tests whether a value is one of the listed values, `now()` returns the current time, `EXTRACT(DOW FROM ...)` returns the day of the week as a number from 0 (Sunday) to 6, and `array_to_string` joins a list of text into one text value with a separator.
 
 Most functions send one SQL statement through the driver and touch a single table. The `getSchedule` and `saveSchedule` functions touch two tables. `listSchedules` touches them through `getSchedule`, and `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
 
@@ -2158,7 +2168,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 
 You'll write the sign-in code. Alvin signs in once, with the password from Part 3. A correct password starts a session: the browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it.
 
-The cookie options in the code are: `httpOnly` keeps page scripts from reading the cookie. `secure` sends it only over HTTPS, and the app turns that on in production. `sameSite: 'lax'` keeps the browser from sending it on most requests that other sites start. `maxAge` sets how long the browser keeps it, in seconds. `digest` returns a `Buffer`, Node's type for raw bytes, and the code turns it into hex text.
+The cookie options in the code are: `httpOnly` keeps page scripts from reading the cookie. `secure` sends it only over HTTPS, and the app turns that on in production. `sameSite: 'lax'` keeps the browser from sending it on most requests that other sites start. `maxAge` sets how long the browser keeps it, in seconds. `path: '/'` makes the cookie apply to every page. `digest` returns a `Buffer`, Node's type for raw bytes, and the code turns it into hex text.
 
 The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash, `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
 
@@ -2379,7 +2389,7 @@ Checkpoint: the summary ends with `Test Files 5 passed (5)` and `Tests 39 passed
 
 ### Shared pieces
 
-You'll write the pieces every page shares. The calendar draws a week as a grid, and the layout sets the header and the styles. The pages use the Next.js terms defined in this part, so learn them first.
+You'll write the pieces every page shares. The calendar draws a week as a grid, and the layout sets the header and the styles. The pages use the Next.js terms defined in this part, so learn them first. A few attributes in this code are spelled for JSX: `scope` names the header a table cell belongs to, `defaultValue` and `defaultChecked` set the starting value of an input, `role="alert"` asks screen readers to announce the text, `aria-label` gives an element a label for screen readers, and `colSpan` makes a table cell span several columns.
 
 Next.js terms: a page is a file named `page.tsx` that Next.js shows at the address of its folder. A file that starts with `'use server'` exports functions that run on the server when a form posts to them. A function passed to a form's `action` attribute runs when the form submits. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]
 
@@ -2387,7 +2397,7 @@ Next.js terms: a page is a file named `page.tsx` that Next.js shows at the addre
 
 A form sends its fields to its action as `FormData`. Each input's `name` becomes a key, and `formData.get(name)` reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.
 
-The components from Part 1 are functions that return JSX, which is HTML-like tags such as `<main>`. A file ending in `.tsx` is TypeScript with JSX. Values are passed to a component as attributes, such as `date="2026-11-25"`. The other symbols on these pages are explained in The syntax you'll see, in Part 1. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as the `weekStart` field of `params`, which it awaits first.
+The components from Part 1 are functions that return JSX, which is HTML-like tags such as `<main>`. A file ending in `.tsx` is TypeScript with JSX. Values are passed to a component as attributes, such as `date="2026-11-25"`. The component receives them as one object of values, called props. `ReactNode` is the type of anything React can display, such as text or JSX. The other symbols on these pages are explained in The syntax you'll see, in Part 1. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as the `weekStart` field of `params`, which it awaits first.
 
 **Create `components/Calendar.tsx`**
 
@@ -2464,7 +2474,7 @@ The grid takes an optional `renderCell` function. Alvin's page uses it to draw a
 
 The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.
 
-The layout takes `children`, the page's content, as a prop. A prop is an input value that Next.js passes to a component. `ReactNode` is the type of anything React can display. `metadata` and `viewport` are named exports that Next.js reads to set the page title and the screen settings.
+The layout takes `children`, the page's content, as a prop. `metadata` and `viewport` are named exports that Next.js reads to set the page title and the screen settings.
 
 **Create `app/layout.tsx`**
 
@@ -3763,7 +3773,7 @@ npm run dev
 
 Open the week page at `/manager/week/2026-11-22`, fill the week if you have not yet, then choose **Review fairness and draft the announcement**.
 
-Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. [ASSUMPTION: the words come from the catch block in the review page's code; check them on your own page.]
+Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.
 
 ### Check the whole app
 

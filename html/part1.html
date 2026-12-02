@@ -102,7 +102,7 @@
             <li><code>try</code> runs code that might throw an error, and the <code>catch</code> block runs if it does. <code>error instanceof Error</code> checks whether a caught value is an error.</li>
             <li><code>??=</code> assigns a value only when the variable is currently missing.</li>
             <li><code>ReturnType&lt;typeof fill&gt;['assignments']</code> takes the type that a function returns, then one field of that type. <code>typeof</code> here gives the type of a function or value.</li>
-            <li><code>new Map()</code> creates a table that pairs keys with values, and <code>.get(key)</code> reads the value for one key. <code>new Set()</code> creates a collection that holds each value once, and <code>[...set]</code> copies its values into a list.</li>
+            <li><code>new Map()</code> creates a table that pairs keys with values, and <code>.get(key)</code> reads the value for one key. <code>.set(key, value)</code> stores a value, <code>.delete(key)</code> removes one, and <code>.values()</code> returns all the values. <code>new Set()</code> creates a collection that holds each value once, and <code>[...set]</code> copies its values into a list.</li>
             <li>A regular expression, such as <code>/^\d{4}-\d{2}-\d{2}$/</code>, is a pattern that text must match. This one matches four digits, a dash, two digits, a dash, and two digits, which is the date format the app uses.</li>
             <li><code>extends</code> in a type says one type builds on another, and <code>Partial&lt;Seed&gt;</code> makes every field of <code>Seed</code> optional.</li>
             <li><code>renderCell?.(...)</code> calls a function only if it exists. It is the optional form of <code>?.</code> for a function.</li>
@@ -132,6 +132,14 @@
             <li>A function that calls itself, such as <code>search(i + 1)</code> inside <code>search</code>, is a recursive call. Each call handles one step and hands the next step to another call of itself.</li>
             <li><code>Request['status']</code> is the type of one field of a type, here the status field of a request. <code>A &amp; B</code> is an intersection: a type that has the fields of both A and B.</li>
             <li><code>readFile(path, 'utf8')</code> reads a file's text. <code>process.exit(code)</code> stops the program, where 0 means success and any other number means failure.</li>
+            <li><code>===</code> and <code>!==</code> check whether two values are equal or not equal, without converting one type to another. <code>%</code> gives the remainder after division, so <code>7 % 2</code> is 1.</li>
+            <li><code>throw new Error('...')</code> stops the current code and passes an error to whatever called it, where a <code>catch</code> block can handle it. <code>let</code> declares a variable that can change, and <code>const</code> declares one that is set once.</li>
+            <li><code>list.join(', ')</code> joins the items of a list into one text, with the separator between them. <code>text.replace(pattern, new)</code> replaces the parts of text that match a pattern. <code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a SQL comment looks.</li>
+            <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970. <code>randomUUID()</code>, from Node's <code>crypto</code> module, makes a random id that is practically unique.</li>
+            <li><code>String(value)</code> turns a value into text, and <code>Number(text)</code> turns text into a number. <code>Number.isInteger(n)</code> checks that a number has no fraction part. <code>.trim()</code> removes spaces from the start and end of text.</li>
+            <li><code>formData.getAll(name)</code> returns every value of a field that appears more than once, as a list.</li>
+            <li><code>'\n'</code> inside quotes is a line break.</li>
+            <li><code>new URL('./', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from Node's <code>url</code> module, turns that address into a file path on disk.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
             <li><code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
             <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
@@ -191,8 +199,8 @@
             <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later.</li>
             <li>A code editor, such as VS Code.</li>
             <li>A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.</li>
-            <li>A GitHub account, optional, for deploying the app in Part 10.</li>
-            <li>Git, optional, for pushing the app to GitHub in Part 10.</li>
+            <li>Git, optional, for pushing the app to GitHub in Part 10. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.</li>
+            <li>A GitHub account, optional, for deploying the app in Part 10. GitHub is a website that stores Git folders, which it calls repositories, and shares them.</li>
             <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
             <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
