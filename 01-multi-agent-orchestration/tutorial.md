@@ -80,7 +80,7 @@ The stack:
 - **Next.js 16**, the framework described in the section "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.
 - **AI SDK 7**, a software development kit (ready-made code for a service) that calls AI models, for the two model jobs.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
-- **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
+- **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app (the copy on the internet) uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
 - **Vitest**, a test runner (a program that runs the short checks, called tests, which confirm the code works), for the tests of the dates, the rules, the fill, the requests, the memory version of storage, and the two model jobs.
 
 Each code block that names a source file matches the finished app. Commands you type into a terminal (the window where you run programs) and sample output are written by hand, so the text your terminal shows may differ slightly.
@@ -277,7 +277,7 @@ This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 
 
 ### Configure TypeScript, Next.js, and Vitest
 
-You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later, except for the optional `agentRules` setting that Part 10 describes. The section "Appendix: tsconfig.json keys" at the end of Part 10 defines each key.
+You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later, except for the optional `agentRules` setting or the `.gitignore` line that Part 10 describes. The section "Appendix: tsconfig.json keys" at the end of Part 10 defines each key.
 
 **Create tsconfig.json**
 
@@ -2282,7 +2282,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
 
 You'll run the table setup once against a new, empty database. Skip this if you use only the memory version.
 
-Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. If the script says `DATABASE_URL is not set`, its message also offers a command-line option. Skip that option: the shell saves a value typed on the command line in its history. Add the connection string to `.env.local` instead, as Part 3 describes. Part 10 shows a prompt that keeps the value out of the history.
+Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. If the script says `DATABASE_URL is not set`, its message also offers a command-line option. Skip that option: the shell saves a value typed on the command line in its history. Add the connection string to `.env.local` instead, as Part 3 describes. Part 10 shows a command that asks for the value and keeps it out of the history.
 
 ```bash
 npm run db:setup
@@ -3815,7 +3815,7 @@ Before you start, you need a GitHub account, the optional Vercel and Neon steps 
 
 A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.
 
-Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the commit, either add the line `AGENTS.md` to `.gitignore`, or set `agentRules: false` in `next.config.ts`. With that setting, the next time the dev server starts, Next removes the block it added, and it deletes the file if the block is all the file holds. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit.
+Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the commit, either add the line `AGENTS.md` to `.gitignore`, or set `agentRules: false` in `next.config.ts`. With that setting, Next removes the block it added the next time the dev server starts, and deletes the file if the block is all the file holds. So run `npm run dev` once and stop it, or delete `AGENTS.md` by hand, before you run `git add .`. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit.
 
 1. Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.
 2. Set your Git name and email once, if you have not already, with your own values. The `--global` flag saves each setting for your user account, so every repository you create uses it:
@@ -3845,13 +3845,13 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 1. In the Vercel dashboard, import the repository. When the import asks for a project, select the one that `vercel link` created in Part 3. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
 3. Create a separate, empty Neon database for production, with the step "Create a Neon database" in Part 3. Skip the Part 3 step that adds the URL to `.env.local`, since step 5 sets it in Vercel instead.
-4. Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:
+4. Run the table setup against it. Enter the production connection string when the command asks for it, so it stays out of your shell history:
 
    ```bash
    ( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )
    ```
 
-   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The `read -rs` command reads the line without showing it on screen, so nothing appears as you paste. Press Return when you finish. The `export` makes the value available to `npm`, which the command runs next.
+   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The `printf` command prints the question without moving to a new line. In `read -rs`, `-r` keeps backslashes in the value as typed, and `-s` hides the line as you type it, so nothing appears as you paste. Press Return when you finish. The `export` makes the value available to `npm`, which the command runs next.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production, as long as the password follows the character rule in Part 3. Reusing one password has a cost: anyone who gets a copy of `.env.local` or its backup can also sign in to the live app. This tutorial keeps one password to stay short. For a real app, give Production its own password.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
