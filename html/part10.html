@@ -411,7 +411,7 @@ git push -u origin main</code></pre></li>
             <li><strong>Open slots are public.</strong> The app has no way to show open slots only to staff.</li>
             <li><strong>One shared password.</strong> Anyone who knows Alvin's password is Alvin. The app has no separate accounts.</li>
             <li><strong>No rate limit on requests.</strong> A rate limit caps how often one visitor can send requests. The request form has none, though it refuses an identical pending request.</li>
-            <li><strong>Sign-in lockout.</strong> As <a href="part8.html">Part 8</a> describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses (the internet address each request comes from) that you can trust.</li>
+            <li><strong>Sign-in lockout.</strong> As <a href="part8.html">Part 8</a> describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses (the internet address each web request comes from) that you can trust.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Manual schema changes.</strong> The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>
             <li><strong>Concurrent saves.</strong> Two people editing one week can overwrite each other. The last save wins.</li>

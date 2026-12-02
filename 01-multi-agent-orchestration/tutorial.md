@@ -1461,7 +1461,7 @@ Checkpoint: the summary includes `Test Files  3 passed (3)` and `Tests  29 passe
 
 Learn the two kinds of request staff send, and the rule they share, before you write the approval code in `lib/requests.ts`. Alvin decides on each request.
 
-Time off covers a range of dates. The code calls this kind `pto`, short for paid time off, but the app does not record whether the time is paid. A sick report applies to one date. Each request is pending until Alvin approves or rejects it on the requests page in Part 9.
+Time off covers a range of dates. The code calls this kind `pto`, as Part 4 explains. A sick report applies to one date. Each request is pending until Alvin approves or rejects it on the requests page in Part 9.
 
 A request must fall within one week, from Sunday to Saturday, so each approval changes a single schedule. `submitRequest` enforces the rule, and Part 9 covers it.
 
@@ -2167,7 +2167,7 @@ The cookie options in the code are: `httpOnly` keeps page scripts from reading t
 
 The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash with the SHA-256 function (named `'sha256'` in the code), `.update(text)` feeds the text into it, and `.digest()` returns it as a `Buffer`, Node's type for raw bytes. The code turns that into hex text (base-16 digits) with `.toString('hex')`. `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
 
-A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until fewer than ten failures fall within the last fifteen minutes. That limits a guesser to ten tries in each fifteen-minute window, and a guesser who keeps going can keep Alvin locked out for as long as they like.
+A session lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until fewer than ten failures fall within the last fifteen minutes. That limits a guesser to ten tries in each fifteen-minute window, and a guesser who keeps going can keep Alvin locked out for as long as they like.
 
 **Create `lib/auth.ts`**
 
@@ -3883,7 +3883,7 @@ These gaps are the next work:
 - **Open slots are public.** The app has no way to show open slots only to staff.
 - **One shared password.** Anyone who knows Alvin's password is Alvin. The app has no separate accounts.
 - **No rate limit on requests.** A rate limit caps how often one visitor can send requests. The request form has none, though it refuses an identical pending request.
-- **Sign-in lockout.** As Part 8 describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses (the internet address each request comes from) that you can trust.
+- **Sign-in lockout.** As Part 8 describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses (the internet address each web request comes from) that you can trust.
 - **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 - **Manual schema changes.** The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
 - **Concurrent saves.** Two people editing one week can overwrite each other. The last save wins.
