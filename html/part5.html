@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 5: Staff and Constraints</title>
+  <title>Part 5: Staff and Standing Rules</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,14 +20,14 @@
     </nav>
     <header>
       <div class="part-label">Part 5</div>
-      <h1>Staff and Constraints</h1>
+      <h1>Staff and Standing Rules</h1>
     </header>
     <main id="main">
 
       <div class="section">
         <h2>Staff, limits, and standing rules</h2>
         <div class="section-content">
-          <p>You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in 'Every hard rule, in code' check each week against this data.</p>
+          <p>You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in 'Every hard rule, in code' check each week against this data. The code and the test names call a standing rule a constraint.</p>
           <p>The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits belong to Alvin, who edits them on the staff page in Part 9.</p>
           <div class="step">Create <code>lib/seed.ts</code></div>
 <pre><code class="language-ts" data-source="lib/seed.ts">import type { Employee, Holiday, StandingRule } from './types'
@@ -78,7 +78,7 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
             <li><strong>Rest.</strong> A person who closes can't open the next morning, including a Sunday after the week before.</li>
           </ul>
-          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. Alvin sees the first problem when a change is refused. The fill compares the message text to see which problems a placement adds. The model never sees the rules.</p>
+          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When a change is refused, the page shows its first problem. The fill compares the message text to see which problems a placement adds. The model never sees the rules.</p>
           <div class="step">Create <code>lib/rules.ts</code></div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'

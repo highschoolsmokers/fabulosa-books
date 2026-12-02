@@ -27,11 +27,26 @@
       <div class="section">
         <h2>Shared pieces</h2>
         <div class="section-content">
-          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. The pages use the Next.js terms defined in this part, so learn them first. A few attributes in this code are spelled for JSX: <code>scope</code> names the header a table cell belongs to, <code>defaultValue</code> and <code>defaultChecked</code> set the starting value of an input, <code>role="alert"</code> asks screen readers to announce the text, <code>aria-label</code> gives an element a label for screen readers, and <code>colSpan</code> makes a table cell span several columns. In the code, Alvin's pages sit under <code>/manager</code>, so their folders and headings say manager, while the prose calls that person Alvin.</p>
-                  <p>Next.js terms: a file named <code>page.tsx</code> is a page, and Next.js shows it at the address of its folder, as the examples below show. A file that starts with <code>'use server'</code> exports server actions, which Part 1 defines. A function passed to a form's <code>action</code> attribute runs when the form submits. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. In a query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day". <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]</p>
+          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. The pages use the Next.js terms defined in this part, so learn them first. A few attributes in this code are worth knowing:</p>
+          <ul>
+            <li><code>scope</code> names the header a table cell belongs to.</li>
+            <li><code>defaultValue</code> and <code>defaultChecked</code> set the starting value of an input.</li>
+            <li><code>role="alert"</code> asks screen readers to announce the text.</li>
+            <li><code>aria-label</code> gives an element a label for screen readers.</li>
+            <li><code>colSpan</code> makes a table cell span several columns.</li>
+          </ul>
+                  <p>Next.js terms:</p>
+          <ul>
+            <li><strong>Page:</strong> a file named <code>page.tsx</code> is a page, and Next.js shows it at the address of its folder, as the examples below show.</li>
+            <li><strong>Server action:</strong> a file that starts with <code>'use server'</code> exports server actions, which Part 1 defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
+            <li><strong>Redirect:</strong> an action that ends with <code>redirect</code> sends the browser to another page. A <code>?error=</code> query shows a message on the page it lands on.</li>
+            <li><strong>Query:</strong> the text after the <code>?</code> in an address. In a query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day".</li>
+            <li><code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy.</li>
+            <li>In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]</li>
+          </ul>
                   <p><code>Link</code> is a component that moves the reader to another page without reloading the whole page. <code>notFound()</code> stops rendering the page and shows the not-found page instead.</p>
                   <p>A form sends its fields to its action as <code>FormData</code>. Each input's <code>name</code> becomes a key, and <code>formData.get(name)</code> reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.</p>
-                  <p>A file ending in <code>.tsx</code> is TypeScript with JSX. Values are passed to a component as attributes, such as <code>date="2026-11-25"</code>. The component receives them as one object of values, called props. <code>ReactNode</code> is the type of anything React can display, such as text or JSX. The other symbols on these pages are explained in The syntax you'll see, in Part 1. A page's address comes from its folder under <code>app/</code>: <code>app/page.tsx</code> is <code>/</code>, and <code>app/manager/week/[weekStart]/page.tsx</code> serves <code>/manager/week/</code> followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as the <code>weekStart</code> field of <code>params</code>, which it awaits first.</p>
+                  <p>A file ending in <code>.tsx</code> is TypeScript with JSX. Attributes pass values to a component, such as <code>date="2026-11-25"</code>. The component receives them as one object of values, called props. <code>ReactNode</code> is the type of anything React can display, such as text or JSX. The other symbols on these pages are explained in The syntax you'll see, in Part 1. A page's address comes from its folder under <code>app/</code>: <code>app/page.tsx</code> is <code>/</code>, and <code>app/manager/week/[weekStart]/page.tsx</code> serves <code>/manager/week/</code> followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as the <code>weekStart</code> field of <code>params</code>, which it awaits first.</p>
           <div class="step">Create <code>components/Calendar.tsx</code></div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
 import { shiftsOn } from '@/lib/calendar'
@@ -100,7 +115,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
 }</code></pre>
           <p>The grid takes an optional <code>renderCell</code> function. Alvin's page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.</p>
           <p>The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.</p>
-          <p>The layout takes <code>children</code>, the page's content, as a prop. <code>metadata</code> and <code>viewport</code> are named exports that Next.js reads to set the page title and the screen settings.</p>
+          <p>The layout takes <code>children</code>, the page's content, as a prop. <code>metadata</code> and <code>viewport</code> are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.</p>
           <div class="step">Create <code>app/layout.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -160,9 +175,9 @@ td select { max-width: 100%; }</code></pre>
       <div class="section">
         <h2>The actions</h2>
         <div class="section-content">
-          <p>You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks. Each of Alvin's actions calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call <code>requireManager</code>.</p>
+          <p>You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks. Each of Alvin's actions calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message.</p>
           <p>Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff and holiday lists.</p>
-          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action refuses a holiday that would close a slot someone still holds.</p>
+          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action has its own check, which Part 2 describes: it refuses a holiday that would close a slot someone still holds. The code calls a holiday a closure.</p>
           <p>The public actions are <code>login</code>, <code>logout</code>, and <code>submitRequest</code>. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.</p>
           <div class="step">Create <code>app/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/actions.ts">'use server'
@@ -213,7 +228,7 @@ export async function submitRequest(formData: FormData) {
   await repo.saveRequest({ id: randomUUID(), employeeId, kind, from, to, note, status: 'pending' })
   redirect('/request?sent=1')
 }</code></pre>
-          <p>The actions in <code>app/manager/actions.ts</code> save the record first, then the week, then the request. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.</p>
+          <p>A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval makes the saves that Part 7 describes, then redirects with a notice.</p>
           <p><code>setShift</code> refuses only the changes that add a problem. It checks the week before the change and after it, collects the problem messages from each, and refuses the change if the after list has a message the before list lacks. A problem that was already there does not block an unrelated edit.</p>
           <div class="step">Create <code>app/manager/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'
@@ -561,7 +576,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div class="section-content">
           <p>You'll write two of Alvin's pages, where the schedule gets made: Alvin's home page, which links to the rest, and the week page.</p>
           <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open slots, sets any slot, and publishes. The review link on that page leads to the review that Part 10 builds, so until then it shows a not-found page.</p>
-          <p>The home page checks Alvin with <code>requireManager</code> first, and it shows any error from the URL.</p>
+          <p>The home page shows any error from the URL.</p>
           <div class="step">Create <code>app/manager/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
@@ -700,7 +715,7 @@ export default async function WeekPage({
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
           <p>You'll write the pages where Alvin decides requests, which arrive all week, and keeps limits and holidays current. Each change goes through an action from The actions section.</p>
-          <p>The requests page lets Alvin approve or reject each request. Approving time off or a sick report opens the affected slots, as Part 7 describes, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the holiday list. Approval keeps the week's status: a published week stays published, with the slots open until Alvin fills them. Staff see those slots as Open on the public page as soon as the approval save completes.</p>
+          <p>The requests page lets Alvin approve or reject each request. The staff and holidays pages edit the limits, the standing rules, and the holiday list. Approval keeps the week's status: a published week stays published, with the slots open until Alvin fills them. Staff see those slots as Open on the public page as soon as the approval save completes.</p>
           <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to <code>decideRequest</code>.</p>
           <div class="step">Create <code>app/manager/requests/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
@@ -917,7 +932,7 @@ export default async function HolidaysPage({
       <div class="section">
         <h2>Run the calendar</h2>
         <div class="section-content">
-          <p>Run the app in a browser and walk through one full week. Running the whole flow once shows how the parts fit together. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run <code>npm run db:setup</code> first. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port Next.js listens on.</p>
+          <p>Run the app in a browser and walk through one full week. Running the whole flow once shows how the parts fit together. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run the table setup from Part 8 first. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port Next.js listens on by default. [ASSUMPTION: from the Next.js documentation at the time of writing.]</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
 <p>Checkpoint: the terminal shows the local address and keeps running. Leave it open.</p>
@@ -944,7 +959,7 @@ export default async function HolidaysPage({
 <li>On the week page, choose <strong>Fill</strong> again. The fill marks the cover as "covering" the person who was out.</li>
 <li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today. If it doesn't, open <code>/published/2026-11-22</code> directly.</li>
 </ol>
-<p>Checkpoint: the week page shows no open slots and the week is published. Without <code>DATABASE_URL</code>, a restart of the server resets the data.</p>
+<p>Checkpoint: the week page shows no open slots and the week is published.</p>
         </div>
       </div>
 
