@@ -38,10 +38,10 @@
                   <p>Next.js terms:</p>
           <ul>
             <li><strong>Page:</strong> a file named <code>page.tsx</code>. The examples below show its address.</li>
-            <li><strong>'use server':</strong> at the top of a file, it makes the file's exported functions server actions, which Part 1 defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
+            <li><strong>'use server':</strong> at the top of a file, it makes the file's exported functions server actions, which <a href="part1.html">Part 1</a> defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
                         <li><strong>URL:</strong> the address of a page, such as <code>/manager/week/2026-11-22</code>.</li>
             <li><strong>URL query:</strong> the text after the <code>?</code> in an address. In a URL query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day".</li>
-            <li><strong>Redirect:</strong> the page change that a <code>redirect()</code> call starts, as Part 8 describes. A <code>?error=</code> URL query shows a message on the page it lands on.</li>
+            <li><strong>Redirect:</strong> the page change that a <code>redirect()</code> call starts, as <a href="part8.html">Part 8</a> describes.</li>
             <li><code>export const dynamic = 'force-dynamic'</code> renders (builds the HTML for) a page on each web request instead of reusing a saved copy.</li>
             <li>In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them.</li>
           </ul>
@@ -177,7 +177,7 @@ td select { max-width: 100%; }</code></pre>
         <div class="section-content">
           <p>You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks.</p>
           <p>Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff and holiday lists.</p>
-          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action runs the check that Part 2 describes.</p>
+          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action runs the check that <a href="part2.html">Part 2</a> describes.</p>
           <p>The public actions are <code>login</code>, <code>logout</code>, and <code>submitRequest</code>. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.</p>
           <div class="step">Create <code>app/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/actions.ts">'use server'
@@ -228,8 +228,8 @@ export async function submitRequest(formData: FormData) {
   await repo.saveRequest({ id: randomUUID(), employeeId, kind, from, to, note, status: 'pending' })
   redirect('/request?sent=1')
 }</code></pre>
-          <p>A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> URL query, which the page reads and shows. <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval makes the saves that Part 7 describes, then redirects with a notice.</p>
-          <p><code>setShift</code> refuses only the changes that add a problem, the rule Part 6 explains.</p>
+          <p>A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> URL query, which the page reads and shows. <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval makes the saves that <a href="part7.html">Part 7</a> describes, then redirects with a notice.</p>
+          <p><code>setShift</code> refuses only the changes that add a problem, the rule <a href="part6.html">Part 6</a> explains.</p>
           <div class="step">Create <code>app/manager/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'
 
@@ -432,7 +432,7 @@ export async function deleteHoliday(formData: FormData) {
         <h2>The public pages</h2>
         <div class="section-content">
           <p>You'll write the public pages, where staff check the published schedule and send requests without Alvin's help.</p>
-          <p>Anyone with the address can read these pages, and the request form lists every staff name. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For one day off, enter the same date twice. Alvin checks each request before approving it.</p>
+          <p>Anyone with the address can read these pages, and the request form lists every staff name. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and <a href="part10.html">Part 10</a> lists this first. For one day off, enter the same date twice. Alvin checks each request before approving it.</p>
           <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
           <div class="step">Create <code>app/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/page.tsx">import Link from 'next/link'
@@ -575,7 +575,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h2>Alvin's pages</h2>
         <div class="section-content">
           <p>You'll write two of Alvin's pages, where the schedule gets made: Alvin's home page, which links to the rest, and the week page.</p>
-          <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page matters most: it fills the open slots, sets any slot, and publishes. The review link on that page leads to the review that Part 10 builds, so until then it shows a not-found page.</p>
+          <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page fills the open slots, sets any slot, and publishes. The review link on that page leads to the review that <a href="part10.html">Part 10</a> builds, so until then it shows a not-found page.</p>
           <p>The home page shows any error from the URL.</p>
           <div class="step">Create <code>app/manager/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
@@ -932,7 +932,7 @@ export default async function HolidaysPage({
       <div class="section">
         <h2>Run the calendar</h2>
         <div class="section-content">
-          <p>Run the app in a browser and walk through one full week. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run the table setup from Part 8 first. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port, a numbered channel on the computer, that Next.js listens on by default.</p>
+          <p>Run the app in a browser and walk through one full week. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port, a numbered channel on the computer, that Next.js listens on by default.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
 <p>Checkpoint: the terminal shows the local address and keeps running. Leave it open.</p>

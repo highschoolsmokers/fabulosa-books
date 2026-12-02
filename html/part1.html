@@ -16,7 +16,7 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="index.html">&larr; Contents</a>
-      <a href="part2.html">Next &rarr;</a>
+      <a href="part2.html">Next: Designing the Scheduler &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 1</div>
@@ -65,26 +65,26 @@
       <div class="section">
         <h2>What you'll build</h2>
         <div class="section-content">
-          <p>Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model jobs in Part 10.</p>
+          <p>Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model jobs in <a href="part10.html">Part 10</a>.</p>
           <p>Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.</p>
           <p>Publishing a week needs every slot to have one person and no rule broken. Staff see the published week on a read-only page.</p>
-          <p>A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. Alvin copies any draft to staff by hand.</p>
+          <p>A model helps in two places. It reviews a week for fairness, and it drafts the announcement that goes to staff. Alvin copies any draft to staff by hand.</p>
           <p>The stack:</p>
           <ul>
-            <li><strong>Next.js 16</strong>, the framework described in The tools above, for Alvin's pages and the staff pages, and for the server actions behind their forms.</li>
+            <li><strong>Next.js 16</strong>, the framework described in "The tools" above, for Alvin's pages and the staff pages, and for the server actions behind their forms.</li>
             <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.</li>
-            <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
+            <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as <a href="part3.html">Part 3</a> describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.</li>
             <li><strong>Vitest</strong>, a test runner, for the tests of the rules, the fill, and the requests.</li>
           </ul>
           <p>Each code block that names a source file matches the finished app. Shell commands and sample output are written by hand, so your terminal may show slightly different text.</p>
-                <p>The code uses some syntax beyond plain JavaScript. The syntax appendix at the end of Part 10 defines each symbol.</p>
+                <p>The code uses some syntax beyond plain JavaScript. The syntax appendix at the end of <a href="part10.html">Part 10</a> defines each symbol.</p>
 </div>
       </div>
       <div class="section">
         <h2>Hours and shifts</h2>
         <div class="section-content">
-          <p>Use this table as your reference for the store's hours in Part 4. Each day has three six-hour shifts. That makes 21 slots in a week. The app's buttons and messages say shift for a slot.</p>
+          <p>Use this table as your reference for the store's hours in <a href="part4.html">Part 4</a>. Each day has three six-hour shifts. That makes 21 slots in a week. The app's buttons and messages say shift for a slot.</p>
           <p>The store is open 10am&ndash;8pm Sunday through Thursday, 10am&ndash;9pm Friday, and 10am&ndash;10pm Saturday. Closing ends when the store closes.</p>
           <div class="table-wrap">
           <table>
@@ -109,7 +109,7 @@
           <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Name</th><th>Kind</th><th>Keys</th><th>Max shifts</th><th>Can't work</th></tr>
+              <tr><th>Name</th><th>Kind</th><th>Keys</th><th>Weekly limit</th><th>Can't work</th></tr>
             </thead>
             <tbody>
               <tr><td>Alvin (manager)</td><td>Regular</td><td>Yes</td><td>5</td><td>&nbsp;</td></tr>
@@ -130,13 +130,13 @@
         <div class="section-content">
           <p>Check this list before you start, so you don't stop partway through. To run the app on your own computer, you need only Node.js and a password line in a settings file.</p>
           <ul>
-            <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later. Part 3 names the one version the tutorial was checked with.</li>
+            <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later. <a href="part3.html">Part 3</a> names the one version the tutorial was checked with.</li>
             <li>A code editor, such as VS Code.</li>
-            <li>A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.</li>
-            <li>Git, optional, for pushing the app to GitHub in Part 10. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.</li>
-            <li>A GitHub account, optional, for deploying the app in Part 10. GitHub is a website that stores Git folders, which it calls repositories, and shares them.</li>
-            <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
-            <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
+            <li>A Vercel account and team, optional, for the AI Gateway and for deploying the app in <a href="part10.html">Part 10</a>.</li>
+            <li>Git, optional, for pushing the app to GitHub in <a href="part10.html">Part 10</a>. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.</li>
+            <li>A GitHub account, optional, for deploying the app in <a href="part10.html">Part 10</a>. GitHub is a website that stores Git folders, which it calls repositories, and shares them.</li>
+            <li>A Neon account, optional, for a database that survives a restart and for deployment in <a href="part10.html">Part 10</a>.</li>
+            <li>A credit card on the Vercel team, optional, for the model calls in <a href="part10.html">Part 10</a> (see <a href="part3.html">Part 3</a>). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
           </ul>
         </div>
@@ -145,7 +145,7 @@
     </main>
     <nav class="bottom-nav">
       <a href="index.html">&larr; Contents</a>
-      <a href="part2.html">Next &rarr;</a>
+      <a href="part2.html">Next: Designing the Scheduler &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

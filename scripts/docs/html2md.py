@@ -38,7 +38,11 @@ class Conv(HTMLParser):
         if tag=='strong': self.emit('**')
         if tag=='em': self.emit('*')
         if tag=='code': self.emit('`')
-        if tag=='a': self.href=a.get('href'); self.emit('[')
+        if tag=='a':
+            self.href=a.get('href')
+            # Links between parts (partN.html) become plain text: the Markdown, Word and PDF copies sit beside no part pages.
+            self.internal=bool(re.match(r'^part\d+\.html$', self.href or ''))
+            if not self.internal: self.emit('[')
         if tag=='br': self.emit(' ')
     def li_flush(self):
         t=re.sub(r'\s+',' ',self.buf).strip()
@@ -70,7 +74,8 @@ class Conv(HTMLParser):
         elif tag=='strong': self.emit('**')
         elif tag=='em': self.emit('*')
         elif tag=='code': self.emit('`')
-        elif tag=='a': self.emit(f']({self.href})')
+        elif tag=='a':
+            if not self.internal: self.emit(f']({self.href})')
         elif tag in ('td','th'): self.row.append(re.sub(r'\s+',' ',self.cell).strip() or ' '); self.cell=None
         elif tag=='tr': self.table.append(self.row); self.row=None
         elif tag=='table':

@@ -34,12 +34,12 @@
       <div class="section">
         <h2>What each piece does</h2>
         <div class="section-content">
-          <p>Each piece of the app has one job.</p>
+          <p>Learn what each piece does before you write any of them.</p>
           <ul>
-            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems. Publishing refuses a week that breaks one, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (Part 6 explains what counts as new).</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls <code>Violation</code> objects. Publishing refuses a week that breaks one, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (<a href="part6.html">Part 6</a> explains what counts as new).</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
-            <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>
+            <li><strong>The announcement writer</strong> is a model. It drafts the staff announcement from the calendar's facts. Nothing is sent.</li>
             <li><strong>Alvin</strong> makes every change to the calendar. Holiday edits have their own check, which refuses a holiday that would close a staffed slot. Staff send requests; Alvin decides.</li>
           </ul>
         </div>
@@ -47,20 +47,20 @@
       <div class="section">
         <h2>Dates, not weekdays</h2>
         <div class="section-content">
-          <p>The app stores dates as text, such as 2026-11-25, not as weekday names. Weekday names cannot tell two days with the same name apart, but full dates can. Every part from Part 4 on relies on this choice.</p>
-          <p>Each slot belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday. A normal week has 21 slots, as Part 1 shows, and a holiday removes the slots it closes.</p>
+          <p>The app stores dates as text, such as 2026-11-25, not as weekday names. Weekday names cannot tell two days with the same name apart, but full dates can. Every part from <a href="part4.html">Part 4</a> on relies on this choice.</p>
+          <p>Each slot belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday. A normal week has 21 slots, as <a href="part1.html">Part 1</a> shows, and a holiday removes the slots it closes.</p>
         </div>
       </div>
       <div class="section">
         <h2>Changes after a week is published</h2>
         <div class="section-content">
-                    <p>A week that staff can already see sometimes has to change, such as after a sick call. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. A cover for a sick call records the person who was out; a cover for time off does not. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place.</p>
+                    <p>A week that staff can already see sometimes has to change, such as after a sick call. Approving a sick report or time off opens the affected slots, and Alvin covers each one. <a href="part7.html">Part 7</a> builds the approval, and <a href="part9.html">Part 9</a> builds the action that runs it. The Neon version (<a href="part8.html">Part 8</a>) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place.</p>
         </div>
       </div>
       <div class="section">
         <h2>No chat</h2>
         <div class="section-content">
-          <p>Alvin works in a calendar, not a chat. A calendar shows the whole week at once, and every change is a visible edit. Slot edits and publishing check the rules first; Part 10 lists the saves that do not.</p>
+          <p>Alvin works in a calendar, not a chat. A calendar shows the whole week at once, and every change is a visible edit. Slot edits and publishing check the rules first; <a href="part10.html">Part 10</a> lists the saves that do not.</p>
           <p>The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page Alvin opens.</p>
         </div>
       </div>

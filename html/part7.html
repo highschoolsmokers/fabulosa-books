@@ -28,8 +28,8 @@
         <h2>Requests</h2>
         <div class="section-content">
           <p>Learn the two kinds of request staff send, and the rule they share, before you write the approval code in <code>lib/requests.ts</code>. Alvin decides on each request.</p>
-          <p>Time off covers a range of dates, which the code calls PTO (paid time off). A sick report applies to one date. Approving it records a sick call, which opens that person's slots for that date. Each request is pending until Alvin approves or rejects it on the requests page in Part 9.</p>
-          <p>A request must fall within one week, from Sunday to Saturday, so each approval changes a single schedule. <code>submitRequest</code> enforces the rule, and Part 9 covers it.</p>
+          <p>Time off covers a range of dates, which the code calls PTO (paid time off). A sick report applies to one date. Approving it records a sick call, which opens that person's slots for that date. Each request is pending until Alvin approves or rejects it on the requests page in <a href="part9.html">Part 9</a>.</p>
+          <p>A request must fall within one week, from Sunday to Saturday, so each approval changes a single schedule. <code>submitRequest</code> enforces the rule, and <a href="part9.html">Part 9</a> covers it.</p>
         </div>
       </div>
       <div class="section">
@@ -37,7 +37,7 @@
         <div class="section-content">
           <p>You'll write the functions that approve a request. Approval changes three things: the request itself, the week, and the record of the absence. <code>approvePto</code> and <code>approveSick</code> take a request and that week's assignments. Each returns the record to save, the assignments it removes, and the assignments it keeps.</p>
           <p>Approving time off records the time off, then removes that person's assignments on those dates. Approving a sick report records a sick call, then removes that person's assignments that day. The absence stays on record, so the rules keep that person off the date when Alvin fills the open slots.</p>
-          <p>In Part 9, <code>decideRequest</code> makes three saves for an approval, in this order: the absence record, the kept assignments for the week, and the request's status. Each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
+          <p>In <a href="part9.html">Part 9</a>, <code>decideRequest</code> makes three saves for an approval, in this order: the absence record, the kept assignments for the week, and the request's status. Each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
           <div class="step">Create <code>lib/requests.ts</code></div>
 <pre><code class="language-ts" data-source="lib/requests.ts">import type { Assignment, Request, SickCall, TimeOff } from './types'
 

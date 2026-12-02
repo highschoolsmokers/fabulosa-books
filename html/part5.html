@@ -28,7 +28,7 @@
         <h2>Staff, limits, and standing rules</h2>
         <div class="section-content">
           <p>You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.</p>
-          <p>The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits belong to Alvin, who edits them on the staff page in Part 9.</p>
+          <p>The staff are the crew from <a href="part1.html">Part 1</a>, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits belong to Alvin, who edits them on the staff page in <a href="part9.html">Part 9</a>.</p>
           <div class="step">Create <code>lib/seed.ts</code></div>
 <pre><code class="language-ts" data-source="lib/seed.ts">import type { Employee, Holiday, StandingRule } from './types'
 
@@ -59,7 +59,7 @@ export const HOLIDAYS: Holiday[] = [
   { date: '2026-12-24', name: 'Christmas Eve', shifts: ['opening', 'mid'] },
   { date: '2026-12-25', name: 'Christmas', shifts: [] },
 ]</code></pre>
-          <p>The holidays at the end are examples. Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store. Alvin enters the real holidays in Part 9.</p>
+          <p>The holidays at the end are examples. Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store. Alvin enters the real holidays in <a href="part9.html">Part 9</a>.</p>
         </div>
       </div>
       <div class="section">
@@ -72,7 +72,7 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>Closed shifts.</strong> A person can't be on a shift the store doesn't run that day.</li>
             <li><strong>Standing rules.</strong> A person can't work a day or shift they have excluded.</li>
             <li><strong>Time off and sick calls.</strong> A person on approved time off, or with a sick call, can't be placed on that date.</li>
-            <li><strong>Limits.</strong> No one goes over the weekly maximum.</li>
+            <li><strong>Limits.</strong> No one goes over their weekly limit.</li>
             <li><strong>Keys.</strong> Opening and closing need a key holder.</li>
             <li><strong>Known staff.</strong> Every assignment names someone on the staff list.</li>
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
@@ -411,7 +411,7 @@ describe('validateSchedule', () =&gt; {
 })</code></pre>
 <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: the summary ends with <code>Test Files&nbsp; 2 passed (2)</code> and <code>Tests&nbsp; 20 passed (20)</code>. The dates tests from Part 4 still pass.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files&nbsp; 2 passed (2)</code> and <code>Tests&nbsp; 20 passed (20)</code>. The dates tests from <a href="part4.html">Part 4</a> still pass.</p>
         </div>
       </div>
 
