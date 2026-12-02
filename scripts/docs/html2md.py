@@ -119,6 +119,9 @@ idx=open(f'{root}/index.html').read()
 out=['# '+html.unescape(re.search(r'<h1>(.*?)</h1>',idx).group(1)),
      '### '+html.unescape(re.search(r'<p class="subtitle">(.*?)</p>',idx).group(1)),
      '*Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco\'s Castro. The same tutorial is in [`html/`](../html/index.html), and the app it builds is in [`scheduling-agent/`](scheduling-agent/).*']
+toc=re.findall(r'<span class="part-num">(\d+)</span>\s*<span class="part-title">(.*?)</span>\s*<span class="part-desc">(.*?)</span>',idx,re.S)
+out.append('## Contents')
+out.append('\n'.join(f'- **Part {int(n)}: {html.unescape(t)}.** {html.unescape(d)}' for n,t,d in toc))
 for n in range(1,N+1):
     out.append('---')
     out.append(f'## Part {n}: {html.unescape(titles[n-1])}')

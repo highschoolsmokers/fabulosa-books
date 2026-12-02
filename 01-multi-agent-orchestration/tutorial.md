@@ -4,6 +4,19 @@
 
 *Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro. The same tutorial is in [`html/`](../html/index.html), and the app it builds is in [`scheduling-agent/`](scheduling-agent/).*
 
+## Contents
+
+- **Part 1: A Cat Calendar on the Wall.** The store, what you'll build, its hours and staff, and what you need.
+- **Part 2: Designing the Scheduler.** Rules in code, judgment to the model, dates instead of weekdays, and why the app has no chat.
+- **Part 3: Setting Up.** The Next.js 16 and AI SDK 7 project, Alvin's password, and optional Vercel, AI Gateway, and Neon setup.
+- **Part 4: Dates, Hours, and Holidays.** The shared types, dates, store hours, holidays, and the slots in a week.
+- **Part 5: Staff and Standing Rules.** The example staff, standing rules, and the hard rules that check a week.
+- **Part 6: Filling the Calendar.** A fill that gives the same result every time, checks every placement against the rules, and backtracks when it is stuck.
+- **Part 7: Requests and Sick Reports.** Time off and sick reports, and what approving one changes.
+- **Part 8: Storage and Sign-In.** The storage interface, the Neon version and schema, and Alvin's sign-in.
+- **Part 9: Alvin's Calendar.** The calendar, the actions, Alvin's pages, the public pages, and a run through one week.
+- **Part 10: Reviews, Deployment, and What's Left.** The fairness reviewer, the announcement writer, deployment, what's left after launch, and three appendices.
+
 ---
 
 ## Part 1: A Cat Calendar on the Wall
@@ -107,7 +120,7 @@ The store has six regular staff and two on-call staff. An on-call person is mark
 
 ### What you need
 
-Check this list before you start, so you don't stop partway through. To run the app on your own computer, you need only Node.js and a password line in a settings file.
+Check this list before you start, so you don't stop partway through. To run the app on your own computer, you need Node.js, a code editor, a terminal, and a password line in a settings file. The other items are optional.
 
 - Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later. Part 3 names the one version the tutorial was checked with.
 - A code editor, such as VS Code.
@@ -2265,7 +2278,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
 
 You'll run the table setup once against a new, empty database. Skip this if you use only the memory version.
 
-Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. If the script says `DATABASE_URL is not set`, add the connection string to `.env.local`, as Part 3 describes, rather than typing it on the command line, where the shell saves it in its history.
+Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. If the script says `DATABASE_URL is not set`, its message also offers a command-line option. Skip that option: the shell saves a value typed on the command line in its history. Add the connection string to `.env.local` instead, as Part 3 describes. Part 10 shows a prompt that keeps the value out of the history.
 
 ```bash
 npm run db:setup
