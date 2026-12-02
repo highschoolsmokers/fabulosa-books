@@ -263,7 +263,7 @@ export function slotLabel(slot: Slot): string {
         <h2>Test the dates and slots</h2>
         <div class="section-content">
           <p>You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.</p>
-          <p>The tests use Vitest. <code>describe</code> groups related tests under a name, and <code>it</code> defines one test. <code>expect(value)</code> starts a check. The method after it, such as <code>.toBe(x)</code>, is called a matcher. The tests in this part use these three:</p>
+          <p>The tests use Vitest. <code>describe</code> groups related tests under a name, and <code>it</code> defines one test. <code>expect(value)</code> starts a check. Vitest calls the method after it, such as <code>.toBe(x)</code>, a matcher. The tests in this part use these three:</p>
           <ul>
             <li><code>.toBe(x)</code> checks that the value equals <code>x</code>.</li>
             <li><code>.toEqual(x)</code> checks that two objects hold the same contents.</li>

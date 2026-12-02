@@ -36,7 +36,7 @@
         <div class="section-content">
           <p>Learn what each piece does before you write any of them.</p>
           <ul>
-            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls <code>Violation</code> objects. Publishing uses them too, as <a href="part9.html">Part 9</a> describes, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (<a href="part6.html">Part 6</a> explains what counts as new).</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls <code>Violation</code> objects. Publishing checks the same rules, as <a href="part9.html">Part 9</a> describes, and a change to one slot is refused when it adds a problem the week did not already have (<a href="part6.html">Part 6</a> explains what counts as new).</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
             <li><strong>The announcement writer</strong> is a model. It drafts the staff announcement from the calendar's facts. Nothing is sent.</li>
@@ -54,7 +54,7 @@
       <div class="section">
         <h2>Changes after a week is published</h2>
         <div class="section-content">
-                    <p>Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin covers each one. <a href="part7.html">Part 7</a> builds the approval, and <a href="part9.html">Part 9</a> builds the action that runs it. The Neon version (<a href="part8.html">Part 8</a>) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval makes three separate saves; <a href="part7.html">Part 7</a> explains the gap.</p>
+                    <p>Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin covers each one. <a href="part7.html">Part 7</a> builds the approval, and <a href="part9.html">Part 9</a> builds the action that runs it. The Neon storage (<a href="part8.html">Part 8</a>) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval makes three separate saves; <a href="part7.html">Part 7</a> explains the gap.</p>
         </div>
       </div>
       <div class="section">

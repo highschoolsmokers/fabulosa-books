@@ -39,7 +39,7 @@
                   <p>Web and Next.js terms:</p>
           <ul>
             <li><strong>Page:</strong> a file named <code>page.tsx</code>. Its address comes from its folder, so <code>app/manager/week/[weekStart]/page.tsx</code> serves <code>/manager/week/2026-11-22</code>.</li>
-            <li><strong>'use server':</strong> at the top of a file, it makes the file's exported functions server actions, which <a href="part1.html">Part 1</a> defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
+            <li><strong>'use server':</strong> at the top of a file, it makes the functions the file exports (see "Appendix: The syntax" at the end of <a href="part10.html">Part 10</a>) server actions, which <a href="part1.html">Part 1</a> defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
                         <li><strong>URL:</strong> the address of a page, such as <code>/manager/week/2026-11-22</code>.</li>
             <li><strong>URL query:</strong> the text after the <code>?</code> in an address. In a URL query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day".</li>
             <li><strong>Redirect:</strong> the page change that a <code>redirect()</code> call starts, as <a href="part8.html">Part 8</a> describes.</li>
@@ -48,7 +48,7 @@
           </ul>
                   <p><code>Link</code> is a component that moves the visitor to another page without reloading the whole page. <code>notFound()</code> stops rendering the page and shows the not-found page instead.</p>
                   <p>A form sends its fields to its action as <code>FormData</code>. Each input's <code>name</code> becomes a key, and <code>formData.get(name)</code> reads that field's value. A hidden input is a field the visitor does not see. The page uses one to send a value, such as the week, along with the form.</p>
-                  <p>A file ending in <code>.tsx</code> is TypeScript with JSX. Attributes pass values to a component, such as <code>date="2026-11-25"</code>. The component receives them as one object of values, called props. <code>ReactNode</code> is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of <a href="part10.html">Part 10</a> defines the other symbols on these pages. A folder name in brackets matches any value in that part of the address, and the page reads that value as the <code>weekStart</code> field of <code>params</code>, which it awaits first.</p>
+                  <p>A file ending in <code>.tsx</code> is TypeScript with JSX. Attributes pass values to a component, such as <code>weekStart={weekStart}</code> on the <code>Calendar</code> tag that the page uses later in this part. The component receives them as one object of values, called props. <code>ReactNode</code> is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of <a href="part10.html">Part 10</a> defines the other symbols on these pages. A folder name in brackets matches any value in that part of the address, and the page reads that value as the <code>weekStart</code> field of <code>params</code>, which it awaits first.</p>
           <div class="step">Create <code>components/Calendar.tsx</code></div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
 import { shiftsOn } from '@/lib/calendar'
@@ -577,7 +577,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div class="section-content">
           <p>You'll write two of Alvin's pages, where the schedule gets made: Alvin's home page, which links to the rest, and the week page.</p>
           <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page fills the open slots, sets any slot, and publishes. The review link on that page leads to the review that <a href="part10.html">Part 10</a> builds, so until then it shows a not-found page.</p>
-          <p>The home page shows any error from the URL.</p>
+          <p>Alvin's home page shows any error from the URL.</p>
           <div class="step">Create <code>app/manager/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
