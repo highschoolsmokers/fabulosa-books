@@ -69,7 +69,7 @@ Most of the app's code is TypeScript (JavaScript with type names added), with so
 
 Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing rules (the days or shifts they can't work), the store's holidays, approved time off, and the sick calls defined in the next paragraph. Parts 4 to 10 build it piece by piece, including the two jobs that send work to a model, an AI program that writes text, in Part 10.
 
-Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.
+Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover, the person who takes a shift while someone is out.
 
 Publishing checks the week first, as Part 9 explains. Staff see the published week on a read-only page.
 
@@ -2390,7 +2390,7 @@ Checkpoint: the summary includes `Test Files  5 passed (5)` and `Tests  39 passe
 
 ### Shared pieces
 
-You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`. These names appear in the code:
+You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`, which says the cell labels a column. These names appear in the code:
 
 - `scope` on a header cell says whether it labels a column (`col`) or a row (`row`).
 - `defaultValue` and `defaultChecked` are React's names for an input's starting value and starting checked state, in place of the HTML `value` and `checked` attributes.
