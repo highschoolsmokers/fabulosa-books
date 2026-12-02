@@ -468,8 +468,8 @@ git push -u origin main</code></pre>
             <li><code>as</code> tells TypeScript to treat a value as a type, as in <code>value as ShiftType</code>. It does not change the value.</li>
             <li><code>async</code> marks a function that waits for something slow, such as a database read, and <code>await</code> pauses inside it until the result arrives. A page is an <code>async</code> function because it waits for its data before it draws the screen.</li>
             <li><code>className</code> is the JSX name for the HTML <code>class</code> attribute.</li>
-            <li><code>a &amp;&amp; b</code> gives <code>b</code> when <code>a</code> is true, and <code>a</code> otherwise. In JSX, <code>cond &amp;&amp; &lt;p&gt;text&lt;/p&gt;</code> shows the markup only when <code>cond</code> is true.</li>
-            <li>Curly braces in JSX put a value into the markup. <code>{person.name}</code> shows the name stored in <code>person</code>.</li>
+            <li><code>a &amp;&amp; b</code> gives <code>b</code> when <code>a</code> is true, and <code>a</code> otherwise. In JSX, <code>cond &amp;&amp; &lt;p&gt;text&lt;/p&gt;</code> shows the HTML-like tags only when <code>cond</code> is true.</li>
+            <li>Curly braces in JSX put a value into the tags. <code>{person.name}</code> shows the name stored in <code>person</code>.</li>
             <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970, the Unix epoch.</li>
             <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
             <li>Destructuring pulls named values out of an object. <code>const { weekStart } = params</code> takes the <code>weekStart</code> field.</li>

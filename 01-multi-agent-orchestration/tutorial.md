@@ -3913,8 +3913,8 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `as` tells TypeScript to treat a value as a type, as in `value as ShiftType`. It does not change the value.
 - `async` marks a function that waits for something slow, such as a database read, and `await` pauses inside it until the result arrives. A page is an `async` function because it waits for its data before it draws the screen.
 - `className` is the JSX name for the HTML `class` attribute.
-- `a && b` gives `b` when `a` is true, and `a` otherwise. In JSX, `cond && <p>text</p>` shows the markup only when `cond` is true.
-- Curly braces in JSX put a value into the markup. `{person.name}` shows the name stored in `person`.
+- `a && b` gives `b` when `a` is true, and `a` otherwise. In JSX, `cond && <p>text</p>` shows the HTML-like tags only when `cond` is true.
+- Curly braces in JSX put a value into the tags. `{person.name}` shows the name stored in `person`.
 - `Date.now()` returns the current time as a count of milliseconds since 1970, the Unix epoch.
 - A default value, as in `complete = true`, is used when the caller leaves that value out.
 - Destructuring pulls named values out of an object. `const { weekStart } = params` takes the `weekStart` field.
