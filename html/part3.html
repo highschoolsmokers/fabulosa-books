@@ -88,7 +88,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
           <p>The <code>db:setup</code> script runs a file that Part 8 creates. Save package.json now.</p>
           <div class="step">Reinstall from package.json</div>
           <p>Run <code>npm install</code> in the project folder.</p>
-          <p>Checkpoint: <code>npm install</code> finishes without errors, and <code>package.json</code> is valid JSON.</p>
+          <p>Checkpoint: <code>npm install</code> finishes without errors, and <code>package.json</code> is valid JSON, a plain-text format for settings and data.</p>
           <p>This tutorial was built and tested with Node.js 22.18, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run <code>npm ls ai next vitest</code> and compare the versions with these.</p>
         </div>
       </div>
@@ -186,6 +186,7 @@ next-env.d.ts
           <p>The gateway needs a token from Vercel, and the app doesn't need a provider key in your code. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
           <div class="step">Install the Vercel CLI</div>
 <pre><code class="language-bash">npm install -g vercel</code></pre>
+          <p>Installing a global package can need write access to npm's global folder. [ASSUMPTION: from npm's documentation at the time of writing; if the install fails with a permissions error, follow npm's guide rather than running it with sudo.]</p>
           <div class="step">Link the folder to a Vercel project</div>
 <pre><code class="language-bash">vercel link</code></pre>
           <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run <code>vercel login</code> first. [ASSUMPTION: from the Vercel CLI at the time of writing.] It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing.]</p>
@@ -199,7 +200,8 @@ next-env.d.ts
           <p>With a card on file, the gateway's free credit is available. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.] <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]</p>
           <div class="step">Create a Neon database</div>
           <ol>
-            <li>In the Neon console, create a project. Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
+            <li>In the Neon console, create a project.</li>
+            <li>Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
             <li>Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]</li>
             <li>Copy the connection string. It contains the password, so don't commit it or paste it into a shared file. [ASSUMPTION: from Neon's console at the time of writing.]</li>
           </ol>
@@ -208,7 +210,7 @@ next-env.d.ts
           <p>The pull replaces <code>.env.local</code>. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] Back it up first: copy it to your home folder, outside the project, so Git can't commit the copy. Run this from the project folder:</p>
 <pre><code class="language-bash">cp .env.local ~/env-local-backup.txt</code></pre>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default. Run <code>vercel env pull --help</code> to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behaviour of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
+          <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. The pull reads the Development environment by default. Run <code>vercel env pull --help</code> to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run <code>vercel env pull</code> again, as <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
           <p>In testing, the pull also removed any <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines you had added. Check your file after your own pull. The next two steps add each line back if it is missing. If you need an earlier value, copy it from <code>~/env-local-backup.txt</code>.</p>
           <div class="step">Add the password back</div>
           <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, add this line, with the password you chose:</p>

@@ -56,7 +56,7 @@
           <ul>
             <li><strong>Next.js 16</strong>, a framework for building web apps with React, for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
             <li><strong>AI SDK 7</strong> for the two model jobs.</li>
-            <li><strong>Vercel AI Gateway</strong> for model access, with no provider key in the code.</li>
+            <li><strong>Vercel AI Gateway</strong> for model access, with no provider key in the code, as Part 3 describes.</li>
             <li><strong>Neon</strong> for Postgres, the database the deployed app uses. Without a database, the app keeps its data in memory.</li>
             <li><strong>Vitest</strong> for the tests of the rules, the fill, and the requests.</li>
           </ul>
@@ -101,6 +101,16 @@
             <li>A <code>?</code> after a field name in a type, as in <code>name?: string</code>, means the field may be missing.</li>
             <li><code>try</code> runs code that might throw an error, and the <code>catch</code> block runs if it does. <code>error instanceof Error</code> checks whether a caught value is an error.</li>
             <li><code>??=</code> assigns a value only when the variable is currently missing.</li>
+            <li><code>ReturnType&lt;typeof fill&gt;['assignments']</code> takes the type that a function returns, then one field of that type. <code>typeof</code> here gives the type of a function or value.</li>
+            <li><code>new Map()</code> creates a table that pairs keys with values, and <code>.get(key)</code> reads the value for one key. <code>new Set()</code> creates a collection that holds each value once, and <code>[...set]</code> copies its values into a list.</li>
+            <li>A regular expression, such as <code>/^\d{4}-\d{2}-\d{2}$/</code>, is a pattern that text must match. This one matches four digits, a dash, two digits, a dash, and two digits, which is the date format the app uses.</li>
+            <li><code>extends</code> in a type says one type builds on another, and <code>Partial&lt;Seed&gt;</code> makes every field of <code>Seed</code> optional.</li>
+            <li><code>renderCell?.(...)</code> calls a function only if it exists. It is the optional form of <code>?.</code> for a function.</li>
+            <li><code>this</code> refers to the object a method belongs to, so <code>this.getSchedule</code> calls another method of the same object.</li>
+            <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
+            <li><code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
+            <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
+            <li><code>z.object({ ... })</code> describes the fields of an object, <code>z.enum([...])</code> accepts only the listed words, and <code>.describe('...')</code> attaches a note to a field.</li>
           </ul>
         </div>
       </div>
@@ -161,7 +171,7 @@
             <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
             <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
-            <li>Some familiarity with JavaScript. Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
+            <li>Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
           </ul>
         </div>
       </div>

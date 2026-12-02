@@ -48,7 +48,7 @@ The stack:
 
 - **Next.js 16**, a framework for building web apps with React, for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.
 - **AI SDK 7** for the two model jobs.
-- **Vercel AI Gateway** for model access, with no provider key in the code.
+- **Vercel AI Gateway** for model access, with no provider key in the code, as Part 3 describes.
 - **Neon** for Postgres, the database the deployed app uses. Without a database, the app keeps its data in memory.
 - **Vitest** for the tests of the rules, the fill, and the requests.
 
@@ -94,6 +94,16 @@ The code uses a few symbols that plain JavaScript doesn't. Each one is explained
 - A `?` after a field name in a type, as in `name?: string`, means the field may be missing.
 - `try` runs code that might throw an error, and the `catch` block runs if it does. `error instanceof Error` checks whether a caught value is an error.
 - `??=` assigns a value only when the variable is currently missing.
+- `ReturnType<typeof fill>['assignments']` takes the type that a function returns, then one field of that type. `typeof` here gives the type of a function or value.
+- `new Map()` creates a table that pairs keys with values, and `.get(key)` reads the value for one key. `new Set()` creates a collection that holds each value once, and `[...set]` copies its values into a list.
+- A regular expression, such as `/^\d{4}-\d{2}-\d{2}$/`, is a pattern that text must match. This one matches four digits, a dash, two digits, a dash, and two digits, which is the date format the app uses.
+- `extends` in a type says one type builds on another, and `Partial<Seed>` makes every field of `Seed` optional.
+- `renderCell?.(...)` calls a function only if it exists. It is the optional form of `?.` for a function.
+- `this` refers to the object a method belongs to, so `this.getSchedule` calls another method of the same object.
+- `Promise<void>` is a promise that finishes without a value, for a function that saves data and returns nothing.
+- `.toSorted()` returns a sorted copy of a list and leaves the original unchanged. `.at(-1)` returns the last item of a list.
+- A default value, as in `complete = true`, is used when the caller leaves that value out.
+- `z.object({ ... })` describes the fields of an object, `z.enum([...])` accepts only the listed words, and `.describe('...')` attaches a note to a field.
 
 ### Hours and shifts
 
@@ -138,7 +148,7 @@ Check this list before you start, so you don't stop partway through. This tutori
 - A Neon account, optional, for a database that survives a restart and for deployment in Part 10.
 - A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - A macOS or Linux terminal. The commands use bash syntax.
-- Some familiarity with JavaScript. Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.
+- Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.
 
 ---
 
@@ -270,7 +280,7 @@ The `db:setup` script runs a file that Part 8 creates. Save package.json now.
 
 Run `npm install` in the project folder.
 
-Checkpoint: `npm install` finishes without errors, and `package.json` is valid JSON.
+Checkpoint: `npm install` finishes without errors, and `package.json` is valid JSON, a plain-text format for settings and data.
 
 This tutorial was built and tested with Node.js 22.18, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run `npm ls ai next vitest` and compare the versions with these.
 
@@ -398,6 +408,8 @@ The gateway needs a token from Vercel, and the app doesn't need a provider key i
 npm install -g vercel
 ```
 
+Installing a global package can need write access to npm's global folder. [ASSUMPTION: from npm's documentation at the time of writing; if the install fails with a permissions error, follow npm's guide rather than running it with sudo.]
+
 **Link the folder to a Vercel project**
 
 ```bash
@@ -419,9 +431,10 @@ With a card on file, the gateway's free credit is available. [ASSUMPTION: from V
 
 **Create a Neon database**
 
-1. In the Neon console, create a project. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
-2. Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]
-3. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file. [ASSUMPTION: from Neon's console at the time of writing.]
+1. In the Neon console, create a project.
+2. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
+3. Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]
+4. Copy the connection string. It contains the password, so don't commit it or paste it into a shared file. [ASSUMPTION: from Neon's console at the time of writing.]
 
 Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added `DATABASE_` variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]
 
@@ -437,7 +450,7 @@ cp .env.local ~/env-local-backup.txt
 vercel env pull .env.local
 ```
 
-The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behaviour of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
+The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need an Anthropic key. The token expires after twelve hours. When model calls fail with an authentication error, run `vercel env pull` again, as [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) advises. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
 In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. Check your file after your own pull. The next two steps add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`.
 
@@ -471,11 +484,11 @@ The store's hours and shifts are the ones Part 1 sets out. A holiday is data: it
 
 ### Dates as strings
 
-Learn the app's one date rule before you write the helpers: a date is plain text like 2026-11-25, as Part 2 explains, and date arithmetic happens in UTC. The rule keeps dates right near midnight and across time zones.
+Learn the app's one date rule before you write the helpers: a date is plain text like 2026-11-25, as Part 2 explains, and date arithmetic happens in UTC, the standard time zone with no daylight saving changes. The rule keeps dates right near midnight and across time zones.
 
 Don't call `toISOString()` on a date made from local time. `toISOString()` returns the date in UTC, and at 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with `Date.UTC`. The `toUTC` helper in Date helpers builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
-"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC.
+"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
 
 ### Types
 
@@ -1540,7 +1553,7 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. A TypeScript interface names the functions an object must have, with their types, and no code. Repository is the interface for storage. It is not the Git repository that Part 10 uses.
 
-The app reaches storage only through that interface. Each method returns a Promise, a value that arrives later, so the code uses `await`. The memory version keeps the data in Maps and arrays, seeded from Part 5, and resets when the server restarts. A Map is a built-in table that pairs keys with values. The Neon version stores the data in Postgres.
+The app reaches storage only through that interface. Each method returns a Promise, a value that arrives later, so the code uses `await`. The memory version keeps the data in Maps and arrays, seeded from Part 5, and resets when the server restarts. A Map is explained in The syntax you'll see, in Part 1. The Neon version stores the data in Postgres.
 
 `getRepository` picks the version from `DATABASE_URL`, so the pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until `DATABASE_URL` is set.
 
@@ -2045,7 +2058,7 @@ The schema accepts only the kinds and statuses the code uses. A week starts on a
 
 ### Choose the version and load a week
 
-You'll write the code that picks a storage version and loads a week. The app picks the version each time a page needs data. Alvin's pages load a week through `loadContext` and `loadSchedule`, and the public pages call the repository directly.
+You'll write the code that picks a storage version and loads a week. The app picks the version each time a page needs data. Alvin's week pages and the review page load a week through `loadContext` and `loadSchedule`. The other pages, including the public home page, call the repository directly.
 
 **Create `lib/db/index.ts`**
 
@@ -2335,6 +2348,8 @@ Next.js terms used below: a page is a file named `page.tsx` that Next.js shows a
 
 `Link` is a component that moves the reader to another page without reloading the whole page. `notFound()` stops rendering the page and shows the not-found page instead.
 
+A form sends its fields to its action as `FormData`. Each input's `name` becomes a key, and `formData.get(name)` reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.
+
 A component is a function that returns JSX, which is HTML-like tags such as `<main>`. A file ending in `.tsx` is TypeScript with JSX. Values are passed to a component as attributes, such as `date="2026-11-25"`. The other symbols on these pages are explained in The syntax you'll see, in Part 1. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as `params.weekStart`.
 
 **Create `components/Calendar.tsx`**
@@ -2411,6 +2426,8 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
 The grid takes an optional `renderCell` function. Alvin's page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.
 
 The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.
+
+The layout takes `children`, the page's content, as a prop. A prop is an input value that Next.js passes to a component. `ReactNode` is the type of anything React can display. `metadata` and `viewport` are named exports that Next.js reads to set the page title and the screen settings.
 
 **Create `app/layout.tsx`**
 
@@ -3709,7 +3726,7 @@ npm run dev
 
 Open the week page at `/manager/week/2026-11-22`, fill the week if you have not yet, then choose **Review fairness and draft the announcement**.
 
-Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.
+Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. [ASSUMPTION: the words come from the catch block in the review page code above; check them on your own page.]
 
 ### Check the whole app
 
@@ -3732,7 +3749,7 @@ Checkpoint: all three commands finish without errors.
 
 ### Deploy to Vercel
 
-You'll put the code on GitHub, and Vercel builds the live app from there. The live app also needs its own production database and Alvin's password set for production.
+You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.
 
 Before you start, you need a GitHub account and the optional Vercel and Neon steps from Part 3. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from `lib/seed.ts` at setup, and What's left explains how to change it later.
 

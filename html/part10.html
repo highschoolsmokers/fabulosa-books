@@ -337,7 +337,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
           <p>The page needs the AI Gateway from the optional section in Part 3. Without it, the page shows a message. The rest of this part still works. If the app isn't still running from Part 9, start it with this command.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open the week page at <code>/manager/week/2026-11-22</code>, fill the week if you have not yet, then choose <strong>Review fairness and draft the announcement</strong>.</p>
-          <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.</p>
+          <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. [ASSUMPTION: the words come from the catch block in the review page code above; check them on your own page.]</p>
         </div>
       </div>
       <div class="section">
@@ -356,7 +356,7 @@ npm run build</code></pre>
       <div class="section">
         <h2>Deploy to Vercel</h2>
         <div class="section-content">
-          <p>You'll put the code on GitHub, and Vercel builds the live app from there. The live app also needs its own production database and Alvin's password set for production.</p>
+          <p>You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.</p>
           <p>Before you start, you need a GitHub account and the optional Vercel and Neon steps from Part 3. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from <code>lib/seed.ts</code> at setup, and What's left explains how to change it later.</p>
           <div class="step">Put the app on GitHub</div>
           <p>A Git repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
