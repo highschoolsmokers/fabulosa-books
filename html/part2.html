@@ -36,7 +36,7 @@
         <div class="section-content">
           <p>Each piece of the app has one job. Keep these jobs in mind as you read the build parts.</p>
           <ul>
-            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and an edit to a single slot is refused when it adds a problem with a new message (Part 6 explains what counts as new). Other edits, such as a staff limit or a standing day, save without that check.</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and an edit to a single slot is refused when it adds a problem with a new message (Part 6 explains what counts as new). Other edits, such as a staff limit or a standing rule, save without that check.</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
             <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>
@@ -54,7 +54,7 @@
       <div class="section">
         <h2>Changes after a week is published</h2>
         <div class="section-content">
-                    <p>A week that staff can already see sometimes has to change, such as after a sick call. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. A cover for a sick call records the person who was out; a cover for time off does not. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. Each save reaches the public page once it completes. An approval makes several saves, which Part 7 explains.</p>
+                    <p>A week that staff can already see sometimes has to change, such as after a sick call. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. A cover for a sick call records the person who was out; a cover for time off does not. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. [ASSUMPTION: from the Neon serverless driver documentation at the time of writing.] Each save reaches the public page once it completes. An approval makes several saves, which Part 7 explains.</p>
         </div>
       </div>
       <div class="section">
