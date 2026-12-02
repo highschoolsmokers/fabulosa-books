@@ -277,7 +277,7 @@ This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 
 
 ### Configure TypeScript, Next.js, and Vitest
 
-You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The section "Appendix: tsconfig.json keys" at the end of Part 10 defines each key.
+You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later, except for the optional `agentRules` setting that Part 10 describes. The section "Appendix: tsconfig.json keys" at the end of Part 10 defines each key.
 
 **Create tsconfig.json**
 
@@ -448,9 +448,7 @@ vercel env pull .env.local
 
 The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
-The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether you pulled the environment more than twelve hours ago; if you did, the token has expired.
-
-To refresh it, back up `.env.local` again, run `vercel env pull .env.local`, and then add back the lines in the steps "Add the password back" and "Add the database connection string". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes.
+The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours, and you don't need to pull again to renew it. While this folder is linked (`vercel link`) and you are signed in to the CLI (`vercel login`), the SDK gets a new token by itself when the old one expires, and keeps it in your computer's user data folder rather than in the project. If model calls still fail with an authentication error, the refresh has failed. The fallback at the end of this section pulls the environment by hand. [ASSUMPTION: the automatic refresh and where the token is kept are from the `@vercel/oidc` package at the time of writing; check them before you rely on them.]
 
 [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
@@ -469,6 +467,8 @@ The backup holds your password, so delete it once `.env.local` has the lines you
 ```bash
 rm ~/env-local-backup.txt
 ```
+
+If the automatic refresh fails, for example because you signed out of the CLI or the folder is no longer linked, pull the environment by hand. Back up `.env.local` again, run `vercel env pull .env.local`, add back any lines the pull removed, such as `MANAGER_PASSWORD` and, if you set up Neon, `DATABASE_URL`, and then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes.
 
 ### Optional: Neon and the database connection string
 
@@ -3776,7 +3776,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
 }
 ```
 
-The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. If you pulled the environment more than twelve hours ago, refresh the token first, as Part 3 describes. The rest of Part 10 works without the gateway. If the app isn't still running from Part 9, start it with this command.
+The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. If the gateway still fails, Part 3 describes the fallback that pulls the environment by hand. The rest of Part 10 works without the gateway. If the app isn't still running from Part 9, start it with this command.
 
 ```bash
 npm run dev
@@ -3815,6 +3815,8 @@ Before you start, you need a GitHub account, the optional Vercel and Neon steps 
 
 A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.
 
+Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the commit, either add the line `AGENTS.md` to `.gitignore`, or set `agentRules: false` in `next.config.ts`. With that setting, the next time the dev server starts, Next removes the block it added, and it deletes the file if the block is all the file holds. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit.
+
 1. Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.
 2. Set your Git name and email once, if you have not already, with your own values. The `--global` flag saves each setting for your user account, so every repository you create uses it:
 
@@ -3835,8 +3837,6 @@ git push -u origin main
 `git init -b main` creates the repository and names its first branch `main`. `git add .` stages every file in the folder, which marks it for the next commit. `git commit -m` saves the staged files with the message in quotes. `git remote add origin` gives the GitHub address the name `origin`, and `git push -u origin main` uploads the `main` branch to it and links the two.
 
 The `-b` flag needs Git 2.28 or later. Run `git --version` to check.
-
-The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit. If Next.js created `AGENTS.md` (Part 9 explains when), `git add .` includes it. It does no harm, but `next dev` writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the repository, add the line `AGENTS.md` to `.gitignore`. Or set `agentRules: false` in `next.config.ts`, and Next removes the block it added.
 
 The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]
 
