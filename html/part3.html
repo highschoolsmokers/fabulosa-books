@@ -169,10 +169,10 @@ next-env.d.ts
         </div>
       </div>
       <div class="section">
-        <h2>Set the manager password</h2>
+        <h2>Set Alvin's password</h2>
         <div class="section-content">
-          <p>The manager's password goes in a local settings file, which Git never commits. Next.js reads it from <code>.env.local</code> as an environment variable: a named setting, such as <code>MANAGER_PASSWORD</code>, that a program reads when it starts. Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
-          <p>The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need the password, so set it now.</p>
+          <p>Alvin's password goes in a local settings file, which Git never commits. Next.js reads it from <code>.env.local</code> as an environment variable: a named setting, such as <code>MANAGER_PASSWORD</code>, that a program reads when it starts. Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
+          <p>Alvin signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need the password, so set it now.</p>
           <div class="step">Create <code>.env.local</code></div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>

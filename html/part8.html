@@ -16,7 +16,7 @@
     <a href="#main" class="skip-to-content">Skip to content</a>
     <nav class="page-nav">
       <a href="part7.html">&larr; Previous</a>
-      <a href="part9.html">Next: The Manager's Calendar &rarr;</a>
+      <a href="part9.html">Next: Alvin's Calendar &rarr;</a>
     </nav>
     <header>
       <div class="part-label">Part 8</div>
@@ -514,7 +514,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
       <div class="section">
         <h2>Choose the store and load a week</h2>
         <div class="section-content">
-          <p>Each time a page needs data, the app picks a store. The manager pages load a week through <code>loadContext</code> and <code>loadSchedule</code>, and the public pages call the repository directly. You'll write that choice and the loading code.</p>
+          <p>Each time a page needs data, the app picks a store. Alvin's pages load a week through <code>loadContext</code> and <code>loadSchedule</code>, and the public pages call the repository directly. You'll write that choice and the loading code.</p>
           <div class="step">Create <code>lib/db/index.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
 import { createNeonRepository } from './neon'
@@ -570,8 +570,8 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
       <div class="section">
         <h2>Signing in</h2>
         <div class="section-content">
-          <p>You'll write the sign-in code. The manager signs in once, with the password, and the app checks it, gives the browser a random session token in a cookie, and keeps a record of that session on the server.</p>
-          <p>The session works as Part 3 describes, and it lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
+          <p>You'll write the sign-in code. Alvin signs in once, with the password, and the app checks it, gives the browser a random session token in a cookie, and keeps a record of that session on the server.</p>
+          <p>The session works as Part 3 describes, and it lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock Alvin out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
           <div class="step">Create <code>lib/auth.ts</code></div>
 <pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { cookies } from 'next/headers'
@@ -763,7 +763,7 @@ describe('repository', () =&gt; {
     </main>
     <nav class="bottom-nav">
       <a href="part7.html">&larr; Previous</a>
-      <a href="part9.html">Next: The Manager's Calendar &rarr;</a>
+      <a href="part9.html">Next: Alvin's Calendar &rarr;</a>
     </nav>
     <footer>
       Built with Next.js, the AI SDK, Neon, and Vercel. Fabulosa Books is an independent bookstore in San Francisco's Castro.

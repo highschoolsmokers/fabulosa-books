@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Part 9: The Manager's Calendar</title>
+  <title>Part 9: Alvin's Calendar</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&display=swap" rel="stylesheet">
@@ -20,7 +20,7 @@
     </nav>
     <header>
       <div class="part-label">Part 9</div>
-      <h1>The Manager's Calendar</h1>
+      <h1>Alvin's Calendar</h1>
     </header>
     <main id="main">
 
@@ -28,7 +28,7 @@
         <h2>Shared pieces</h2>
         <div class="section-content">
           <p>Several Next.js terms recur in this part, so learn them here and the pages will make sense when you read them.</p>
-          <p>The calendar draws a week as a grid. The layout sets the header and the styles. The manager actions run the server code behind each manager form, and each one checks the manager first. The public actions sign the manager in and accept staff requests.</p>
+          <p>The calendar draws a week as a grid. The layout sets the header and the styles. The actions run the server code behind each form, and each one checks Alvin first. The public actions sign Alvin in and accept staff requests.</p>
         <p>Next.js terms used below: a file that starts with <code>'use server'</code> exports functions that run on the server when a form posts to them. A function passed to a form's <code>action</code> attribute runs when the form submits. An action that ends with <code>redirect</code> sends the browser to another page, and a <code>?error=</code> query shows a message on the page it lands on. <code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy. In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]</p>
           <div class="step">Create <code>components/Calendar.tsx</code></div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
@@ -96,7 +96,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
     &lt;/div&gt;
   )
 }</code></pre>
-          <p>The grid takes an optional <code>renderCell</code> function. The manager page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.</p>
+          <p>The grid takes an optional <code>renderCell</code> function. Alvin's page uses it to draw a form in each cell. Staff pages leave it out, so they get a read-only grid.</p>
           <p>The layout wraps every page with the same header. Next.js renders it around each page, so each page only writes its own content.</p>
           <div class="step">Create <code>app/layout.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
@@ -157,8 +157,8 @@ td select { max-width: 100%; }</code></pre>
       <div class="section">
         <h2>The actions</h2>
         <div class="section-content">
-          <p>Actions are the server functions that run when a form submits. They are the only way a form changes the data, so you'll write them with their checks. Each manager action calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call <code>requireManager</code>.</p>
-          <p>The manager actions fill the week, set a shift, publish, approve requests, and edit the staff and holiday lists.</p>
+          <p>Actions are the server functions that run when a form submits. They are the only way a form changes the data, so you'll write them with their checks. Each action calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message. The login and request actions are public, so they don't call <code>requireManager</code>.</p>
+          <p>Through these actions, Alvin fills the week, sets a shift, publishes, approves requests, and edits the staff and holiday lists.</p>
           <p>The shift and publish actions check the rules before they save. A shift change is refused when it adds a violation. Publishing is refused while any shift is open or any rule is broken. A holiday isn't saved over people who are still on those shifts.</p>
           <p>The public actions are <code>login</code>, <code>logout</code>, and <code>submitRequest</code>. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.</p>
           <div class="step">Create <code>app/actions.ts</code></div>
@@ -210,7 +210,7 @@ export async function submitRequest(formData: FormData) {
   await repo.saveRequest({ id: randomUUID(), employeeId, kind, from, to, note, status: 'pending' })
   redirect('/request?sent=1')
 }</code></pre>
-          <p>The manager actions in <code>app/manager/actions.ts</code> follow the order described above. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.</p>
+          <p>The actions in <code>app/manager/actions.ts</code> follow the order described above. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.</p>
           <p><code>setShift</code> refuses only the changes that add a problem. It checks the week before the change and after it, collects the problem messages from each, and refuses the change if the after list has a message the before list lacks. A problem that was already there does not block an unrelated edit.</p>
           <div class="step">Create <code>app/manager/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'
@@ -413,8 +413,8 @@ export async function deleteHoliday(formData: FormData) {
       <div class="section">
         <h2>The public pages</h2>
         <div class="section-content">
-          <p>Staff can check the published schedule and ask for time off without a manager's help, so you'll write the public pages.</p>
-          <p>Anyone with the address can read these pages, and the request form lists every staff name. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For one day off, enter the same date twice. The manager checks each request before approving it.</p>
+          <p>Staff can check the published schedule and ask for time off without Alvin's help, so you'll write the public pages.</p>
+          <p>Anyone with the address can read these pages, and the request form lists every staff name. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For one day off, enter the same date twice. Alvin checks each request before approving it.</p>
           <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
           <div class="step">Create <code>app/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/page.tsx">import Link from 'next/link'
@@ -529,7 +529,7 @@ export default async function RequestPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>This is the manager's sign-in form. It posts the password to login and shows the wrong-password or too-many-attempts message from the URL.</p>
+          <p>This is Alvin's sign-in form. It posts the password to login and shows the wrong-password or too-many-attempts message from the URL.</p>
           <div class="step">Create <code>app/login/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/login/page.tsx">import { login } from '../actions'
 
@@ -554,11 +554,11 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         </div>
       </div>
       <div class="section">
-        <h2>The manager pages</h2>
+        <h2>Alvin's pages</h2>
         <div class="section-content">
-          <p>The manager pages are where the schedule gets made. You'll write two of them: the manager home page, which links to the rest, and the week page.</p>
-          <p>The manager home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.</p>
-          <p>The manager home page checks the manager with <code>requireManager</code> first, and it shows any error from the URL.</p>
+          <p>Alvin's pages are where the schedule gets made. You'll write two of them: Alvin's home page, which links to the rest, and the week page.</p>
+          <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open shifts, sets any shift, and publishes.</p>
+          <p>The page checks Alvin with <code>requireManager</code> first, and it shows any error from the URL.</p>
           <div class="step">Create <code>app/manager/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
@@ -696,8 +696,8 @@ export default async function WeekPage({
       <div class="section">
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
-          <p>Requests arrive all week, so the manager needs one place to decide them and to keep limits and holidays current. Each change goes through an action from the earlier section.</p>
-          <p>The requests page lets the manager approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until the manager fills them. Staff see those shifts as Open on the public page as soon as the approval save completes.</p>
+          <p>Requests arrive all week, so Alvin needs one place to decide them and to keep limits and holidays current. Each change goes through an action from the earlier section.</p>
+          <p>The requests page lets Alvin approve or reject each request. Approving time off or a sick report opens the affected shifts, and they appear as open on the week page for cover. The staff and holidays pages edit the limits, the standing rules, and the closures. Approval keeps the week's status. If the week is published, it stays published with the approved shifts open until Alvin fills them. Staff see those shifts as Open on the public page as soon as the approval save completes.</p>
           <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to <code>decideRequest</code>.</p>
           <div class="step">Create <code>app/manager/requests/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
@@ -847,7 +847,7 @@ export default async function StaffPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>This page lists the holidays for the year on either side of today, and lets the manager add or delete one. Each change posts to an action.</p>
+          <p>This page lists the holidays for the year on either side of today, and lets Alvin add or delete one. Each change posts to an action.</p>
           <div class="step">Create <code>app/manager/holidays/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/holidays/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
