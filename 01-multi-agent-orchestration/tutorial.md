@@ -663,7 +663,7 @@ Don't call `toISOString()` on a date made from local time. `toISOString()` retur
 
 Date objects have UTC methods, which are functions attached to an object and called with a dot. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers below use them. JavaScript counts months from 0, so November is month 10. In `toUTC`, `m - 1` turns the month of `2026-11-25` into that count.
 
-"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
+`storeToday` reads "today" in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
 
 **Create `lib/dates.ts`**
 
@@ -3481,7 +3481,7 @@ The model id is the string the AI Gateway uses to pick a model. The code in `lib
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'
 ```
 
-The reviewer uses `ToolLoopAgent` from the `ai` package that Part 3 installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. Each call sends the model a prompt, the text the model reads before it answers. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes.
+The reviewer uses `ToolLoopAgent`, which the AI SDK calls an agent (a model that runs in a loop until it gives an answer), from the `ai` package that Part 3 installs. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. Each call sends the model a prompt, the text the model reads before it answers. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes.
 
 **Create `lib/agents/reviewer.ts`**
 
@@ -3527,7 +3527,7 @@ The answer must match `fairnessReport`, a zod schema with the fields `findings` 
 
 ### The announcement writer
 
-You'll write the model job that drafts the announcement Alvin posts to the staff chat after a week is published. The code writes each shift line from the calendar, and the model writes the wording around those lines.
+You'll write the model job that drafts the announcement Alvin posts to the staff chat after Alvin publishes a week. The code writes each shift line from the calendar, and the model writes the wording around those lines.
 
 The writer uses `generateText`, which sends one prompt (the text the code sends to the model) and returns the text it gets back.
 
@@ -3898,11 +3898,11 @@ These gaps are the next work:
 - **Past dates.** Requests can name dates that have already passed, and approving one changes a published week at once.
 - **Optimal fills.** The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.
 - **Partial fills.** When the fill can't finish a week, Alvin places the remaining people by hand on the week page.
-- **Message matching.** The fill and `setShift` compare problems by their message text, as Part 6 explains. A second problem whose message matches one already on the week isn't seen as new, so the fill and `setShift` can let it through.
+- **Message matching.** The fill and `setShift` compare problems by their message text, as Part 6 explains. The fill and `setShift` don't see a second problem with a matching message as new, so they can let it through.
 - **Hand-set covers.** Setting a covered slot by hand clears its "covering" label. Only the fill records covers.
 - **Time-off covers.** Part 6 explains how the fill marks a cover. The fill labels only sick-call covers, so a time-off cover needs a label added.
 - **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the hard-rule check. Setting a slot to Open on a published week keeps the week published.
-- **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
+- **Rest across weeks.** The rest rule doesn't check a week's Saturday closing against the next week's Sunday opening, even when that week is published. It looks back, not forward.
 - **Review calls.** The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.
 - **Tests.** The tests cover the rules, fill, requests, the date helpers in `lib/dates.ts` (all but `storeToday`), the memory version, and the model parts. No test imports `lib/auth.ts`, `lib/db/neon.ts`, `lib/db/index.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday hours in `lib/store.ts` have only the reading check in Part 4, and the Saturday hours have no check.
 
@@ -3967,7 +3967,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `Number.isInteger(n)` checks that a number has no fraction part.
 - `Object.entries(object)` returns each key and value of an object as a pair.
 - `process.env` holds the settings the host provides, such as `DATABASE_URL`. `NODE_ENV` is one of them, and says whether the app runs in production.
-- A promise is the object that Part 8 describes; it resolves to the value the work produced. `await` can also be used at the top level of a file, outside any function, as the setup script does.
+- A promise is the object that Part 8 describes; it resolves to the value the work produced. The setup script also uses `await` at the top level of a file, outside any function.
 - `Promise.all([a, b])` starts several waiting tasks at once and continues when all of them are done.
 - `Promise<void>` is a promise that finishes without a value, for a function that saves data and returns nothing.
 - `randomUUID()`, from Node's `crypto` module (a set of built-in functions that comes with Node), makes a random id that is practically unique.

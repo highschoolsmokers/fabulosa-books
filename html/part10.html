@@ -72,7 +72,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
           <pre><code class="language-ts" data-source="lib/models.ts">// Model ids go through the Vercel AI Gateway. Both model jobs here are narrow and run on
 // every review, so they use a small model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
-          <p>The reviewer uses <code>ToolLoopAgent</code> from the <code>ai</code> package that <a href="part3.html">Part 3</a> installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. Each call sends the model a prompt, the text the model reads before it answers. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables <a href="part8.html">Part 8</a> describes.</p>
+          <p>The reviewer uses <code>ToolLoopAgent</code>, which the AI SDK calls an agent (a model that runs in a loop until it gives an answer), from the <code>ai</code> package that <a href="part3.html">Part 3</a> installs. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. Each call sends the model a prompt, the text the model reads before it answers. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables <a href="part8.html">Part 8</a> describes.</p>
 <div class="step">Create <code>lib/agents/reviewer.ts</code></div>
           <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
@@ -114,7 +114,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
       <div class="section">
         <h2>The announcement writer</h2>
         <div class="section-content">
-          <p>You'll write the model job that drafts the announcement Alvin posts to the staff chat after a week is published. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
+          <p>You'll write the model job that drafts the announcement Alvin posts to the staff chat after Alvin publishes a week. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
           <p>The writer uses <code>generateText</code>, which sends one prompt (the text the code sends to the model) and returns the text it gets back.</p>
           <p>Alvin reads the draft before posting, because the code does not compare it with the shift lines. The writer can take a note from Alvin, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
           <p>Data note: both model prompts include staff names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
@@ -426,11 +426,11 @@ git push -u origin main</code></pre></li>
             <li><strong>Past dates.</strong> Requests can name dates that have already passed, and approving one changes a published week at once.</li>
             <li><strong>Optimal fills.</strong> The fill finds a legal week when its search completes, and otherwise places what it can. It does not aim for the fairest week. The fairness review points out imbalance after the fact.</li>
             <li><strong>Partial fills.</strong> When the fill can't finish a week, Alvin places the remaining people by hand on the week page.</li>
-            <li><strong>Message matching.</strong> The fill and <code>setShift</code> compare problems by their message text, as <a href="part6.html">Part 6</a> explains. A second problem whose message matches one already on the week isn't seen as new, so the fill and <code>setShift</code> can let it through.</li>
+            <li><strong>Message matching.</strong> The fill and <code>setShift</code> compare problems by their message text, as <a href="part6.html">Part 6</a> explains. The fill and <code>setShift</code> don't see a second problem with a matching message as new, so they can let it through.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered slot by hand clears its "covering" label. Only the fill records covers.</li>
             <li><strong>Time-off covers.</strong> <a href="part6.html">Part 6</a> explains how the fill marks a cover. The fill labels only sick-call covers, so a time-off cover needs a label added.</li>
             <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the hard-rule check. Setting a slot to Open on a published week keeps the week published.</li>
-            <li><strong>Rest across weeks.</strong> Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.</li>
+            <li><strong>Rest across weeks.</strong> The rest rule doesn't check a week's Saturday closing against the next week's Sunday opening, even when that week is published. It looks back, not forward.</li>
             <li><strong>Review calls.</strong> The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.</li>
             <li><strong>Tests.</strong> The tests cover the rules, fill, requests, the date helpers in <code>lib/dates.ts</code> (all but <code>storeToday</code>), the memory version, and the model parts. No test imports <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, <code>lib/db/index.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday hours in <code>lib/store.ts</code> have only the reading check in <a href="part4.html">Part 4</a>, and the Saturday hours have no check.</li>
           </ul>
@@ -498,7 +498,7 @@ git push -u origin main</code></pre></li>
             <li><code>Number.isInteger(n)</code> checks that a number has no fraction part.</li>
             <li><code>Object.entries(object)</code> returns each key and value of an object as a pair.</li>
             <li><code>process.env</code> holds the settings the host provides, such as <code>DATABASE_URL</code>. <code>NODE_ENV</code> is one of them, and says whether the app runs in production.</li>
-            <li>A promise is the object that <a href="part8.html">Part 8</a> describes; it resolves to the value the work produced. <code>await</code> can also be used at the top level of a file, outside any function, as the setup script does.</li>
+            <li>A promise is the object that <a href="part8.html">Part 8</a> describes; it resolves to the value the work produced. The setup script also uses <code>await</code> at the top level of a file, outside any function.</li>
             <li><code>Promise.all([a, b])</code> starts several waiting tasks at once and continues when all of them are done.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
             <li><code>randomUUID()</code>, from Node's <code>crypto</code> module (a set of built-in functions that comes with Node), makes a random id that is practically unique.</li>
