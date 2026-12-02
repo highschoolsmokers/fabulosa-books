@@ -6,7 +6,7 @@
 
 ## Contents
 
-- **Part 1: A Calendar on the Wall.** The store, what you'll build, its hours and staff, and what you need.
+- **Part 1: A Cat Calendar on the Wall.** The store, what you'll build, its hours and staff, and what you need.
 - **Part 2: Designing the Scheduler.** Rules in code, judgment to the model, dates instead of weekdays, and why the app has no chat.
 - **Part 3: Setting Up.** The Next.js 16 and AI SDK 7 project, Alvin's password, and optional Vercel, AI Gateway, and Neon setup.
 - **Part 4: Dates, Hours, and Holidays.** The shared types, dates, store hours, holidays, and the slots in a week.
@@ -19,7 +19,7 @@
 
 ---
 
-## Part 1: A Calendar on the Wall
+## Part 1: A Cat Calendar on the Wall
 
 ### Who this is for
 
@@ -45,9 +45,9 @@ A member of the store's staff built the scheduler for the store. The tutorial wa
 
 The staff are the real crew, by first name. Their availability in the examples is made up; the store's hours and its scheduling problem are real.
 
-### A calendar on the wall
+### A cat calendar on the wall
 
-You'll see what the app replaces. Every week, Alvin wrote names on the wall calendar by hand. To see a shift, staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
+You'll see what the app replaces. Every week, Alvin wrote names on the wall calendar, a cat calendar, by hand. To see a shift, staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
 
 Writing the names in was the easy part. A paper calendar can't track limits, holidays, time off, and sick calls together, so Alvin had to keep in mind everything it could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.
 
