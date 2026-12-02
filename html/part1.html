@@ -72,10 +72,10 @@
           <p>The stack:</p>
           <ul>
             <li><strong>Next.js 16</strong>, the framework described in the section "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.</li>
-            <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs.</li>
+            <li><strong>AI SDK 7</strong>, a software development kit (ready-made code for a service) that calls AI models, for the two model jobs.</li>
             <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as <a href="part3.html">Part 3</a> describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.</li>
-            <li><strong>Vitest</strong>, a test runner, for the tests of the dates, the rules, the fill, the requests, the memory version of storage, and the two model jobs.</li>
+            <li><strong>Vitest</strong>, a test runner (a program that runs the short checks, called tests, which confirm the code works), for the tests of the dates, the rules, the fill, the requests, the memory version of storage, and the two model jobs.</li>
           </ul>
           <p>Each code block that names a source file matches the finished app. Commands you type into a terminal (the window where you run programs) and sample output are written by hand, so the text your terminal shows may differ slightly.</p>
                 <p>The code uses some syntax beyond plain JavaScript. The section "Appendix: The syntax" at the end of <a href="part10.html">Part 10</a> defines each symbol.</p>

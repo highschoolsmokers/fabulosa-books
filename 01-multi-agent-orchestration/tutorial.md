@@ -78,10 +78,10 @@ A model helps in two places. It reviews a week for fairness, and it drafts the a
 The stack:
 
 - **Next.js 16**, the framework described in the section "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.
-- **AI SDK 7**, a library for calling AI models, for the two model jobs.
+- **AI SDK 7**, a software development kit (ready-made code for a service) that calls AI models, for the two model jobs.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
-- **Vitest**, a test runner, for the tests of the dates, the rules, the fill, the requests, the memory version of storage, and the two model jobs.
+- **Vitest**, a test runner (a program that runs the short checks, called tests, which confirm the code works), for the tests of the dates, the rules, the fill, the requests, the memory version of storage, and the two model jobs.
 
 Each code block that names a source file matches the finished app. Commands you type into a terminal (the window where you run programs) and sample output are written by hand, so the text your terminal shows may differ slightly.
 
@@ -381,7 +381,7 @@ Alvin signs in with this one password, and Part 8 explains how the sign-in works
 
 **Create `.env.local`**
 
-Create `.env.local` in the project folder, and add this line with a password you choose. Use only letters, numbers, and dashes, like the example. Next.js treats `#` as the start of a comment and `$` as the start of a variable name, so a password with either one is cut short without a warning.
+Create `.env.local` in the project folder, and add this line with a password you choose. Use only letters, numbers, and dashes, like the example. Next.js treats `#` as the start of a comment and `$` as the start of a variable name, so a password with either one loses part of its value without a warning.
 
 ```plaintext
 MANAGER_PASSWORD=choose-a-long-password
@@ -1735,7 +1735,7 @@ The functions fall into groups. Staff, standing rules, holidays, time off and si
 
 Three of them carry the main work, and each touches two tables. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction, as Part 2 describes. [ASSUMPTION: from the Neon serverless driver documentation at the time of writing.] `listSchedules` runs one SQL query for the list of weeks in a date range, then two SQL queries for each week through `getSchedule`.
 
-Several details recur across the functions. The driver sends each value written inside a `sql` template, such as `${tokenHash}`, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. A tagged template is a function name written directly before backticks, as in `sql`SELECT ...``. The function receives the text and each value separately. The `neon()` function from the driver returns this `sql` function. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]
+Several details recur across the functions. The driver sends each value written inside a `sql` template, such as `${tokenHash}`, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. A tagged template is a function name written directly before backticks, as in `` sql`SELECT ...` ``. The function receives the text and each value separately. The `neon()` function from the driver returns this `sql` function. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]
 
 `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so `${weekStart}::date + 7` is the date one week after the week starts.
 
@@ -2156,7 +2156,7 @@ The cookie options in the code are: `httpOnly` keeps page scripts from reading t
 
 The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash with the SHA-256 function (named `'sha256'` in the code), and `.digest()` returns it as a `Buffer`, Node's type for raw bytes. The code turns that into hex text (base-16 digits) with `.toString('hex')`. `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
 
-A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until fewer than ten failures fall within the last fifteen minutes: a guesser can't keep trying, but a guesser can also lock Alvin out for up to fifteen minutes.
+A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until fewer than ten failures fall within the last fifteen minutes. That limits a guesser to ten tries in each fifteen-minute window, and a guesser who keeps going can keep Alvin locked out for as long as they like.
 
 **Create `lib/auth.ts`**
 
@@ -3964,7 +3964,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `String(value)` turns a value into text, and `Number(text)` turns text into a number.
 - `switch` picks one `case` by value. Each case ends with `break` or `return`, so the code stops there. A case can wrap its body in braces, as `case 'closing': {` does in `lib/store.ts`, so the names it declares with `const` stay inside it.
 - A template literal is text in backticks. `${x}` inside it puts the value of `x` into the text.
-- A tagged template is a function name written directly before backticks, as in `sql`SELECT ...``. The function receives the text and each `${value}` separately.
+- A tagged template is a function name written directly before backticks, as in `` sql`SELECT ...` ``. The function receives the text and each `${value}` separately.
 - A ternary, `a ? b : c`, picks `b` when `a` is true and `c` otherwise.
 - `text.replace(pattern, new)` replaces the parts of text that match a pattern.
 - `text.split(',')` cuts text into a list at each separator.
