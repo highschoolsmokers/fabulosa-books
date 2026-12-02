@@ -27,7 +27,7 @@
       <div class="section">
         <h2>The store</h2>
         <div class="section-content">
-          <p>Background comes first. It describes the store the app is for, and why its scheduling problem is worth solving. You don't need the history to write any code, so read it for context and move on when you're ready.</p>
+          <p>You don't need the history to write any code, so read it for context and move on when you're ready.</p>
           <img class="photo" src="images/fabulosa-storefront.jpg" alt="Fabulosa Books storefront in the Castro">
           <p>Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historical space a block away from the storefront of Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still sports obelisk-shaped door handles to this day.</p>
           <p>A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.</p>
@@ -41,16 +41,14 @@
       <div class="section">
         <h2>A cat calendar on the wall</h2>
         <div class="section-content">
-          <p>The problem the app replaces is the calendar on the wall. The store used a paper calendar, and the person who wrote it had to remember the limits, holidays, time off and sick days that the paper couldn't show. The app's job is to hold all of that in one place, so the schedule can build itself from the rules.</p>
-          <p>The schedule was a cat calendar. Every week, Alvin wrote names by hand and, to see a shift, the staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.</p>
+                    <p>The schedule was a cat calendar. Every week, Alvin wrote names by hand and, to see a shift, the staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place. A paper calendar can't track limits, holidays, time off, and sick days together, and the app can.</p>
           <p>Writing the names in was the easy part. Alvin also had to keep in mind everything the calendar could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.</p>
         </div>
       </div>
       <div class="section">
         <h2>What you'll build</h2>
         <div class="section-content">
-          <p>The finished app is described here, so you know the goal before you write any code. The app has a weekly calendar for the manager, a fill that places staff, requests for time off and sick days, public pages for staff, and two model calls, which Part 10 covers. Parts 4 to 10 build these pieces.</p>
-          <p>You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days.</p>
+          <p>Here is the finished app, so you know the goal before you write any code. You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days. Parts 4 to 10 build it piece by piece, including the two model calls in Part 10.</p>
           <p>Staff send requests for time off and sick days. A sick report is the request; a sick call is the absence that the manager records when approving the report. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. A cover is the person who takes a shift while someone is out. The fill records each sick-day cover against the person it replaces. Setting a covered shift by hand clears that label.</p>
           <p>Publishing a week needs every shift to have one person and no rule broken. Staff see the published week on a read-only page.</p>
           <p>A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and the manager copies any draft to staff by hand.</p>
@@ -68,7 +66,7 @@
       <div class="section">
         <h2>Hours and shifts</h2>
         <div class="section-content">
-          <p>Every schedule starts from the store's hours, so this section sets them out first. Each day has three six-hour shifts, and the app creates one slot for each shift on each date. That makes 21 slots a week. You'll use this table as the reference for Parts 4 and 5.</p>
+          <p>Every schedule starts from the store's hours, which this table sets out. Each day has three six-hour shifts, so a week has 21 slots. Use the table as your reference for Parts 4 and 5.</p>
           <p>The store is open 10am&ndash;8pm Sunday through Thursday, 10am&ndash;9pm Friday, and 10am&ndash;10pm Saturday. Closing ends when the store closes.</p>
           <div class="table-wrap">
           <table>
@@ -88,7 +86,7 @@
       <div class="section">
         <h2>The staff</h2>
         <div class="section-content">
-          <p>Meet the people the schedule is for. Each person has a weekly limit, may or may not hold keys, and may have days they can't work. The app checks each of these when it fills a week, so you need to know them before you read the rules.</p>
+          <p>Each person has a weekly limit, may or may not hold keys, and may have days they can't work. The app checks all three when it fills a week, so learn them before you read the rules.</p>
           <p>Six regular staff and two on-call staff. An on-call person is marked that way in the data, and the rules treat both kinds the same.</p>
           <div class="table-wrap">
           <table>
@@ -112,7 +110,7 @@
       <div class="section">
         <h2>What you need</h2>
         <div class="section-content">
-          <p>This tutorial is for people who have never built an app but know Next.js. The local run needs only Node.js and a password line in a settings file. Each item below says when you need it. Check this list now, so you don't stop partway through.</p>
+          <p>This tutorial is for people who have never built an app but know Next.js. To run the app on your own computer, you need only Node.js and a password line in a settings file. Check the list below before you start, so you don't stop partway through.</p>
           <ul>
             <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later.</li>
             <li>A code editor, such as VS Code.</li>

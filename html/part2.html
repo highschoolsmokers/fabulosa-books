@@ -27,15 +27,14 @@
       <div class="section">
         <h2>Two kinds of work</h2>
         <div class="section-content">
-          <p>Before any code, this section explains how the app splits its work. Some decisions follow fixed rules, and code can check them every time. Other decisions need judgment, and a model can help with those. Getting this split right is the main design choice in the tutorial, because it decides what the model is allowed to change.</p>
-          <p>Building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether one person keeps getting the late closings.</p>
+                    <p>Building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every shift needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether one person keeps getting the late closings. The line between the two matters most, because it decides what the model is allowed to change.</p>
           <p>This app puts the first kind in code. Code gives the same answer every time, so a test can pin it down. The judgment goes to a model, which reads numbers and writes words. The model never decides who works a shift.</p>
         </div>
       </div>
       <div class="section">
         <h2>What each piece does</h2>
         <div class="section-content">
-          <p>Each part of the app has one job, named here. The rules check a schedule, the fill places people, the actions change data, the pages show it, and the model only reviews and writes. Knowing each job makes the code in the later parts easier to follow. </p>
+          <p>Each part of the app has one job, and the list below names them. Keep these jobs in mind as you read the later parts. </p>
           <ul>
             <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and a single-shift edit refuses any change that adds a problem with a new message (Part 6 explains what counts as new). Other edits, such as a staff limit or a standing day, save without that check.</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
@@ -55,14 +54,13 @@
       <div class="section">
         <h2>Changes after a week is published</h2>
         <div class="section-content">
-          <p>Sometimes a week that staff can already see has to change, for example after a sick call. This section explains what the app allows in that case and why. The approval action that makes these changes is in Part 9.</p>
-          <p>A published week can change. An approved sick day or time off removes the affected shifts and opens them. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. Each save reaches the public page once it completes. An approval makes several saves, which Part 7 explains.</p>
+                    <p>Sometimes a week that staff can already see has to change, such as after a sick call. An approved sick day or time off removes the affected shifts and opens them. The action that makes the change is in Part 9. The manager covers each open shift. For a sick day, the cover is recorded against the person who was out. Approved time off opens its shifts without a recorded cover. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. Each save reaches the public page once it completes. An approval makes several saves, which Part 7 explains.</p>
         </div>
       </div>
       <div class="section">
         <h2>No chat</h2>
         <div class="section-content">
-          <p>The manager works in a calendar, not a chat. Here is why. A calendar shows the whole week at once, and every change is a visible, checked edit.</p>
+          <p>The manager works in a calendar, not a chat. A calendar shows the whole week at once, and every change is a visible, checked edit.</p>
           <p>The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page the manager opens.</p>
         </div>
       </div>

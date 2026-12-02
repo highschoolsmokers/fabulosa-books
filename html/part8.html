@@ -27,7 +27,7 @@
       <div class="section">
         <h2>One interface, two stores</h2>
         <div class="section-content">
-          <p>The app needs to keep data between visits, and it also needs to run without a database while you learn. This section defines one interface that two stores can implement: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. Repository is the interface for storage. A Map is a built-in table that pairs keys with values.</p>
+          <p>The app needs to keep data between visits, and it also needs to run without a database while you learn. You'll define one interface that two stores can share: a memory store for development and a Neon store for the live app. The rest of the app uses the interface and doesn't care which store it has. An interface is a list of function names and their types, with no code inside. Repository is the interface for storage. A Map is a built-in table that pairs keys with values.</p>
           <p>The app reaches storage only through that interface. Each method returns a Promise, a value that arrives later, so the code uses <code>await</code>. Two versions implement it. The memory version keeps the data in memory, in Maps and arrays, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.</p>
           <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>. The pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until <code>DATABASE_URL</code> is set.</p>
           <div class="step">Create <code>lib/db/repository.ts</code></div>
@@ -514,7 +514,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
       <div class="section">
         <h2>Choose the store and load a week</h2>
         <div class="section-content">
-          <p>The app picks its store each time a page needs one. The manager pages load a week through <code>loadContext</code> and <code>loadSchedule</code>, and the public pages call the repository directly. This section writes that choice and the loading code, so you can see how a page gets its data.</p>
+          <p>Each time a page needs data, the app picks a store. The manager pages load a week through <code>loadContext</code> and <code>loadSchedule</code>, and the public pages call the repository directly. You'll write that choice and the loading code.</p>
           <div class="step">Create <code>lib/db/index.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/index.ts">import { HOLIDAYS, STAFF, STANDING } from '../seed'
 import { createNeonRepository } from './neon'
@@ -570,7 +570,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
       <div class="section">
         <h2>Signing in</h2>
         <div class="section-content">
-          <p>The manager signs in once with the password. This section writes the sign-in code. The app checks the password, gives the browser a random session token in a cookie, and keeps a record of that session on the server. The section also covers sign-out and a limit on wrong guesses.</p>
+          <p>You'll write the sign-in code. The manager signs in once, with the password, and the app checks it, gives the browser a random session token in a cookie, and keeps a record of that session on the server.</p>
           <p>The session works as Part 3 describes, and it lasts twelve hours. Every manager page and manager action checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock the manager out for fifteen minutes. If <code>MANAGER_PASSWORD</code> is not set, nobody can sign in.</p>
           <div class="step">Create <code>lib/auth.ts</code></div>
 <pre><code class="language-ts" data-source="lib/auth.ts">import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
@@ -634,7 +634,7 @@ export async function requireManager(): Promise&lt;void&gt; {
       <div class="section">
         <h2>Optional: create the tables in Neon</h2>
         <div class="section-content">
-          <p>This section is optional for local work and required before you deploy. It creates the database tables and loads the example data. Run it once against a new, empty database.</p>
+          <p>You can skip this for local work, but you need it before you deploy. It creates the database tables and loads the example data. Run it once against a new, empty database.</p>
           <div class="step">Create <code>scripts/setup-db.ts</code></div>
 <pre><code class="language-ts" data-source="scripts/setup-db.ts">// Create the tables and load the starting staff, standing rules, and holidays.
 // Run with: npm run db:setup  (reads DATABASE_URL from .env.local)
@@ -680,7 +680,7 @@ await sql.transaction([
 ])
 
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)</code></pre>
-          <p>Run the setup against the database you created in Part 3. Skip this section if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds back any missing staff or holiday row. On that run the count reads <code>Standing rules: kept</code>, because standing rules load only into an empty table.</p>
+          <p>Run the setup against the database you created in Part 3. Skip this if you use the memory store. It creates the tables, then loads the starting staff, standing rules, and holidays. These are the example staff, limits, rules, and 2026 holidays from Part 5. Part 10 loads the same data into production. Running it again adds back any missing staff or holiday row. On that run the count reads <code>Standing rules: kept</code>, because standing rules load only into an empty table.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
           <p>The output ends with the counts it loaded:</p>
 <pre><code class="language-plaintext">Staff: 8. Standing rules: 6. Holidays: 3.</code></pre>

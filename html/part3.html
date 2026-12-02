@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Check the prerequisites</h2>
         <div class="section-content">
-          <p>Before you install anything, this section confirms your computer is ready. The app needs the Node.js version listed in Part 1, which runs the JavaScript and TypeScript code outside the browser. Checking the version now saves a confusing error later.</p>
+          <p>Before you install anything, check that your computer is ready. A wrong Node.js version now saves a confusing error later.</p>
           <p>To check your version, run <code>node --version</code>. If the version doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. This tutorial uses VS Code, but any editor works.</p>
           <p>The optional section near the end sets up the Vercel and Neon accounts that Part 1 lists as optional.</p>
           <div class="step">Check the Node version</div>
@@ -38,7 +38,7 @@
       <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <p>You'll create the project folder and write the list of packages the app uses. A package is a library someone else wrote, such as Next.js. npm records each package in <code>package.json</code>, with a version range, as it installs it. The versions named later in this part show what the tutorial was tested with.</p>
+          <p>You'll create the project folder and install the libraries the app uses. A library is code someone else wrote, such as Next.js. npm records each one in <code>package.json</code> as it installs it. The versions named later in this part show what the tutorial was tested with.</p>
           <p>You'll create folders and files as the tutorial shows. Run each command as it appears, and let your editor create any folder a file path needs. Make a file in your editor at the path named in its heading, such as <code>lib/rules.ts</code>, then paste in the code.</p>
           <div class="step">Create the project folder</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler
@@ -95,7 +95,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
       <div class="section">
         <h2>Configure TypeScript, Next.js, and Vitest</h2>
         <div class="section-content">
-          <p>You'll write the configuration files. TypeScript checks the types in your code, Next.js needs settings for the app, and Vitest runs the tests. These files tell each tool how to read the project, and you won't need to change them later. In tsconfig.json, <code>moduleResolution</code> tells TypeScript how to find imported files, <code>isolatedModules</code> requires each file to stand alone, and <code>paths</code> maps the <code>@/</code> prefix to the project root.</p>
+          <p>You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't need to change them later. In tsconfig.json, <code>moduleResolution</code> tells TypeScript how to find imported files, <code>isolatedModules</code> requires each file to stand alone, and <code>paths</code> maps the <code>@/</code> prefix to the project root.</p>
           <div class="step">Create tsconfig.json</div>
 <pre><code class="language-json" data-source="tsconfig.json">{
   "compilerOptions": {
@@ -171,7 +171,7 @@ next-env.d.ts
       <div class="section">
         <h2>Set the manager password</h2>
         <div class="section-content">
-          <p>The manager's password goes in a local settings file, which git doesn't commit. An environment variable is a named setting, such as <code>MANAGER_PASSWORD</code>, that the program reads when it starts. Next.js reads them from <code>.env.local</code>. Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
+          <p>The manager's password goes in a local settings file, which Git never commits. Next.js reads it from <code>.env.local</code> as an environment variable: a named setting, such as <code>MANAGER_PASSWORD</code>, that a program reads when it starts. Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
           <p>The manager signs in with one password. A correct password starts a session. The browser keeps a random token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it. Parts 8 and 9 need the password, so set it now.</p>
           <div class="step">Create <code>.env.local</code></div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
@@ -182,8 +182,8 @@ next-env.d.ts
       <div class="section">
         <h2>Optional: Vercel, the AI Gateway, and Neon</h2>
         <div class="section-content">
-          <p>This section is optional. It connects the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart. Skip it to run the calendar with data kept in memory and no model calls.</p>
-          <p>The app calls models through the Vercel AI Gateway. It needs a token from Vercel, and it doesn't need a provider key in your code. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
+          <p>This is optional. Skip it to run the calendar with data kept in memory and no model calls. Otherwise it connects the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart.</p>
+          <p>The gateway needs a token from Vercel, and the app doesn't need a provider key in your code. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
           <div class="step">Install the Vercel CLI</div>
 <pre><code class="language-bash">npm install -g vercel</code></pre>
           <div class="step">Link the folder to a Vercel project</div>
