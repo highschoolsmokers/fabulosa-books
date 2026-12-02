@@ -114,7 +114,7 @@ export interface Request {
         <h2>Store hours</h2>
         <div class="section-content">
           <p>You'll write the store hours in code. They set each shift's times, which the calendar and the announcement that <a href="part10.html">Part 10</a> drafts show. The opening and mid starts are the same every day, and only the closing shift's times change by day.</p>
-          <p>The file <code>lib/store.ts</code> holds the store's hours. Here "store" means the bookstore, not the storage layer that <a href="part8.html">Part 8</a> builds.</p>
+          <p>The file <code>lib/store.ts</code> holds the store's hours. Here "store" means the bookstore, not the storage layer that <a href="part8.html">Part 8</a> builds. Part 8 calls that layer the repository, and one error message there still says "in-memory store"; in that message, store means the storage layer.</p>
 <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 

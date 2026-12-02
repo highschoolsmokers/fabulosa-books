@@ -94,7 +94,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
           <div class="step">Reinstall from package.json</div>
           <p>Run <code>npm install</code> in the project folder.</p>
           <p>Checkpoint: <code>npm install</code> finishes without errors, and <code>package.json</code> is valid JSON.</p>
-          <p>This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7, and on no other Node.js version. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run <code>npm ls ai next vitest</code>, which lists the installed versions, and compare them with these.</p>
+          <p>This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7, and on no other Node.js version. Other Node.js versions that package.json allows are expected to work, but they were not tested. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run <code>npm ls ai next vitest</code>, which lists the installed versions, and compare them with these.</p>
         </div>
       </div>
       <div class="section">
@@ -201,7 +201,7 @@ next-env.d.ts
 <pre><code class="language-bash">vercel link</code></pre>
           <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]</p>
           <div class="step">Add a card to the AI Gateway</div>
-          <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 (the server refused the request) and the error type <code>customer_verification_required</code>. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.]</p>
+          <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 (HTTP is the protocol that browsers and servers use; 403 means the server refused the request) and the error type <code>customer_verification_required</code>. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.]</p>
           <p>Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.</p>
           <ol>
             <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page.</li>

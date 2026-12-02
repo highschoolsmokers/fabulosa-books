@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as <a href="part4.html">Part 4</a> defines it, names what an object must have. Here that means functions with their types and no code. <code>Repository</code> is the interface for storage. It is not the Git repository that <a href="part10.html">Part 10</a> uses.</p>
           <p>The app reaches storage only through that interface. Each method returns a Promise, an object that holds a result the code gets later, so the code uses <code>await</code> to wait for it. The memory version keeps the data in Maps (built-in objects that store key-value pairs) and lists, seeded from <a href="part5.html">Part 5</a>, and resets when the server restarts. The Neon version stores the data in Postgres.</p>
-          <p>The pages and actions call <code>getRepository</code> and never check which version they get. Tests use the memory version, so they never touch a database.</p>
+          <p>The pages and actions call <code>getRepository</code> and never check which version they get. Tests use the memory version, so they never touch a database. The interface also stores sign-in sessions. A session is the period after a sign-in during which the server remembers that Alvin is signed in. The server keeps only a hash (a fixed-length fingerprint of a value) of each session token.</p>
           <div class="step">Create <code>lib/db/repository.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
@@ -182,7 +182,7 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
           <p><code>ON CONFLICT DO UPDATE</code> inserts a row, or updates it when a row with the same key already exists, which is how saves work. <code>addSickCall</code> uses <code>ON CONFLICT DO NOTHING</code>, so it skips a duplicate. <code>::text</code>, <code>::date</code>, <code>::float8</code> and <code>::int</code> are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so <code>${weekStart}::date + 7</code> is the date one week after the week starts.</p>
           <p><code>COALESCE</code> returns the first value that is not null (null means no value). The standing-rule key uses it to turn a missing shift list into <code>'all'</code>, which means the whole day.</p>
           <p>This part's SQL uses the keywords in the section "Appendix: SQL keywords" at the end of <a href="part10.html">Part 10</a>.</p>
-          <p>Most other functions send one SQL statement through the driver and touch a single table. <code>createSession</code> sends two statements: one clears expired sessions (a session is the period after a sign-in, during which the server remembers that Alvin is signed in), and one inserts the new one.</p>
+          <p>Most other functions send one SQL statement through the driver and touch a single table. <code>createSession</code> sends two statements: one clears expired sessions, and one inserts the new one.</p>
           <div class="step">Create <code>lib/db/neon.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'

@@ -273,7 +273,7 @@ Run `npm install` in the project folder.
 
 Checkpoint: `npm install` finishes without errors, and `package.json` is valid JSON.
 
-This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7, and on no other Node.js version. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run `npm ls ai next vitest`, which lists the installed versions, and compare them with these.
+This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7, and on no other Node.js version. Other Node.js versions that package.json allows are expected to work, but they were not tested. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run `npm ls ai next vitest`, which lists the installed versions, and compare them with these.
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -421,7 +421,7 @@ vercel link
 
 **Add a card to the AI Gateway**
 
-Add a card before you call a model. Without one, model calls fail with HTTP 403 (the server refused the request) and the error type `customer_verification_required`. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.]
+Add a card before you call a model. Without one, model calls fail with HTTP 403 (HTTP is the protocol that browsers and servers use; 403 means the server refused the request) and the error type `customer_verification_required`. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.]
 
 Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.
 
@@ -590,7 +590,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 You'll write the store hours in code. They set each shift's times, which the calendar and the announcement that Part 10 drafts show. The opening and mid starts are the same every day, and only the closing shift's times change by day.
 
-The file `lib/store.ts` holds the store's hours. Here "store" means the bookstore, not the storage layer that Part 8 builds.
+The file `lib/store.ts` holds the store's hours. Here "store" means the bookstore, not the storage layer that Part 8 builds. Part 8 calls that layer the repository, and one error message there still says "in-memory store"; in that message, store means the storage layer.
 
 **Create `lib/store.ts`**
 
@@ -1516,7 +1516,7 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
 
 You'll test approval, which can change a week that staff can already see.
 
-The tests check that approved time off (one test name says leave) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that the change removes exactly one assignment.
+The tests check that approved time off (the code calls a span of time off a leave, as one test name shows) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that the change removes exactly one assignment.
 
 **Create `tests/requests.test.ts`**
 
@@ -1584,7 +1584,7 @@ You'll define one storage interface with two versions: a memory version for deve
 
 The app reaches storage only through that interface. Each method returns a Promise, an object that holds a result the code gets later, so the code uses `await` to wait for it. The memory version keeps the data in Maps (built-in objects that store key-value pairs) and lists, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
 
-The pages and actions call `getRepository` and never check which version they get. Tests use the memory version, so they never touch a database.
+The pages and actions call `getRepository` and never check which version they get. Tests use the memory version, so they never touch a database. The interface also stores sign-in sessions. A session is the period after a sign-in during which the server remembers that Alvin is signed in. The server keeps only a hash (a fixed-length fingerprint of a value) of each session token.
 
 **Create `lib/db/repository.ts`**
 
@@ -1747,7 +1747,7 @@ Several details recur across the functions. The driver sends each value written 
 
 This part's SQL uses the keywords in the section "Appendix: SQL keywords" at the end of Part 10.
 
-Most other functions send one SQL statement through the driver and touch a single table. `createSession` sends two statements: one clears expired sessions (a session is the period after a sign-in, during which the server remembers that Alvin is signed in), and one inserts the new one.
+Most other functions send one SQL statement through the driver and touch a single table. `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
 
 **Create `lib/db/neon.ts`**
 
@@ -2383,7 +2383,7 @@ Checkpoint: the summary includes `Test Files  5 passed (5)` and `Tests  39 passe
 
 ### Shared pieces
 
-You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. These attributes appear in the code:
+You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`. These attributes appear in the code:
 
 - `scope` names the header a table cell belongs to.
 - `defaultValue` and `defaultChecked` set the starting value of an input.
@@ -2822,7 +2822,7 @@ You'll write the public pages, where staff check the published schedule and send
 
 Anyone with the address can read these pages, and the request form lists every staff name. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and Part 10 lists this first. For one day off, enter the same date twice. Alvin checks each request before approving it.
 
-The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.
+The home page lists the published weeks whose start date is within 28 days of today. It reads the saved schedules and renders on each web request, so a new publish appears at once.
 
 **Create `app/page.tsx`**
 
@@ -3403,7 +3403,7 @@ In the browser, open `http://localhost:3000/login` and sign in with the password
 
 1. At `http://localhost:3000/manager/requests`, approve the request. The week page then shows `Approved. 1 shift(s) are open for cover.`
 2. On the week page, choose **Fill** again. The fill marks the cover as "covering" the person who was out.
-3. Choose **Publish**. The week appears on the home page while it is within 28 days of today. If it doesn't, open `http://localhost:3000/published/2026-11-22` directly.
+3. Choose **Publish**. The week appears on the home page while its start date is within 28 days of today. If it doesn't, open `http://localhost:3000/published/2026-11-22` directly.
 
 Checkpoint: the week page shows no open slots and the week is published.
 
@@ -3815,7 +3815,7 @@ Before you start, you need a GitHub account, the optional Vercel and Neon steps 
 
 A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.
 
-Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the commit, either add the line `AGENTS.md` to `.gitignore`, or set `agentRules: false` in `next.config.ts`. With that setting, Next removes the block it added the next time the dev server starts, and deletes the file if the block is all the file holds. So run `npm run dev` once and stop it, or delete `AGENTS.md` by hand, before you run `git add .`. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit.
+Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the commit, either add the line `AGENTS.md` to `.gitignore`, or set `agentRules: false` in `next.config.ts`. Next.js keeps its notes between two marker lines, which make up a block, and may add that block to an AGENTS.md you already have. If you chose the setting, Next removes the block the next time the dev server starts, and deletes the file if the block is all it holds. In that case, run `npm run dev` once and stop it, or delete `AGENTS.md` by hand, before you run `git add .`. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit.
 
 1. Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.
 2. Set your Git name and email once, if you have not already, with your own values. The `--global` flag saves each setting for your user account, so every repository you create uses it:
