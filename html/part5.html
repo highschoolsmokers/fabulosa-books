@@ -300,7 +300,7 @@ export const ctx: RuleContext = {
   holidays: [],
   previousClosings: [],
 }</code></pre>
-          <p>This file adds three matchers. <code>.toMatchObject(x)</code> checks that an object has the fields of <code>x</code>. <code>.toContain(x)</code> checks that a list or text includes <code>x</code>. Putting <code>.not</code> before a matcher reverses it, so <code>.not.toContain(x)</code> checks that the list or text does not include <code>x</code>.</p>
+          <p>The next file, <code>tests/rules.test.ts</code>, adds three matchers. <code>.toMatchObject(x)</code> checks that an object has the fields of <code>x</code>. <code>.toContain(x)</code> checks that a list or text includes <code>x</code>. Putting <code>.not</code> before a matcher reverses it, so <code>.not.toContain(x)</code> checks that the list or text does not include <code>x</code>.</p>
           <div class="step">Create <code>tests/rules.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/rules.test.ts">import { describe, expect, it } from 'vitest'
 import { validateSchedule, type RuleContext, type Violation } from '@/lib/rules'

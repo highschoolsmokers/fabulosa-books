@@ -116,8 +116,8 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
         <div class="section-content">
           <p>You'll write the model job that drafts the note Alvin posts to the staff chat after a week is published. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
           <p>The writer uses <code>generateText</code>, which sends one prompt and returns the text it gets back. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
-          <p>Nothing checks the draft against the shift lines, so Alvin reads it before posting. The writer can take a note from Alvin, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
-          <p>Data note: the prompt includes staff first names and shift details, so that data goes to the model provider through the gateway. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] Check the provider's terms before you use real staff data.</p>
+          <p>Alvin reads the draft before posting, because the code does not compare it with the shift lines. The writer can take a note from Alvin, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
+          <p>Data note: both model prompts include staff names and shift details, so that data goes to the model provider through the gateway. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] Check the provider's terms before you use real staff data.</p>
           <div class="step">Create <code>lib/agents/announcement.ts</code></div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'
@@ -271,7 +271,7 @@ describe('draftAnnouncement', () =&gt; {
         <h2>Reviewing the week</h2>
         <div class="section-content">
           <p>You'll write the review page, where Alvin sees the fairness review and the draft note for one week.</p>
-          <p>The review page runs both model jobs each time it opens, so each view takes a few seconds and calls the model twice. The page sends nothing and saves nothing; Alvin copies the draft into the staff chat. It counts only published weeks as history. If a model call fails, the page shows a message. That catch covers only the two model calls, so a database error shows the error page instead.</p>
+          <p>The review page runs both model jobs each time it opens, so each view takes a few seconds and calls the model twice. The page sends nothing and saves nothing; Alvin copies the draft into the staff chat. If a model call fails, the page shows a message. That catch covers only the two model calls, so a database error shows the error page instead.</p>
           <div class="step">Create <code>app/manager/week/[weekStart]/review/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/review/page.tsx">import { notFound } from 'next/navigation'
 import { draftAnnouncement } from '@/lib/agents/announcement'

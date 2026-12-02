@@ -116,7 +116,7 @@ export interface Request {
   note?: string
   status: 'pending' | 'approved' | 'rejected'
 }</code></pre>
-          <p>A <strong>slot</strong> is one shift on one date. An <strong>assignment</strong> is a slot with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and Alvin approves or rejects it.</p>
+          <p>An <strong>assignment</strong> is a <strong>slot</strong>, as Part 1 defines it, with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and Alvin approves or rejects it.</p>
           <p>The code says <em>employee</em>. The prose says <em>staff</em>. Each person has a short id such as <code>"alvin"</code>, and the schedule refers to people by that id.</p>
         </div>
       </div>
@@ -124,7 +124,7 @@ export interface Request {
         <h2>Store hours</h2>
         <div class="section-content">
           <p>You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests in Test the dates and slots check the week's dates and slot counts, not the hours.</p>
-          <p>The file <code>lib/store.ts</code> holds the store's hours. Here "store" means the bookstore, not the data store that Part 8 builds.</p>
+          <p>The file <code>lib/store.ts</code> holds the store's hours. Here "store" means the bookstore, not the storage layer that Part 8 builds.</p>
           <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 

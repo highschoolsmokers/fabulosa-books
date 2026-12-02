@@ -29,10 +29,10 @@
         <div class="section-content">
           <p>Before you install anything, check that your computer is ready. Catching a wrong Node.js version now saves a confusing error later.</p>
           <p>Check your version with <code>node --version</code>. If it doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.</p>
-          <p>The optional Vercel, the AI Gateway, and Neon steps set up the accounts that Part 1 lists.</p>
+          <p>The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that Part 1 lists.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
-          <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later.</p>
+          <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later. The tutorial was checked only with v26.13.1.</p>
         </div>
       </div>
       <div class="section">
@@ -88,8 +88,8 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
 }</code></pre>
           <p><code>"type": "module"</code> makes the TypeScript files in <code>scripts/</code> ES modules, which use <code>import</code> and <code>export</code>. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]</p>
           <p>Each entry in the <code>scripts</code> block names a command. <code>npm run dev</code> runs the <code>dev</code> entry, which starts the app, and <code>npm test</code> runs the <code>test</code> entry, which runs the tests. npm accepts <code>test</code> without <code>run</code>. <code>npm run build</code> builds the app for production, <code>npm run start</code> runs that build, and <code>npm run typecheck</code> checks the types without running the app. The <code>engines</code> key in package.json tells npm which Node.js versions the app supports: <code>&gt;=</code> sets a minimum, <code>&lt;</code> sets a maximum, and <code>||</code> joins two ranges. The <code>db:setup</code> script runs a file that Part 8 creates.</p>
-          <p>Save package.json now.</p>
           <p>The flag <code>--env-file-if-exists=.env.local</code> tells Node to load the settings in <code>.env.local</code>, and to skip the file if it is missing.</p>
+          <p>Save package.json now.</p>
           <div class="step">Reinstall from package.json</div>
           <p>Run <code>npm install</code> in the project folder.</p>
           <p>Checkpoint: <code>npm install</code> finishes without errors, and <code>package.json</code> is valid JSON, a plain-text format for settings and data.</p>
@@ -99,7 +99,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
       <div class="section">
         <h2>Configure TypeScript, Next.js, and Vitest</h2>
         <div class="section-content">
-          <p>You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The keys in tsconfig.json are explained after the file.</p>
+          <p>You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. After the file, the list below defines each key in tsconfig.json.</p>
           <div class="step">Create tsconfig.json</div>
 <pre><code class="language-json" data-source="tsconfig.json">{
   "compilerOptions": {
@@ -202,7 +202,7 @@ next-env.d.ts
           <div class="step">Create <code>.env.local</code></div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
-          <p>Checkpoint: <code>.env.local</code> has a <code>MANAGER_PASSWORD</code> line. The optional Vercel, the AI Gateway, and Neon steps add more lines; keep this one.</p>
+          <p>Checkpoint: <code>.env.local</code> has a <code>MANAGER_PASSWORD</code> line. The Vercel, AI Gateway, and Neon steps add more lines, so keep this one.</p>
         </div>
       </div>
       <div class="section">
@@ -239,7 +239,7 @@ next-env.d.ts
           <p>Run the pull from the project folder:</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. It reads the Development environment by default. Run <code>vercel env pull --help</code> to confirm the default before you rely on it.</p>
-          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need a key from Anthropic, the company that makes the Claude models. The token expires after twelve hours. When model calls fail with an authentication error, the token may have expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps titled Add the password back and Add the database URL. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
+          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, the token may have expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps titled Add the password back and Add the database URL. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
           <p>If you need an earlier value, copy it from <code>~/env-local-backup.txt</code>. Without <code>DATABASE_URL</code>, the app uses the memory version, so your saved schedules seem to disappear.</p>
           <div class="step">Add the password back</div>
           <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, add this line, with the password you chose:</p>

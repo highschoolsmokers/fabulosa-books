@@ -54,7 +54,7 @@
       <div class="section">
         <h2>The tools</h2>
         <div class="section-content">
-          <p>The tutorial uses one language, JavaScript, and four tools built on it: Node.js, TypeScript, React and Next.js. Each term is defined here, and later parts use the names without defining them again.</p>
+          <p>The tutorial uses one language, JavaScript, and four tools that work with it: Node.js, TypeScript, React and Next.js. Each term is defined here, and later parts use the names without defining them again.</p>
           <p><strong>JavaScript</strong> is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A request is a message from a browser that asks for a page or sends a form.</p>
           <p><strong>Node.js</strong> is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.</p>
           <p><strong>TypeScript</strong> is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. TypeScript checks the types before the app runs, so it can flag a mistake such as passing text where a number belongs. The app's files end in <code>.ts</code> or <code>.tsx</code>.</p>
@@ -74,7 +74,7 @@
             <li><strong>Next.js 16</strong>, the framework described in The tools above, for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
             <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.</li>
             <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
-            <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. Without a database, the app keeps its data in memory.</li>
+            <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app needs one.</li>
             <li><strong>Vitest</strong> for the tests of the rules, the fill, and the requests.</li>
           </ul>
           <p>Each code block that names a source file matches the finished app. Shell commands and sample output are written by hand, so your terminal may show slightly different text.</p>
@@ -91,7 +91,7 @@
             <li><code>...</code> copies the items of a list or the fields of an object. <code>[...staff, newPerson]</code> is a new list with <code>newPerson</code> added at the end.</li>
             <li>Destructuring pulls named values out of an object. <code>const { weekStart } = params</code> takes the <code>weekStart</code> field.</li>
             <li><code>async</code> marks a function that waits for something slow, such as a database read, and <code>await</code> pauses inside it until the result arrives. A page is an <code>async</code> function because it waits for its data before it draws the screen.</li>
-            <li>A promise is a value that arrives later. It resolves, to the value the work produced, when its work finishes. <code>await</code> can also be used at the top level of a module file, outside any function, as the setup script does.</li>
+            <li>A promise is a value that arrives later. It resolves, to the value the work produced, when its work finishes. <code>await</code> can also be used at the top level of a file, outside any function, as the setup script does.</li>
             <li><code>Promise.all([a, b])</code> starts several waiting tasks at once and continues when all of them are done.</li>
             <li><code>.map(...)</code> runs a function on each item of a list and returns the results as a new list. In JSX, each item needs a <code>key</code>, a unique label that React uses to track it.</li>
             <li><code>cond &amp;&amp; &lt;p&gt;text&lt;/p&gt;</code> shows the markup only when <code>cond</code> is true.</li>
@@ -130,11 +130,11 @@
             <li><code>Object.entries(object)</code> returns each key and value of an object as a pair.</li>
             <li><code>z.array(item)</code> describes a list of items, and <code>z.string()</code> describes text.</li>
             <li><code>new</code> creates an object from a class, as in <code>new ToolLoopAgent({ ... })</code>.</li>
-            <li><code>JSON.stringify(value)</code> turns a value into JSON text.</li>
+            <li><code>JSON.stringify(value)</code> turns a value into JSON, a plain-text format for settings and data.</li>
             <li><code>import.meta.url</code> is the address of the current file.</li>
             <li>In <code>/gm</code>, <code>g</code> finds every match, and <code>m</code> makes <code>^</code> and <code>$</code> match at each line break.</li>
             <li><code>.filter(Boolean)</code> keeps only the values that are not empty, zero or false.</li>
-            <li><code>Intl.DateTimeFormat</code> is a built-in tool that formats dates for a locale, such as the year-month-day order used here.</li>
+            <li><code>Intl.DateTimeFormat</code> is a built-in tool that formats dates by a region's conventions, such as the year-month-day order used here.</li>
             <li><code>text.split(',')</code> cuts text into a list at each separator.</li>
             <li><code>.slice(0, 10)</code> returns the part of a list or text from position 0 up to, but not including, 10.</li>
             <li><code>.map(Number)</code> turns each item of a list into a number.</li>
@@ -153,15 +153,15 @@
             <li><code>let</code> declares a variable that can change, and <code>const</code> declares one that is set once.</li>
             <li><code>list.join(', ')</code> joins the items of a list into one text, with the separator between them.</li>
             <li><code>text.replace(pattern, new)</code> replaces the parts of text that match a pattern.</li>
-            <li><code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a SQL comment looks.</li>
+            <li><code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a comment looks in SQL, the language that databases understand.</li>
             <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970, the Unix epoch.</li>
-            <li><code>randomUUID()</code>, from Node's <code>crypto</code> module, makes a random id that is practically unique.</li>
+            <li><code>randomUUID()</code>, from Node's <code>crypto</code> module (a set of built-in functions that comes with Node), makes a random id that is practically unique.</li>
             <li><code>String(value)</code> turns a value into text, and <code>Number(text)</code> turns text into a number.</li>
             <li><code>Number.isInteger(n)</code> checks that a number has no fraction part.</li>
             <li><code>.trim()</code> removes spaces from the start and end of text.</li>
             <li><code>formData.getAll(name)</code> returns every value of a field that appears more than once, as a list.</li>
             <li><code>'\n'</code> inside quotes is a line break.</li>
-            <li><code>new URL('./', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from Node's <code>url</code> module, turns that address into a file path on disk.</li>
+            <li><code>new URL('./', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from the built-in <code>url</code> module, turns that address into a file path on disk.</li>
             <li><code>&lt;</code>, <code>&lt;=</code> and <code>&gt;=</code> compare text in dictionary order. Dates written as YYYY-MM-DD sort in date order this way, so <code>'2026-11-22' &lt; '2026-11-29'</code> is true.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
             <li><code>.sort(compare)</code> reorders a list in place. <code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
@@ -219,7 +219,7 @@
         <div class="section-content">
           <p>Check this list before you start, so you don't stop partway through. To run the app on your own computer, you need only Node.js and a password line in a settings file.</p>
           <ul>
-            <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later.</li>
+            <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later. The tutorial was checked only with Node.js 26.13.1.</li>
             <li>A code editor, such as VS Code.</li>
             <li>A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.</li>
             <li>Git, optional, for pushing the app to GitHub in Part 10. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.</li>
