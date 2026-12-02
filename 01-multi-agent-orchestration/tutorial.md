@@ -36,7 +36,7 @@ Writing the names in was the easy part. Alvin also had to keep in mind everythin
 
 ### What you'll build
 
-Here is the finished app, so you know the goal before you write any code. You build a calendar for the store. The manager sees each week as a grid: one column per date, one row per shift, and the person on each shift. The manager clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days. Parts 4 to 10 build it piece by piece, including the two model calls in Part 10.
+Here is the finished app, so you know the goal before you write any code. We will build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the employee on each shift. Alvin clicks Fill, and the calendar fills the open shifts from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick days. Parts 4 to 10 build it piece by piece, including the two model calls in Part 10.
 
 Staff send requests for time off and sick days. A sick report is the request; a sick call is the absence that the manager records when approving the report. The manager approves each request. An approved sick day opens that person's shifts, and the manager fills each open shift with a cover. A cover is the person who takes a shift while someone is out. The fill records each sick-day cover against the person it replaces. Setting a covered shift by hand clears that label.
 
