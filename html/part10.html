@@ -378,7 +378,7 @@ git remote add origin https://github.com/your-user/fabulosa-scheduler.git
 git push -u origin main</code></pre>
           <p><code>git init -b main</code> creates the repository and names its first branch <code>main</code>. <code>git add .</code> stages every file in the folder, which marks it for the next commit. <code>git commit -m</code> saves the staged files with the message in quotes. <code>git remote add origin</code> gives the GitHub address the name <code>origin</code>, and <code>git push -u origin main</code> uploads the <code>main</code> branch to it and links the two.</p>
           <p>The <code>-b</code> flag needs Git 2.28 or later. Run <code>git --version</code> to check.</p>
-          <p>The <code>.gitignore</code> from <a href="part3.html">Part 3</a> keeps <code>.env.local</code> and <code>node_modules</code> out of the commit.</p>
+          <p>The <code>.gitignore</code> from <a href="part3.html">Part 3</a> keeps <code>.env.local</code> and <code>node_modules</code> out of the commit. If Next.js created <code>AGENTS.md</code> (<a href="part9.html">Part 9</a> explains when), <code>git add .</code> includes it. It does no harm; delete the file first if you don't want it in the repository.</p>
           <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
           <div class="step">Deploy the app</div>
           <ol>
@@ -387,7 +387,7 @@ git push -u origin main</code></pre>
             <li>Create a separate, empty Neon database for production, with the step "Create a Neon database" in <a href="part3.html">Part 3</a>. Skip the Part 3 step that adds the URL to <code>.env.local</code>, since step 5 sets it in Vercel instead.</li>
             <li>Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:<pre><code class="language-bash">( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )</code></pre>Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The parentheses run the commands in a subshell, so the variable is gone once the command finishes.</li>
             <li>In the Vercel dashboard, open the project's Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
-            <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in <a href="part3.html">Part 3</a>.</li>
+            <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in <a href="part3.html">Part 3</a>. Alvin uses this one password in both places, so he signs in the same way locally and in production.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
           </ol>
           <p>If the import creates a second project instead, keep the imported one, then run <code>vercel link</code> again in the project folder and choose that project, so the local folder points at it.</p>
@@ -504,7 +504,7 @@ git push -u origin main</code></pre>
             <li><code>ReturnType&lt;typeof fill&gt;['assignments']</code> takes the type that a function returns, then one field of that type. <code>typeof</code> here gives the type of a function or value.</li>
             <li><code>set.has(item)</code> checks whether a Set holds an item.</li>
             <li><code>String(value)</code> turns a value into text, and <code>Number(text)</code> turns text into a number.</li>
-            <li><code>switch</code> picks one <code>case</code> by value. Each case ends with <code>break</code> or <code>return</code>, so the code stops there.</li>
+            <li><code>switch</code> picks one <code>case</code> by value. Each case ends with <code>break</code> or <code>return</code>, so the code stops there. A case can wrap its body in braces, as <code>case 'closing': {</code> does in <code>lib/store.ts</code>, so the names it declares with <code>const</code> stay inside it.</li>
             <li>A template literal is text in backticks. <code>${x}</code> inside it puts the value of <code>x</code> into the text.</li>
             <li>A tagged template is a function name written directly before backticks, as in <code>sql`SELECT ...`</code>. The function receives the text and each <code>${value}</code> separately.</li>
             <li>A ternary, <code>a ? b : c</code>, picks <code>b</code> when <code>a</code> is true and <code>c</code> otherwise.</li>

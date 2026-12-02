@@ -18,7 +18,7 @@ Read the store's history for context. You don't need it to write any code, so mo
 
 ![Fabulosa Books storefront in the Castro](../html/images/fabulosa-storefront.jpg)
 
-Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historical space a block away from the storefront of Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still sports obelisk-shaped door handles to this day.
+Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historic space a block away from the storefront of Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still has obelisk-shaped door handles.
 
 A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.
 
@@ -203,7 +203,7 @@ The `-D` flag saves the packages after it as development packages: tools for bui
 
 `ai` calls the model for you and returns its answer, which is what each model call in the app needs. `@ai-sdk/provider` is for the tests only: they build a fake model from its types. `zod` checks that data has the shape the code expects, such as a model's answer. `@neondatabase/serverless` connects the app to Neon, `react-dom` draws React components on the page, and each `@types/*` package gives TypeScript the types for a library written in JavaScript, such as `@types/react` for React.
 
-Checkpoint: both installs finish without errors, and the folder has a `node_modules` directory.
+Checkpoint: both installs finish without errors, and the folder has a `node_modules` directory, where npm puts the installed packages.
 
 **Set up package.json**
 
@@ -435,7 +435,7 @@ vercel env pull .env.local
 
 The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
-The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull`, and then add back the lines in the steps "Add the password back" and "Add the database URL". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
+The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull .env.local`, and then add back the lines in the steps "Add the password back" and "Add the database URL". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
 **Add the password back**
 
@@ -464,7 +464,7 @@ You'll create a Neon database and add its connection string to `.env.local`, so 
 3. Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]
 4. Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.
 
-Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added `DATABASE_` variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]
+Use a new, empty database. Create it in Neon, not through a Vercel integration (a setup that connects a service such as Neon to a Vercel project). In testing, the integration added `DATABASE_` variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]
 
 **Add the database URL**
 
@@ -2374,9 +2374,9 @@ You'll write the pieces every page shares, so the pages look and behave alike. T
 - `aria-label` gives an element a label for screen readers.
 - `colSpan` makes a table cell span several columns.
 
-Next.js terms:
+Web and Next.js terms:
 
-- **Page:** a file named `page.tsx`. The examples below show its address.
+- **Page:** a file named `page.tsx`. Its address comes from its folder, so `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/2026-11-22`.
 - **'use server':** at the top of a file, it makes the file's exported functions server actions, which Part 1 defines. A function passed to a form's `action` attribute runs when the form submits.
 - **URL:** the address of a page, such as `/manager/week/2026-11-22`.
 - **URL query:** the text after the `?` in an address. In a URL query, `+` stands for a space and `%2C` is an encoded comma, so `Choose+a+person%2C+a+day` reads as "Choose a person, a day".
@@ -3363,7 +3363,7 @@ Run the app in a browser and walk through one full week. `localhost:3000` in the
 npm run dev
 ```
 
-Checkpoint: the terminal shows the local address and keeps running. Leave it open. If you run the dev server from an AI coding tool, Next.js may also create a file named `AGENTS.md` in the project folder, with notes for that tool. The app doesn't use it.
+Checkpoint: the terminal shows the local address and keeps running. Leave it open. If you run the dev server (the app that `npm run dev` started) from an AI coding tool (a program that writes and runs code with an AI model), Next.js may also create a file named `AGENTS.md` in the project folder, with notes for that tool. The app doesn't use it.
 
 **Sign in**
 
@@ -3819,7 +3819,7 @@ git push -u origin main
 
 The `-b` flag needs Git 2.28 or later. Run `git --version` to check.
 
-The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit.
+The `.gitignore` from Part 3 keeps `.env.local` and `node_modules` out of the commit. If Next.js created `AGENTS.md` (Part 9 explains when), `git add .` includes it. It does no harm; delete the file first if you don't want it in the repository.
 
 The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]
 
@@ -3836,7 +3836,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 
    Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
-6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
+6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
 
 If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
@@ -3949,7 +3949,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `ReturnType<typeof fill>['assignments']` takes the type that a function returns, then one field of that type. `typeof` here gives the type of a function or value.
 - `set.has(item)` checks whether a Set holds an item.
 - `String(value)` turns a value into text, and `Number(text)` turns text into a number.
-- `switch` picks one `case` by value. Each case ends with `break` or `return`, so the code stops there.
+- `switch` picks one `case` by value. Each case ends with `break` or `return`, so the code stops there. A case can wrap its body in braces, as `case 'closing': {` does in `lib/store.ts`, so the names it declares with `const` stay inside it.
 - A template literal is text in backticks. `${x}` inside it puts the value of `x` into the text.
 - A tagged template is a function name written directly before backticks, as in `sql`SELECT ...``. The function receives the text and each `${value}` separately.
 - A ternary, `a ? b : c`, picks `b` when `a` is true and `c` otherwise.

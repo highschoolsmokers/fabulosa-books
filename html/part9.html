@@ -35,9 +35,9 @@
             <li><code>aria-label</code> gives an element a label for screen readers.</li>
             <li><code>colSpan</code> makes a table cell span several columns.</li>
           </ul>
-                  <p>Next.js terms:</p>
+                  <p>Web and Next.js terms:</p>
           <ul>
-            <li><strong>Page:</strong> a file named <code>page.tsx</code>. The examples below show its address.</li>
+            <li><strong>Page:</strong> a file named <code>page.tsx</code>. Its address comes from its folder, so <code>app/manager/week/[weekStart]/page.tsx</code> serves <code>/manager/week/2026-11-22</code>.</li>
             <li><strong>'use server':</strong> at the top of a file, it makes the file's exported functions server actions, which <a href="part1.html">Part 1</a> defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
                         <li><strong>URL:</strong> the address of a page, such as <code>/manager/week/2026-11-22</code>.</li>
             <li><strong>URL query:</strong> the text after the <code>?</code> in an address. In a URL query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day".</li>
@@ -935,7 +935,7 @@ export default async function HolidaysPage({
           <p>Run the app in a browser and walk through one full week. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port, a numbered channel on the computer, that Next.js listens on by default.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
-<p>Checkpoint: the terminal shows the local address and keeps running. Leave it open. If you run the dev server from an AI coding tool, Next.js may also create a file named <code>AGENTS.md</code> in the project folder, with notes for that tool. The app doesn't use it.</p>
+<p>Checkpoint: the terminal shows the local address and keeps running. Leave it open. If you run the dev server (the app that <code>npm run dev</code> started) from an AI coding tool (a program that writes and runs code with an AI model), Next.js may also create a file named <code>AGENTS.md</code> in the project folder, with notes for that tool. The app doesn't use it.</p>
 <div class="step">Sign in</div>
 <p>In the browser, open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</p>
 <div class="step">Fill a week</div>
