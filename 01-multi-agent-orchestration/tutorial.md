@@ -34,13 +34,13 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 ### A cat calendar on the wall
 
-You'll see what the app replaces. Every week, Alvin wrote names on it by hand. To see a shift, staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
+You'll see what the app replaces. Every week, Alvin wrote names on the wall calendar by hand. To see a shift, staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
 
 Writing the names in was the easy part. A paper calendar can't track limits, holidays, time off, and sick calls together, so Alvin had to keep in mind everything it could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.
 
 ### The tools
 
-The app is written mostly in JavaScript, with some SQL and CSS, and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
+The app is written mostly in JavaScript, with some SQL (the language that reads and writes database tables) and CSS (the language that sets how a page looks), and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
 
 **JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.
 
@@ -70,7 +70,7 @@ The stack:
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
 - **Vitest**, a test runner, for the tests of the rules, the fill, and the requests.
 
-Each code block that names a source file matches the finished app. Shell commands and sample output are written by hand, so your terminal may show slightly different text.
+Each code block that names a source file matches the finished app. Commands you type into a terminal (the window where you run programs) and sample output are written by hand, so the text your terminal shows may differ slightly.
 
 The code uses some syntax beyond plain JavaScript. The section "Appendix: The syntax" at the end of Part 10 defines each symbol.
 
@@ -111,12 +111,12 @@ Check this list before you start, so you don't stop partway through. To run the 
 
 - Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later. Part 3 names the one version the tutorial was checked with.
 - A code editor, such as VS Code.
-- A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.
+- A Vercel account and team, optional, for the AI Gateway and for deploying the app (putting it on the internet) in Part 10.
 - Git, optional, for pushing the app to GitHub in Part 10. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.
 - A GitHub account, optional, for deploying the app in Part 10. GitHub is a website that stores Git folders, which it calls repositories, and shares them.
 - A Neon account, optional, for a database that survives a restart and for deployment in Part 10.
 - A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
-- A macOS or Linux terminal. The commands use bash syntax.
+- A macOS or Linux terminal. The commands use bash, a shell (the program that reads and runs the commands you type).
 
 ---
 
@@ -260,7 +260,7 @@ Run `npm install` in the project folder.
 
 Checkpoint: `npm install` finishes without errors, and `package.json` is valid JSON.
 
-This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7, and on no other Node.js version. The engines range above allows the Node.js versions that Part 1 lists. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run `npm ls ai next vitest`, which lists the installed versions, and compare them with these.
+This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 5.1.1, typescript 7.0.2 and zod 4.6.7, and on no other Node.js version. npm may install newer releases that still match the ranges in package.json. If a test or a model call fails after a fresh install, run `npm ls ai next vitest`, which lists the installed versions, and compare them with these.
 
 ### Configure TypeScript, Next.js, and Vitest
 
@@ -836,7 +836,7 @@ export const HOLIDAYS: Holiday[] = [
 ]
 ```
 
-The holidays at the end are examples. Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store.
+Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store.
 
 ### Every hard rule, in code
 
@@ -1720,7 +1720,7 @@ You'll write the Neon version, which the deployed app uses. It keeps data in a P
 
 The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and functions that save, add, remove, or delete rows. Requests have a get, a save and a list.
 
-Three of them carry the main work. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction, as Part 2 describes. [ASSUMPTION: from the Neon serverless driver documentation at the time of writing.] `listSchedules` runs one SQL query for the list of weeks in a date range, then two SQL queries for each week through `getSchedule`.
+Three of them carry the main work, and each touches two tables. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction, as Part 2 describes. [ASSUMPTION: from the Neon serverless driver documentation at the time of writing.] `listSchedules` runs one SQL query for the list of weeks in a date range, then two SQL queries for each week through `getSchedule`.
 
 Several details recur across the functions. The driver sends each value written inside a `sql` template, such as `${tokenHash}`, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]
 
@@ -1730,7 +1730,7 @@ Several details recur across the functions. The driver sends each value written 
 
 This part's SQL uses the keywords in the section "Appendix: SQL keywords" at the end of Part 10.
 
-Most functions send one SQL statement through the driver and touch a single table. The `getSchedule`, `saveSchedule`, and `listSchedules` functions touch two tables. `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
+Most other functions send one SQL statement through the driver and touch a single table. `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
 
 **Create `lib/db/neon.ts`**
 
@@ -2143,7 +2143,7 @@ The cookie options in the code are: `httpOnly` keeps page scripts from reading t
 
 The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash with the SHA-256 function (named `'sha256'` in the code), and `.digest()` returns it as a `Buffer`, Node's type for raw bytes. The code turns that into hex text (base-16 digits) with `.toString('hex')`. `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
 
-A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock Alvin out for fifteen minutes.
+A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until the failures are more than fifteen minutes old: a guesser can't keep trying, but a guesser can also lock Alvin out for fifteen minutes.
 
 **Create `lib/auth.ts`**
 
@@ -3759,7 +3759,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
 }
 ```
 
-The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. If you pulled the environment more than twelve hours ago, refresh the token first, as Part 3 describes. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.
+The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. If you pulled the environment more than twelve hours ago, refresh the token first, as Part 3 describes. The rest of Part 10 works without the gateway. If the app isn't still running from Part 9, start it with this command.
 
 ```bash
 npm run dev
@@ -3831,15 +3831,10 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 4. Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:
 
    ```bash
-   printf 'Production connection string: '
-   read -rs DATABASE_URL
-   echo
-   export DATABASE_URL
-   npm run db:setup
-   unset DATABASE_URL
+   ( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )
    ```
 
-   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The `unset` line clears it, so a later command in the same terminal doesn't reach production.
+   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]

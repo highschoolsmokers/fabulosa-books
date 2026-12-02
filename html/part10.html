@@ -339,7 +339,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in <a href="part3.html">Part 3</a>. If you pulled the environment more than twelve hours ago, refresh the token first, as <a href="part3.html">Part 3</a> describes. The rest of Part 10 still works. If the app isn't still running from <a href="part9.html">Part 9</a>, start it with this command.</p>
+          <p>The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in <a href="part3.html">Part 3</a>. If you pulled the environment more than twelve hours ago, refresh the token first, as <a href="part3.html">Part 3</a> describes. The rest of Part 10 works without the gateway. If the app isn't still running from <a href="part9.html">Part 9</a>, start it with this command.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open the week page at <code>/manager/week/2026-11-22</code>, fill the week if you have not yet, then choose <strong>Review fairness and draft the announcement</strong>.</p>
           <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.</p>
@@ -385,12 +385,7 @@ git push -u origin main</code></pre>
             <li>In the Vercel dashboard, import the repository. When the import asks for a project, select the one that <code>vercel link</code> created in <a href="part3.html">Part 3</a>. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
             <li>Create a separate, empty Neon database for production, with the step "Create a Neon database" in <a href="part3.html">Part 3</a>. Skip the Part 3 step that adds the URL to <code>.env.local</code>, since step 5 sets it in Vercel instead.</li>
-            <li>Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:<pre><code class="language-bash">printf 'Production connection string: '
-read -rs DATABASE_URL
-echo
-export DATABASE_URL
-npm run db:setup
-unset DATABASE_URL</code></pre>Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The <code>unset</code> line clears it, so a later command in the same terminal doesn't reach production.</li>
+            <li>Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:<pre><code class="language-bash">( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )</code></pre>Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The parentheses run the commands in a subshell, so the variable is gone once the command finishes.</li>
             <li>In the Vercel dashboard, open the project's Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in <a href="part3.html">Part 3</a>.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
