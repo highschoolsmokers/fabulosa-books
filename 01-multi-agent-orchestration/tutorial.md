@@ -68,6 +68,24 @@ The tutorial is built on five tools. Each one is defined here, and later parts u
 
 **Next.js** is a framework built on React. It handles the parts an app needs around the screens: an address for each page, server code that runs when a form submits, and the build that turns the code into a running app.
 
+### The syntax you'll see
+
+The code uses a few symbols that plain JavaScript doesn't. Each one is explained here, and the later parts use them without explaining them again.
+
+- `=>` is a short way to write a function. `(day) => day + 1` takes a day and returns the next one.
+- Curly braces in JSX put a value into the markup. `{person.name}` shows the name stored in `person`.
+- `?.` reads a field only if the value before it exists, so `ctx?.staff` is `undefined` rather than an error when `ctx` is missing. `??` uses the value on its right when the value on its left is missing.
+- `...` copies the items of a list or the fields of an object. `[...staff, newPerson]` is a new list with `newPerson` added at the end.
+- Destructuring pulls named values out of an object. `const { weekStart } = params` takes the `weekStart` field.
+- `async` marks a function that waits for something slow, such as a database read, and `await` pauses inside it until the result arrives. A page is an `async` function because it waits for its data before it draws the screen.
+- `Promise.all([a, b])` starts several waiting tasks at once and continues when all of them are done.
+- `.map(...)` runs a function on each item of a list and returns the results as a new list. In JSX, each item needs a `key`, a unique label that React uses to track it.
+- `cond && <p>text</p>` shows the markup only when `cond` is true.
+- `<>` and `</>` wrap several tags in a group without adding an element to the page.
+- `className` is the JSX name for the HTML `class` attribute.
+- `<O>` after a function's name, as in `onlyOne<O>`, is a type parameter: a placeholder that TypeScript fills with a real type when the function is used. `as const` tells TypeScript to keep a value exactly as written.
+- A line that starts with `;[` begins with a semicolon that ends the line before it, which keeps the two lines from running together.
+
 ### Hours and shifts
 
 Use this table as your reference for the store's hours in Part 4. Each day has three six-hour shifts. A slot is one shift on one date, so a week has 21 slots.
@@ -2306,7 +2324,7 @@ You'll write the pieces every page shares. The calendar draws a week as a grid, 
 
 Next.js terms used below: a page is a file named `page.tsx` that Next.js shows at the address of its folder. A file that starts with `'use server'` exports functions that run on the server when a form posts to them. A function passed to a form's `action` attribute runs when the form submits. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]
 
-A component is a function that returns JSX, which is HTML-like tags such as `<main>`. A file ending in `.tsx` is TypeScript with JSX. Values are passed to a component as attributes, such as `date="2026-11-25"`. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as `params.weekStart`.
+A component is a function that returns JSX, which is HTML-like tags such as `<main>`. A file ending in `.tsx` is TypeScript with JSX. Values are passed to a component as attributes, such as `date="2026-11-25"`. The other symbols on these pages are explained in The syntax you'll see, in Part 1. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as `params.weekStart`.
 
 **Create `components/Calendar.tsx`**
 
@@ -3678,7 +3696,7 @@ The page needs the AI Gateway from the optional section in Part 3. Without it, t
 npm run dev
 ```
 
-Open a week that has filled slots, then choose **Review fairness and draft the announcement**.
+Open the week page at `/manager/week/2026-11-22`, fill the week if you have not yet, then choose **Review fairness and draft the announcement**.
 
 Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.
 

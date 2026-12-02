@@ -75,6 +75,27 @@
         </div>
       </div>
       <div class="section">
+        <h2>The syntax you'll see</h2>
+        <div class="section-content">
+          <p>The code uses a few symbols that plain JavaScript doesn't. Each one is explained here, and the later parts use them without explaining them again.</p>
+          <ul>
+            <li><code>=&gt;</code> is a short way to write a function. <code>(day) =&gt; day + 1</code> takes a day and returns the next one.</li>
+            <li>Curly braces in JSX put a value into the markup. <code>{person.name}</code> shows the name stored in <code>person</code>.</li>
+            <li><code>?.</code> reads a field only if the value before it exists, so <code>ctx?.staff</code> is <code>undefined</code> rather than an error when <code>ctx</code> is missing. <code>??</code> uses the value on its right when the value on its left is missing.</li>
+            <li><code>...</code> copies the items of a list or the fields of an object. <code>[...staff, newPerson]</code> is a new list with <code>newPerson</code> added at the end.</li>
+            <li>Destructuring pulls named values out of an object. <code>const { weekStart } = params</code> takes the <code>weekStart</code> field.</li>
+            <li><code>async</code> marks a function that waits for something slow, such as a database read, and <code>await</code> pauses inside it until the result arrives. A page is an <code>async</code> function because it waits for its data before it draws the screen.</li>
+            <li><code>Promise.all([a, b])</code> starts several waiting tasks at once and continues when all of them are done.</li>
+            <li><code>.map(...)</code> runs a function on each item of a list and returns the results as a new list. In JSX, each item needs a <code>key</code>, a unique label that React uses to track it.</li>
+            <li><code>cond &amp;&amp; &lt;p&gt;text&lt;/p&gt;</code> shows the markup only when <code>cond</code> is true.</li>
+            <li><code>&lt;&gt;</code> and <code>&lt;/&gt;</code> wrap several tags in a group without adding an element to the page.</li>
+            <li><code>className</code> is the JSX name for the HTML <code>class</code> attribute.</li>
+            <li><code>&lt;O&gt;</code> after a function's name, as in <code>onlyOne&lt;O&gt;</code>, is a type parameter: a placeholder that TypeScript fills with a real type when the function is used. <code>as const</code> tells TypeScript to keep a value exactly as written.</li>
+            <li>A line that starts with <code>;[</code> begins with a semicolon that ends the line before it, which keeps the two lines from running together.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="section">
         <h2>Hours and shifts</h2>
         <div class="section-content">
           <p>Use this table as your reference for the store's hours in Part 4. Each day has three six-hour shifts. A slot is one shift on one date, so a week has 21 slots.</p>
