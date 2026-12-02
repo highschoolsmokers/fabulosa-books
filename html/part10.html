@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
           <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
-          <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Fairness takes judgment, so a model reviews it, as Part 2 explains.</p>
+          <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Part 2 explains why a model reviews fairness.</p>
           <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads only those counts, never the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fairness.ts">import { dayOfWeek } from './dates'
@@ -339,7 +339,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The page needs the AI Gateway from the optional steps for Vercel, the AI Gateway, and Neon in Part 3. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.</p>
+          <p>The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open the week page at <code>/manager/week/2026-11-22</code>, fill the week if you have not yet, then choose <strong>Review fairness and draft the announcement</strong>.</p>
           <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.</p>
@@ -359,7 +359,43 @@ npm run build</code></pre>
         </div>
       </div>
       <div class="section">
-        <h2>What's left before launch</h2>
+        <h2>Deploy to Vercel</h2>
+        <div class="section-content">
+          <p>You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.</p>
+          <p>Before you start, you need a GitHub account, the optional Vercel and Neon steps from Part 3, and the section "Optional: create the tables in Neon" from Part 8. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from <code>lib/seed.ts</code> at setup, and the section "What's left after launch" explains how to change it later.</p>
+          <div class="step">Put the app on GitHub</div>
+          <p>A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
+          <ol>
+            <li>Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.</li>
+            <li>Set your Git name and email once, if you have not already, with your own values. The <code>--global</code> flag saves each setting for your user account, so every repository you create uses it:<pre><code class="language-bash">git config --global user.name "Your Name"
+git config --global user.email "you@example.com"</code></pre></li>
+            <li>Run these commands in the project folder, in order, with your repository's address in place of the example.</li>
+          </ol>
+<pre><code class="language-bash">git init -b main
+git add .
+git commit -m "First commit"
+git remote add origin https://github.com/your-user/fabulosa-scheduler.git
+git push -u origin main</code></pre>
+          <p><code>git init -b main</code> creates the repository and names its first branch <code>main</code>. A branch is a named line of commits. <code>git add .</code> stages every file in the folder, which marks it for the next commit. <code>git commit -m</code> saves the staged files with the message in quotes. <code>git remote add origin</code> gives the GitHub address the name <code>origin</code>, and <code>git push -u origin main</code> uploads the <code>main</code> branch to it and links the two.</p>
+          <p>The <code>-b</code> flag needs Git 2.28 or later. Run <code>git --version</code> to check.</p>
+          <p>The <code>.gitignore</code> from Part 3 keeps <code>.env.local</code> and <code>node_modules</code> out of the commit.</p>
+          <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
+          <div class="step">Deploy the app</div>
+          <ol>
+            <li>In the Vercel dashboard, import the repository. When the import asks for a project, select the one that <code>vercel link</code> created in Part 3. If the import creates a second project instead, keep the imported one, then run <code>vercel link</code> again in the project folder and choose that project, so the local folder points at it. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]</li>
+            <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
+            <li>Create a separate, empty Neon database for production, with the steps in Part 3.</li>
+            <li>Run the table setup against it, with the production connection string on the command line:<pre><code class="language-bash">DATABASE_URL='paste-the-production-connection-string' npm run db:setup</code></pre>The value on the command line overrides the local one in <code>.env.local</code>.</li>
+            <li>In Settings, open Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
+            <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
+            <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
+          </ol>
+          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts Alvin's password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 under "Deploy the app" again against it.</p>
+        </div>
+      </div>
+
+          <div class="section">
+        <h2>What's left after launch</h2>
         <div class="section-content">
           <p>Read what the app doesn't do yet before you rely on it for real schedules.</p>
           <p>These gaps are the next work:</p>
@@ -395,42 +431,6 @@ npm run build</code></pre>
         </div>
       </div>
       <div class="section">
-        <h2>Deploy to Vercel</h2>
-        <div class="section-content">
-          <p>You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.</p>
-          <p>Before you start, you need a GitHub account and the optional Vercel and Neon steps from Part 3. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from <code>lib/seed.ts</code> at setup, and What's left explains how to change it later.</p>
-          <div class="step">Put the app on GitHub</div>
-          <p>A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
-          <ol>
-            <li>Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.</li>
-            <li>Set your Git name and email once, if you have not already, with your own values. The <code>--global</code> flag saves each setting for your user account, so every repository you create uses it:<pre><code class="language-bash">git config --global user.name "Your Name"
-git config --global user.email "you@example.com"</code></pre></li>
-            <li>Run these commands in the project folder, in order, with your repository's address in place of the example.</li>
-          </ol>
-<pre><code class="language-bash">git init -b main
-git add .
-git commit -m "First commit"
-git remote add origin https://github.com/your-user/fabulosa-scheduler.git
-git push -u origin main</code></pre>
-          <p><code>git init -b main</code> creates the repository and names its first branch <code>main</code>. A branch is a named line of commits. <code>git add .</code> stages every file in the folder, which marks it for the next commit. <code>git commit -m</code> saves the staged files with the message in quotes. <code>git remote add origin</code> gives the GitHub address the name <code>origin</code>, and <code>git push -u origin main</code> uploads the <code>main</code> branch to it and links the two.</p>
-          <p>The <code>-b</code> flag needs Git 2.28 or later. [ASSUMPTION: from Git's release notes at the time of writing.] Run <code>git --version</code> to check.</p>
-          <p>The <code>.gitignore</code> from Part 3 keeps <code>.env.local</code> and <code>node_modules</code> out of the commit.</p>
-          <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
-          <div class="step">Deploy the app</div>
-          <ol>
-            <li>In the Vercel dashboard, import the repository. When the import asks for a project, select the one that <code>vercel link</code> created in Part 3. If the import creates a second project instead, keep the imported one, then run <code>vercel link</code> again in the project folder and choose that project, so the local folder points at it. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]</li>
-            <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
-            <li>Create a separate, empty Neon database for production, with the steps in Part 3.</li>
-            <li>Run the table setup against it, with the production connection string on the command line:<pre><code class="language-bash">DATABASE_URL='paste-the-production-connection-string' npm run db:setup</code></pre>The value on the command line overrides the local one in <code>.env.local</code>.</li>
-            <li>In Settings, open Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
-            <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in Part 3.</li>
-            <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
-          </ol>
-          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts Alvin's password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 of Deploy the app again against it.</p>
-        </div>
-      </div>
-
-          <div class="section">
         <h2>Appendix: The syntax</h2>
         <div class="section-content">
           <p>This appendix defines each symbol that the code uses beyond plain JavaScript. The entries are in alphabetical order, so use it as a lookup when a code block shows a symbol you don't know.</p>
@@ -453,7 +453,7 @@ git push -u origin main</code></pre>
             <li><code>/pattern/.test(text)</code> returns true when the text matches the pattern.</li>
             <li><code>60_000</code> is the number 60000. Underscores only make long numbers easier to read.</li>
             <li>A line that starts with <code>;[</code> begins with a semicolon that ends the line before it, which keeps the two lines from running together.</li>
-            <li><code>&lt;</code>, <code>&lt;=</code> and <code>&gt;=</code> compare text in dictionary order. Dates written as YYYY-MM-DD sort in date order this way, so <code>'2026-11-22' &lt; '2026-11-29'</code> is true.</li>
+            <li><code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code> and <code>&gt;=</code> compare numbers, and compare text in dictionary order. Dates written as YYYY-MM-DD sort in date order this way, so <code>'2026-11-22' &lt; '2026-11-29'</code> is true.</li>
             <li><code>&lt;&gt;</code> and <code>&lt;/&gt;</code> wrap several tags in a group without adding an element to the page.</li>
             <li><code>&lt;O&gt;</code> after a function's name, as in <code>onlyOne&lt;O&gt;</code>, is a type parameter: a placeholder that TypeScript fills with a real type when the function is used. <code>as const</code> tells TypeScript to keep a value exactly as written.</li>
             <li><code>===</code> and <code>!==</code> check whether two values are equal or not equal, without converting one type to another.</li>

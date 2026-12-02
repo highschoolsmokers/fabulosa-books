@@ -177,7 +177,7 @@ next-env.d.ts
       <div class="section">
         <h2>Set Alvin's password</h2>
         <div class="section-content">
-          <p>You'll put Alvin's password in a local settings file, which Git doesn't commit because <code>.gitignore</code> lists it. In the code, manager means Alvin: <code>MANAGER_PASSWORD</code> holds Alvin's password, and the pages under <code>/manager</code> are Alvin's. Next.js reads it from <code>.env.local</code> as an environment variable: a named setting, such as <code>MANAGER_PASSWORD</code>, that a program reads when it starts. [ASSUMPTION: from the Next.js documentation at the time of writing.] Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
+          <p>You'll put Alvin's password in a local settings file, which Git doesn't commit because <code>.gitignore</code> lists it. In the code, manager means Alvin: <code>MANAGER_PASSWORD</code> holds Alvin's password, and the pages under <code>/manager</code> are Alvin's. Next.js reads it from <code>.env.local</code> as an environment variable: a named setting, such as <code>MANAGER_PASSWORD</code>, that a program reads when it starts. Choose a long password and keep it private. If you run <code>vercel env pull</code> later, check this line afterwards.</p>
           <p>Alvin signs in with this one password, and Part 8 explains how the sign-in works. Parts 8 and 9 need the password, so set it now.</p>
           <div class="step">Create <code>.env.local</code></div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
@@ -192,7 +192,7 @@ next-env.d.ts
           <p>The gateway needs a token from Vercel, a long secret string that identifies you to the service. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
           <div class="step">Install the Vercel CLI, a program you run in a terminal</div>
 <pre><code class="language-bash">npm install -g vercel</code></pre>
-          <p>The <code>-g</code> flag, for global, installs the package for the whole computer rather than for this project, so <code>vercel</code> runs from any folder. Installing it can need write access to npm's global folder. [ASSUMPTION: from npm's documentation at the time of writing; if the install fails with a permissions error, follow npm's guide rather than running it with sudo.]</p>
+          <p>The <code>-g</code> flag, for global, installs the package for the whole computer rather than for this project, so <code>vercel</code> runs from any folder. Installing it can need write access to npm's global folder. If the install fails with a permissions error, follow npm's guide rather than running it with sudo.</p>
           <div class="step">Sign in to Vercel</div>
 <pre><code class="language-bash">vercel login</code></pre>
 <p>The command opens a sign-in page in your browser. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]</p>
@@ -214,10 +214,13 @@ next-env.d.ts
           <p>Run the pull from the project folder:</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for branch builds, and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
-          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps titled Add the password back and Add the database URL. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
+          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps "Add the password back" and "Add the database URL". <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
                     <div class="step">Add the password back</div>
-          <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, add this line, with the password you chose:</p>
+          <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, copy it from the backup, or add this line with the password you chose:</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
+          <div class="step">Delete the backup</div>
+          <p>The backup holds your password, so delete it once <code>.env.local</code> has the lines you need:</p>
+<pre><code class="language-bash">rm ~/env-local-backup.txt</code></pre>
           </div>
 </div>
 <div class="section">
@@ -235,7 +238,7 @@ next-env.d.ts
           <div class="step">Add the database URL</div>
           <p>If <code>.env.local</code> has no <code>DATABASE_URL</code> line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Without this line, the app uses the memory version, so saved schedules seem to disappear. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:</p>
 <pre><code class="language-plaintext">DATABASE_URL=paste-the-pooled-connection-string</code></pre>
-          <p>Checkpoint: <code>.env.local</code> has <code>VERCEL_OIDC_TOKEN</code>, <code>MANAGER_PASSWORD</code>, and <code>DATABASE_URL</code> if you created the database.</p>
+          <p>Checkpoint: <code>.env.local</code> has <code>MANAGER_PASSWORD</code>, <code>DATABASE_URL</code> if you created the database, and <code>VERCEL_OIDC_TOKEN</code> if you set up the gateway.</p>
         </div>
       </div>
 

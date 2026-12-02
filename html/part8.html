@@ -181,9 +181,8 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
           <p>Several details recur across the functions. The driver sends each value written inside a <code>sql</code> template, such as <code>${tokenHash}</code>, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]</p>
           <p><code>ON CONFLICT DO UPDATE</code> inserts a row, or updates it when a row with the same key already exists, which is how saves work. <code>addSickCall</code> uses <code>ON CONFLICT DO NOTHING</code>, so it skips a duplicate. <code>::text</code>, <code>::date</code>, <code>::float8</code> and <code>::int</code> are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so <code>${weekStart}::date + 7</code> is the date one week after the week starts.</p>
           <p><code>COALESCE</code> returns the first value that is not null. The standing-rule key uses it to turn a missing shift list into <code>'all'</code>, which means the whole day.</p>
-          
-          <p>Part 8's SQL uses the keywords in the SQL keywords appendix at the end of Part 10.</p>
-          <p>Most functions send one SQL statement through the driver and touch a single table. The <code>getSchedule</code> and <code>saveSchedule</code> functions touch two tables. <code>createSession</code> sends two statements: one clears expired sessions, and one inserts the new one.</p>
+          <p>This part's SQL uses the keywords in the SQL keywords appendix at the end of Part 10.</p>
+          <p>Most functions send one SQL statement through the driver and touch a single table. The <code>getSchedule</code>, <code>saveSchedule</code>, and <code>listSchedules</code> functions touch two tables. <code>createSession</code> sends two statements: one clears expired sessions, and one inserts the new one.</p>
           <div class="step">Create <code>lib/db/neon.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
 import { neon } from '@neondatabase/serverless'
@@ -567,7 +566,6 @@ export async function loadContext(repo: Repository, weekStart: string): Promise&
 export async function loadSchedule(repo: Repository, weekStart: string): Promise&lt;Schedule&gt; {
   return (await repo.getSchedule(weekStart)) ?? { weekStart, status: 'draft', assignments: [] }
 }</code></pre>
-          <p><code>loadSchedule</code> sets the status for a week nobody has saved: <code>draft</code>, so staff don't see it as published.</p>
         </div>
       </div>
       <div class="section">

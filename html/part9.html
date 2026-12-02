@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Shared pieces</h2>
         <div class="section-content">
-          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. A few attributes in this code are worth knowing:</p>
+          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. These attributes appear in the code:</p>
           <ul>
             <li><code>scope</code> names the header a table cell belongs to.</li>
             <li><code>defaultValue</code> and <code>defaultChecked</code> set the starting value of an input.</li>
@@ -114,8 +114,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
     &lt;/div&gt;
   )
 }</code></pre>
-          <p>The grid takes an optional <code>renderCell</code> function, which lets the editable week page and the read-only pages share one grid.</p>
-          <p>The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.</p>
+                    <p>The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.</p>
           <p>The layout takes <code>children</code>, the page's content, as a prop. <code>metadata</code> and <code>viewport</code> are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.</p>
           <div class="step">Create <code>app/layout.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
@@ -715,7 +714,7 @@ export default async function WeekPage({
       <div class="section">
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
-          <p>You'll write the pages where Alvin decides requests, which arrive all week, and keeps limits and holidays current. Each change goes through an action from the section titled "The actions".</p>
+          <p>You'll write the pages where Alvin decides requests, which arrive all week, and keeps limits and holidays current. Each change goes through an action from the section "The actions".</p>
           <p>The requests page lets Alvin approve or reject each request. The staff and holidays pages edit the limits, the standing rules, and the holiday list. Approval keeps the week's status: a published week stays published, with the slots open until Alvin fills them. Staff see those slots as Open on the public page as soon as the approval save completes.</p>
           <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to <code>decideRequest</code>.</p>
           <div class="step">Create <code>app/manager/requests/page.tsx</code></div>
@@ -933,7 +932,7 @@ export default async function HolidaysPage({
       <div class="section">
         <h2>Run the calendar</h2>
         <div class="section-content">
-          <p>Run the app in a browser and walk through one full week. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run the table setup from Part 8 first. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port, a numbered channel on the computer, that Next.js listens on by default. [ASSUMPTION: from the Next.js documentation at the time of writing.]</p>
+          <p>Run the app in a browser and walk through one full week. If your <code>.env.local</code> sets <code>DATABASE_URL</code>, run the table setup from Part 8 first. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port, a numbered channel on the computer, that Next.js listens on by default.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
 <p>Checkpoint: the terminal shows the local address and keeps running. Leave it open.</p>

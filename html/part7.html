@@ -85,7 +85,7 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
         <h2>Test the requests</h2>
         <div class="section-content">
           <p>You'll test approval, which can change a week that staff can already see.</p>
-          <p>The tests check that approved time off (the code calls it PTO, and the test names say leave) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper <code>onlyOne</code> from the fixtures asserts that the change removes exactly one assignment.</p>
+          <p>The tests check that approved time off (the test names say leave) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper <code>onlyOne</code> from the fixtures asserts that the change removes exactly one assignment.</p>
           <div class="step">Create <code>tests/requests.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/requests.test.ts">import { describe, expect, it } from 'vitest'
 import { fill } from '@/lib/fill'
