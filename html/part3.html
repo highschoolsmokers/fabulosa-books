@@ -166,7 +166,7 @@ export default defineConfig({
 })</code></pre>
           <p>Vitest needs the same <code>@/*</code> path as TypeScript. It runs the tests in <code>tests/</code>.</p>
           <div class="step">Create .gitignore</div>
-          <p><code>.gitignore</code> lists the files and folders that Git should not record. Each line is a pattern, and <code>*</code> stands for any text, so <code>*.tsbuildinfo</code> matches every file whose name ends in <code>.tsbuildinfo</code>.</p>
+          <p><code>.gitignore</code> lists the files and folders that Git should not record. Each line is a pattern, and <code>*</code> stands for any text, so <code>*.tsbuildinfo</code> matches every file whose name ends in <code>.tsbuildinfo</code>. The <code>.next/</code> folder holds the files Next.js writes while it builds and runs the app. <code>next-env.d.ts</code> is a type file that Next.js generates when it runs. TypeScript saves its progress in <code>.tsbuildinfo</code> files, because <code>tsconfig.json</code> sets <code>incremental</code>, which lets a later check reuse that progress.</p>
 <pre><code class="language-plaintext" data-source=".gitignore">node_modules/
 .next/
 .env*.local
@@ -196,10 +196,10 @@ next-env.d.ts
           <p>The Vercel command-line interface (CLI) is a program you run in a terminal. The <code>-g</code> flag, for global, installs the package for the whole computer rather than for this project, so <code>vercel</code> runs from any folder. Installing it can need write access to npm's global folder. If the install fails with a permissions error, follow <a href="https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally">npm's guide to permissions errors</a> rather than running it with sudo (a command that runs with administrator rights).</p>
           <div class="step">Sign in to Vercel</div>
 <pre><code class="language-bash">vercel login</code></pre>
-<p>The command opens a sign-in page in your browser. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]</p>
+<p>The command opens a sign-in page in your browser. [ASSUMPTION: from the Vercel CLI at the time of writing; check the questions as they appear.]</p>
 <div class="step">Link the folder to a Vercel project</div>
 <pre><code class="language-bash">vercel link</code></pre>
-          <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]</p>
+          <p><code>vercel link</code> asks for your team, then creates a project or links an existing one. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing; check the questions as they appear.]</p>
           <div class="step">Add a card to the AI Gateway</div>
           <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 (HTTP is the protocol that browsers and servers use; 403 means the server refused the request) and the error type <code>customer_verification_required</code>. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.]</p>
           <p>Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.</p>
@@ -214,7 +214,7 @@ next-env.d.ts
           <div class="step">Pull the environment</div>
           <p>Run the pull from the project folder:</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
+          <p>If the CLI asks whether to overwrite <code>.env.local</code>, answer yes. The <code>--yes</code> flag skips that question, as in <code>vercel env pull --yes .env.local</code>. The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
           <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours, and you don't need to pull again to renew it. While this folder is linked (<code>vercel link</code>) and you are signed in to the CLI (<code>vercel login</code>), the SDK gets a new token by itself when the old one expires, and keeps it in your computer's user data folder rather than in the project. If model calls still fail with an authentication error, the refresh has failed. The fallback at the end of this section pulls the environment by hand. [ASSUMPTION: the automatic refresh and where the token is kept are from the <code>@vercel/oidc</code> package at the time of writing; check them before you rely on them.]</p>
           <p><a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
                     <div class="step">Add the password back</div>
@@ -223,7 +223,7 @@ next-env.d.ts
           <div class="step">Delete the backup</div>
           <p>The backup holds your password, so delete it once <code>.env.local</code> has the lines you need:</p>
 <pre><code class="language-bash">rm ~/env-local-backup.txt</code></pre>
-          <p>If the automatic refresh fails, for example because you signed out of the CLI or the folder is no longer linked, pull the environment by hand. Back up <code>.env.local</code> again, run <code>vercel env pull .env.local</code>, add back any lines the pull removed, such as <code>MANAGER_PASSWORD</code> and, if you set up Neon, <code>DATABASE_URL</code>, and then delete the backup with <code>rm ~/env-local-backup.txt</code>, as the step "Delete the backup" describes.</p>
+          <p>If the automatic refresh fails, for example because you signed out of the CLI or the folder is no longer linked, pull the environment by hand. Back up <code>.env.local</code> again, run <code>vercel env pull .env.local</code> and answer yes if it asks to overwrite, add back any lines the pull removed, such as <code>MANAGER_PASSWORD</code> and, if you set up Neon, <code>DATABASE_URL</code>, and then delete the backup with <code>rm ~/env-local-backup.txt</code>, as the step "Delete the backup" describes.</p>
           </div>
 </div>
 <div class="section">
@@ -233,7 +233,7 @@ next-env.d.ts
 <div class="step">Create a Neon database</div>
           <ol>
             <li>In the Neon console, create a project.</li>
-            <li>Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
+            <li>Pick the AWS (Amazon Web Services, the cloud service that Neon runs on) US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
             <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]</li>
             <li>Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>

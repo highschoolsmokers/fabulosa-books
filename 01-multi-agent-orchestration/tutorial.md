@@ -361,7 +361,7 @@ Vitest needs the same `@/*` path as TypeScript. It runs the tests in `tests/`.
 
 **Create .gitignore**
 
-`.gitignore` lists the files and folders that Git should not record. Each line is a pattern, and `*` stands for any text, so `*.tsbuildinfo` matches every file whose name ends in `.tsbuildinfo`.
+`.gitignore` lists the files and folders that Git should not record. Each line is a pattern, and `*` stands for any text, so `*.tsbuildinfo` matches every file whose name ends in `.tsbuildinfo`. The `.next/` folder holds the files Next.js writes while it builds and runs the app. `next-env.d.ts` is a type file that Next.js generates when it runs. TypeScript saves its progress in `.tsbuildinfo` files, because `tsconfig.json` sets `incremental`, which lets a later check reuse that progress.
 
 <!-- source: .gitignore -->
 ```plaintext
@@ -409,7 +409,7 @@ The Vercel command-line interface (CLI) is a program you run in a terminal. The 
 vercel login
 ```
 
-The command opens a sign-in page in your browser. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]
+The command opens a sign-in page in your browser. [ASSUMPTION: from the Vercel CLI at the time of writing; check the questions as they appear.]
 
 **Link the folder to a Vercel project**
 
@@ -417,7 +417,7 @@ The command opens a sign-in page in your browser. [ASSUMPTION: from the Vercel C
 vercel link
 ```
 
-`vercel link` asks for your team, then creates a project or links an existing one. It writes a `.vercel` folder, which `.gitignore` already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]
+`vercel link` asks for your team, then creates a project or links an existing one. It writes a `.vercel` folder, which `.gitignore` already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing; check the questions as they appear.]
 
 **Add a card to the AI Gateway**
 
@@ -446,7 +446,7 @@ Run the pull from the project folder:
 vercel env pull .env.local
 ```
 
-The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
+If the CLI asks whether to overwrite `.env.local`, answer yes. The `--yes` flag skips that question, as in `vercel env pull --yes .env.local`. The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
 The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours, and you don't need to pull again to renew it. While this folder is linked (`vercel link`) and you are signed in to the CLI (`vercel login`), the SDK gets a new token by itself when the old one expires, and keeps it in your computer's user data folder rather than in the project. If model calls still fail with an authentication error, the refresh has failed. The fallback at the end of this section pulls the environment by hand. [ASSUMPTION: the automatic refresh and where the token is kept are from the `@vercel/oidc` package at the time of writing; check them before you rely on them.]
 
@@ -468,7 +468,7 @@ The backup holds your password, so delete it once `.env.local` has the lines you
 rm ~/env-local-backup.txt
 ```
 
-If the automatic refresh fails, for example because you signed out of the CLI or the folder is no longer linked, pull the environment by hand. Back up `.env.local` again, run `vercel env pull .env.local`, add back any lines the pull removed, such as `MANAGER_PASSWORD` and, if you set up Neon, `DATABASE_URL`, and then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes.
+If the automatic refresh fails, for example because you signed out of the CLI or the folder is no longer linked, pull the environment by hand. Back up `.env.local` again, run `vercel env pull .env.local` and answer yes if it asks to overwrite, add back any lines the pull removed, such as `MANAGER_PASSWORD` and, if you set up Neon, `DATABASE_URL`, and then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes.
 
 ### Optional: Neon and the database connection string
 
@@ -477,7 +477,7 @@ You'll create a Neon database and add its connection string to `.env.local`, so 
 **Create a Neon database**
 
 1. In the Neon console, create a project.
-2. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
+2. Pick the AWS (Amazon Web Services, the cloud service that Neon runs on) US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
 3. Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]
 4. Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.
 
@@ -816,7 +816,7 @@ Checkpoint: the summary includes `Test Files  1 passed (1)` and `Tests  4 passed
 
 You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in the section "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.
 
-The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits and holidays belong to Alvin, who edits them on the Staff and Holidays pages in Part 9.
+The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder setting (true or false), and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits and holidays belong to Alvin, who edits them on the Staff and Holidays pages in Part 9.
 
 **Create `lib/seed.ts`**
 
@@ -1741,7 +1741,7 @@ Three of them carry the main work, and each touches two tables. `getSchedule` re
 
 Several details recur across the functions. The driver sends each value written inside a `sql` template, such as `${tokenHash}`, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. A tagged template is a function name written directly before backticks, as in `` sql`SELECT ...` ``. The function receives the text and each value separately. The `neon()` function from the driver returns this `sql` function. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]
 
-`ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so `${weekStart}::date + 7` is the date one week after the week starts.
+`ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` (a decimal number) and `::int` (a whole number) are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so `${weekStart}::date + 7` is the date one week after the week starts.
 
 `COALESCE` returns the first value that is not null (null means no value). The standing-rule key uses it to turn a missing shift list into `'all'`, which means the whole day.
 
@@ -2154,7 +2154,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 
 ### Signing in
 
-You'll write the sign-in code. Alvin signs in with the password from Part 3. A correct password starts a session: the browser keeps a random session token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request. A hash is a fixed-length fingerprint of a value, so the server can check a token without storing it.
+You'll write the sign-in code. Alvin signs in with the password from Part 3. A correct password starts a session: the browser keeps a random session token in a cookie, and the server keeps only a hash of it. A cookie is a small value that the browser stores and sends with each request.
 
 The cookie options in the code are: `httpOnly` keeps page scripts from reading the cookie. `secure` sends it only over HTTPS (encrypted web connections), and the app turns that on in production. `sameSite: 'lax'` keeps the browser from sending it on most requests that other sites start. `maxAge` sets how long the browser keeps it, in seconds. `path: '/'` makes the cookie apply to every page.
 
@@ -2383,9 +2383,9 @@ Checkpoint: the summary includes `Test Files  5 passed (5)` and `Tests  39 passe
 
 ### Shared pieces
 
-You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`. These attributes appear in the code:
+You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`. These attributes appear in the code:
 
-- `scope` names the header a table cell belongs to.
+- `scope` names the header cell that a table cell belongs to.
 - `defaultValue` and `defaultChecked` set the starting value of an input.
 - `role="alert"` asks screen readers to announce the text.
 - `aria-label` gives an element a label for screen readers.
@@ -2478,7 +2478,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
 }
 ```
 
-The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.
+The layout wraps every page with the same site header. Next.js renders it around each page, so each page writes only its own content.
 
 The layout takes `children`, the page's content, as a prop. `metadata` and `viewport` are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.
 
@@ -3191,7 +3191,7 @@ export default async function RequestsPage({
 }
 ```
 
-This page lists each person with their limit and key-holder flag, and it lists the standing rules. Each form posts to one of the actions in `app/manager/actions.ts`.
+This page lists each person with their limit and key-holder setting (true or false), and it lists the standing rules. Each form posts to one of the actions in `app/manager/actions.ts`.
 
 **Create `app/manager/staff/page.tsx`**
 
@@ -3815,9 +3815,9 @@ Before you start, you need a GitHub account, the optional Vercel and Neon steps 
 
 A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.
 
-Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the commit, either add the line `AGENTS.md` to `.gitignore`, or set `agentRules: false` in `next.config.ts`. Next.js keeps its notes between two marker lines, which make up a block, and may add that block to an AGENTS.md you already have. If you chose the setting, Next removes the block the next time the dev server starts, and deletes the file if the block is all it holds. In that case, run `npm run dev` once and stop it, or delete `AGENTS.md` by hand, before you run `git add .`. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit.
+Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. To keep it out of the commit, either add the line `AGENTS.md` to `.gitignore`, or set `agentRules: false` in `next.config.ts`. Next.js keeps its notes between two marker lines, which make up a block, and may add that block to an AGENTS.md you already have. If you chose the setting, Next.js removes the block the next time the dev server starts, and deletes the file if the block is all it holds. In that case, run `npm run dev` once and stop it, or delete `AGENTS.md` by hand, before you run `git add .`. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit.
 
-1. Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.
+1. Create an empty repository on GitHub, without a README (a description file that GitHub can show on the project page) or a .gitignore, and copy its address.
 2. Set your Git name and email once, if you have not already, with your own values. The `--global` flag saves each setting for your user account, so every repository you create uses it:
 
    ```bash
@@ -3851,14 +3851,14 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
    ( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )
    ```
 
-   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The `printf` command prints the question without moving to a new line. In `read -rs`, `-r` keeps backslashes in the value as typed, and `-s` hides the line as you type it, so nothing appears as you paste. Press Return when you finish. The `export` makes the value available to `npm`, which the command runs next.
+   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The `printf` command prints the question without moving to a new line. In `read -rs`, `-r` keeps backslashes in the value as typed, and `-s` hides the line as you type it, so nothing appears as you paste. Press Return when you finish. The `echo` command then prints a line break, so the next output starts on a new line. The `export` makes the value available to `npm`, which the command runs next.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production, as long as the password follows the character rule in Part 3. Reusing one password has a cost: anyone who gets a copy of `.env.local` or its backup can also sign in to the live app. This tutorial keeps one password to stay short. For a real app, give Production its own password.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
 
 If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
 
-Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 of "Deploy the app" again against it.
+Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs (the messages the live app prints while it runs) show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 of "Deploy the app" again against it.
 
 ### What's left after launch
 
