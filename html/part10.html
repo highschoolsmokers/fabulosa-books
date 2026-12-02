@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
           <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. <a href="part2.html">Part 2</a> explains why a model reviews fairness.</p>
-          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the history it receives. The review page passes in only the published weeks among the four before. The model reads only those counts, never the schedule itself.</p>
+          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the history it receives. The review page passes in only the published weeks among the four before. The model reads those counts with each person's name, id, and kind, but never the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fairness.ts">import { dayOfWeek } from './dates'
 import type { Assignment, Employee } from './types'
@@ -117,7 +117,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
           <p>You'll write the model job that drafts the announcement Alvin posts to the staff chat after Alvin publishes a week. The code writes each shift line from the calendar, and the model writes the wording around those lines.</p>
           <p>The writer uses <code>generateText</code>, which sends one prompt (the text the code sends to the model) and returns the text it gets back.</p>
           <p>Alvin reads the draft before posting, because the code does not compare it with the shift lines. The writer can take a note from Alvin, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.</p>
-          <p>Data note: both model prompts include staff names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
+          <p>Data note: both model prompts include staff names. The announcement prompt also includes each shift line, and the fairness prompt includes each person's shift counts, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.</p>
           <div class="step">Create <code>lib/agents/announcement.ts</code></div>
 <pre><code class="language-ts" data-source="lib/agents/announcement.ts">import { generateText, type LanguageModel } from 'ai'
 import { dayOfWeek } from '../dates'

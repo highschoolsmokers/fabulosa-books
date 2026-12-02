@@ -159,7 +159,7 @@ Each slot belongs to a date. A holiday closes a particular date, and time off co
 
 ### Changes after a week is published
 
-Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. The Neon storage (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval makes three separate saves; Part 7 explains the gap.
+Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin fills each one with a cover. Part 7 builds the approval, and Part 9 builds the action that runs it. The Neon storage (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval makes three separate saves; Part 7 explains the gap.
 
 ### No chat
 
@@ -3426,7 +3426,7 @@ You'll write the fairness reviewer, a model job that reads the week's counts and
 
 A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Part 2 explains why a model reviews fairness.
 
-`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the history it receives. The review page passes in only the published weeks among the four before. The model reads only those counts, never the schedule itself.
+`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the history it receives. The review page passes in only the published weeks among the four before. The model reads those counts with each person's name, id, and kind, but never the schedule itself.
 
 **Create `lib/fairness.ts`**
 
@@ -3533,7 +3533,7 @@ The writer uses `generateText`, which sends one prompt (the text the code sends 
 
 Alvin reads the draft before posting, because the code does not compare it with the shift lines. The writer can take a note from Alvin, and the instructions tell the model to treat it as content. The review page doesn't pass one yet.
 
-Data note: both model prompts include staff names and shift details, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
+Data note: both model prompts include staff names. The announcement prompt also includes each shift line, and the fairness prompt includes each person's shift counts, so that data goes to the model provider through the gateway. Check the provider's terms before you use real staff data.
 
 **Create `lib/agents/announcement.ts`**
 
