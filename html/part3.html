@@ -181,7 +181,7 @@ next-env.d.ts
           <p>You'll put Alvin's password in a local settings file, which Git doesn't commit because <code>.gitignore</code> lists it. In the code, manager means Alvin: <code>MANAGER_PASSWORD</code> holds Alvin's password, and the pages under <code>/manager</code> are Alvin's. Next.js reads it from <code>.env.local</code> as an environment variable: a named setting, such as <code>MANAGER_PASSWORD</code>, that a program reads when it starts. Choose a long password and keep it private.</p>
           <p>Alvin signs in with this one password, and <a href="part8.html">Part 8</a> explains how the sign-in works. Part 9 needs the password to sign in, and Part 10 sets it for production, so set it now.</p>
           <div class="step">Create <code>.env.local</code></div>
-          <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
+          <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose. Use only letters, numbers, and dashes, like the example. Next.js treats <code>#</code> as the start of a comment and <code>$</code> as the start of a variable name, so a password with either one is cut short without a warning.</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
           <p>Checkpoint: <code>.env.local</code> has a <code>MANAGER_PASSWORD</code> line. The Vercel, AI Gateway, and Neon steps add more lines, so keep this one.</p>
         </div>
@@ -215,7 +215,7 @@ next-env.d.ts
           <p>Run the pull from the project folder:</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
-          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull .env.local</code>, and then add back the lines in the steps "Add the password back" and "Add the database URL". Then delete the backup with <code>rm ~/env-local-backup.txt</code>, as the step "Delete the backup" describes. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
+          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether you pulled the environment more than twelve hours ago; if you did, the token has expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull .env.local</code>, and then add back the lines in the steps "Add the password back" and "Add the database connection string". Then delete the backup with <code>rm ~/env-local-backup.txt</code>, as the step "Delete the backup" describes. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
                     <div class="step">Add the password back</div>
           <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, copy it from the backup, or add this line with the password you chose:</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
@@ -225,7 +225,7 @@ next-env.d.ts
           </div>
 </div>
 <div class="section">
-<h2>Optional: Neon and the database URL</h2>
+<h2>Optional: Neon and the database connection string</h2>
 <div class="section-content">
 <p>You'll create a Neon database and add its connection string to <code>.env.local</code>, so saved schedules survive a restart. Skip this section to keep the memory version.</p>
 <div class="step">Create a Neon database</div>
@@ -236,8 +236,8 @@ next-env.d.ts
             <li>Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
           <p>Use a new, empty database. Create it in Neon, not through a Vercel integration (a setup that connects a service such as Neon to a Vercel project). In testing, the integration added <code>DATABASE_</code> variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>
-          <div class="step">Add the database URL</div>
-          <p>If <code>.env.local</code> has no <code>DATABASE_URL</code> line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in <a href="part8.html">Part 8</a> before you start the app:</p>
+          <div class="step">Add the database connection string</div>
+          <p>If <code>.env.local</code> has no <code>DATABASE_URL</code> line, add this line, with the connection string from the Neon step, which is the address and sign-in details the app uses to reach the database. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in <a href="part8.html">Part 8</a> before you start the app:</p>
 <pre><code class="language-plaintext">DATABASE_URL=paste-the-pooled-connection-string</code></pre>
           <p>Checkpoint: <code>.env.local</code> has <code>MANAGER_PASSWORD</code>, <code>DATABASE_URL</code> if you created the database, and <code>VERCEL_OIDC_TOKEN</code> if you set up the gateway.</p>
         </div>

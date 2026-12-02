@@ -81,7 +81,7 @@ The stack:
 - **AI SDK 7**, a library for calling AI models, for the two model jobs.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
-- **Vitest**, a test runner, for the tests of the dates, the rules, the fill, the requests, the storage code, and the two model jobs.
+- **Vitest**, a test runner, for the tests of the dates, the rules, the fill, the requests, the memory version of storage, and the two model jobs.
 
 Each code block that names a source file matches the finished app. Commands you type into a terminal (the window where you run programs) and sample output are written by hand, so the text your terminal shows may differ slightly.
 
@@ -381,7 +381,7 @@ Alvin signs in with this one password, and Part 8 explains how the sign-in works
 
 **Create `.env.local`**
 
-Create `.env.local` in the project folder, and add this line with a password you choose.
+Create `.env.local` in the project folder, and add this line with a password you choose. Use only letters, numbers, and dashes, like the example. Next.js treats `#` as the start of a comment and `$` as the start of a variable name, so a password with either one is cut short without a warning.
 
 ```plaintext
 MANAGER_PASSWORD=choose-a-long-password
@@ -448,7 +448,7 @@ vercel env pull .env.local
 
 The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
-The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull .env.local`, and then add back the lines in the steps "Add the password back" and "Add the database URL". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
+The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether you pulled the environment more than twelve hours ago; if you did, the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull .env.local`, and then add back the lines in the steps "Add the password back" and "Add the database connection string". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
 **Add the password back**
 
@@ -466,7 +466,7 @@ The backup holds your password, so delete it once `.env.local` has the lines you
 rm ~/env-local-backup.txt
 ```
 
-### Optional: Neon and the database URL
+### Optional: Neon and the database connection string
 
 You'll create a Neon database and add its connection string to `.env.local`, so saved schedules survive a restart. Skip this section to keep the memory version.
 
@@ -479,9 +479,9 @@ You'll create a Neon database and add its connection string to `.env.local`, so 
 
 Use a new, empty database. Create it in Neon, not through a Vercel integration (a setup that connects a service such as Neon to a Vercel project). In testing, the integration added `DATABASE_` variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]
 
-**Add the database URL**
+**Add the database connection string**
 
-If `.env.local` has no `DATABASE_URL` line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
+If `.env.local` has no `DATABASE_URL` line, add this line, with the connection string from the Neon step, which is the address and sign-in details the app uses to reach the database. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
 
 ```plaintext
 DATABASE_URL=paste-the-pooled-connection-string
@@ -1512,7 +1512,7 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
 
 You'll test approval, which can change a week that staff can already see.
 
-The tests check that approved time off (the test names say leave) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that the change removes exactly one assignment.
+The tests check that approved time off (one test name says leave) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that the change removes exactly one assignment.
 
 **Create `tests/requests.test.ts`**
 
@@ -2401,7 +2401,7 @@ Web and Next.js terms:
 
 A form sends its fields to its action as `FormData`. Each input's `name` becomes a key, and `formData.get(name)` reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.
 
-A file ending in `.tsx` is TypeScript with JSX. Attributes pass values to a component, such as `date="2026-11-25"`. The component receives them as one object of values, called props. `ReactNode` is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of Part 10 defines the other symbols on these pages. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as the `weekStart` field of `params`, which it awaits first.
+A file ending in `.tsx` is TypeScript with JSX. Attributes pass values to a component, such as `date="2026-11-25"`. The component receives them as one object of values, called props. `ReactNode` is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of Part 10 defines the other symbols on these pages. A folder name in brackets matches any value in that part of the address, and the page reads that value as the `weekStart` field of `params`, which it awaits first.
 
 **Create `components/Calendar.tsx`**
 
@@ -2551,7 +2551,7 @@ Through these actions, Alvin fills the week, sets a slot, publishes, approves re
 
 The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action runs the check that Part 2 describes.
 
-The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. The request action checks for a real person, valid dates, the one-week rule, and an identical pending request.
+The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. The request action checks for a real person, valid dates (the last day cannot come before the first), the one-week rule, and an identical pending request.
 
 **Create `app/actions.ts`**
 
@@ -3849,7 +3849,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 
    Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The `read -rs` command reads the line without showing it on screen, so nothing appears as you paste. Press Return when you finish. The `export` makes the value available to `npm`, which the command runs next.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
-6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production.
+6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production, as long as the password follows the character rule in Part 3.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
 
 If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
