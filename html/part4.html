@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Hours and holidays</h2>
         <div class="section-content">
-          <p>You'll turn the store's hours and holidays into the slots that every schedule is built from. The hours go in <code>lib/store.ts</code>, in the Store hours section below.</p>
+          <p>You'll turn the store's hours and holidays into the slots that every schedule is built from. The hours go in <code>lib/store.ts</code>, in this part.</p>
           <p>The store's hours and shifts are the ones Part 1 sets out. A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.</p>
         </div>
       </div>
@@ -267,6 +267,7 @@ export function slotLabel(slot: Slot): string {
         <h2>Test the dates and slots</h2>
         <div class="section-content">
           <p>You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.</p>
+          <p>The tests use Vitest, a test runner. <code>describe</code> groups related tests under a name, and <code>it</code> defines one test. <code>expect(value)</code> starts a check: <code>.toBe(x)</code> checks that the value equals <code>x</code>, <code>.toEqual(x)</code> checks that two objects hold the same contents, and <code>.toHaveLength(n)</code> checks how many items a list has.</p>
           <div class="step">Create <code>tests/dates.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/dates.test.ts">import { describe, expect, it } from 'vitest'
 import { slotsForWeek, shiftsOn } from '@/lib/calendar'

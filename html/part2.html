@@ -36,7 +36,7 @@
         <div class="section-content">
           <p>Each piece of the app has one job. Keep these jobs in mind as you read the build parts.</p>
           <ul>
-            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of violations. Publishing refuses a week that breaks one, and an edit to a single slot is refused when it adds a problem with a new message (Part 6 explains what counts as new). Other edits, such as a staff limit or a standing rule, save without that check.</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of problems. Publishing refuses a week that breaks one, and an edit to a single slot is refused when it adds a problem with a new message (Part 6 explains what counts as new). Other edits, such as a staff limit or a standing rule, save without that check.</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
             <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>

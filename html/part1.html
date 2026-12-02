@@ -54,10 +54,10 @@
           <p>A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and Alvin copies any draft to staff by hand.</p>
           <p>The stack:</p>
           <ul>
-            <li><strong>Next.js 16</strong>, a framework for building web apps with React, for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
-            <li><strong>AI SDK 7</strong> for the two model jobs.</li>
-            <li><strong>Vercel AI Gateway</strong> for model access, with no provider key in the code, as Part 3 describes.</li>
-            <li><strong>Neon</strong> for Postgres, the database the deployed app uses. Without a database, the app keeps its data in memory.</li>
+            <li><strong>Next.js 16</strong>, a framework for building web apps on React (the screen library in 'The tools'), for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
+            <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.</li>
+            <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes.</li>
+            <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. Without a database, the app keeps its data in memory.</li>
             <li><strong>Vitest</strong> for the tests of the rules, the fill, and the requests.</li>
           </ul>
           <p>Each code block that names a source file is copied from the finished app. Shell commands and sample output are typed by hand.</p>
@@ -107,6 +107,20 @@
             <li><code>extends</code> in a type says one type builds on another, and <code>Partial&lt;Seed&gt;</code> makes every field of <code>Seed</code> optional.</li>
             <li><code>renderCell?.(...)</code> calls a function only if it exists. It is the optional form of <code>?.</code> for a function.</li>
             <li><code>this</code> refers to the object a method belongs to, so <code>this.getSchedule</code> calls another method of the same object.</li>
+            <li><code>type</code> gives a name to a type, as in <code>type Day = 0 | 1</code>. <code>import type</code> brings in a type only, and TypeScript removes it when the code runs.</li>
+            <li><code>switch</code> picks one <code>case</code> by value. Each case ends with <code>break</code> or <code>return</code>, so the code stops there.</li>
+            <li><code>Array.from({ length: n }, (_, i) =&gt; ...)</code> makes a list of <code>n</code> items. <code>i</code> is each item's position, counting from 0, and <code>_</code> marks a value the code doesn't use.</li>
+            <li><code>.filter(test)</code> keeps the items that pass a test. <code>.find(test)</code> returns the first item that passes. <code>.flatMap(fn)</code> maps each item to a list and joins the lists into one. <code>.includes(value)</code> checks whether a list holds a value. <code>.every(test)</code> checks that every item passes.</li>
+            <li><code>a.localeCompare(b)</code> compares two pieces of text in dictionary order and returns a negative, zero or positive number. A sort function returns one of those numbers for each pair, which sets their order. In <code>x || y</code>, <code>y</code> is used when <code>x</code> is zero or empty, so the second comparison breaks ties.</li>
+            <li><code>x++</code> adds one to <code>x</code> after its value is used, and <code>x--</code> subtracts one. <code>turns[i++]</code> reads <code>turns[i]</code>, then adds one to <code>i</code>.</li>
+            <li><code>export default</code> marks the one main value that a file gives to other files.</li>
+            <li><code>process.env</code> holds the settings the host provides, such as <code>DATABASE_URL</code>. <code>NODE_ENV</code> is one of them, and says whether the app runs in production.</li>
+            <li><code>60_000</code> is the number 60000. Underscores only make long numbers easier to read.</li>
+            <li><code>encodeURIComponent(text)</code> makes text safe to put in a web address. <code>Object.entries(object)</code> returns each key and value of an object as a pair.</li>
+            <li><code>z.array(item)</code> describes a list of items, and <code>z.string()</code> describes text.</li>
+            <li><code>new</code> creates an object from a class, as in <code>new Map()</code> or <code>new ToolLoopAgent({ ... })</code>.</li>
+            <li><code>JSON.stringify(value)</code> turns a value into JSON text.</li>
+            <li><code>import.meta.url</code> is the address of the current file. In <code>/gm</code>, <code>g</code> finds every match and <code>m</code> makes <code>^</code> and <code>$</code> match at each line break. <code>.filter(Boolean)</code> keeps only the values that are not empty, zero or false.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
             <li><code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
             <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
@@ -171,7 +185,7 @@
             <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
             <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
-            <li>Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
+            <li>Next.js may be new to you, and 'The tools' defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
           </ul>
         </div>
       </div>

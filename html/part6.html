@@ -37,7 +37,8 @@
       <div class="section">
         <h2>The fill</h2>
         <div class="section-content">
-          <p>You'll write the fill itself, following the steps above. The step limit means a hard week can't run forever.</p>
+          <p>You'll write the fill itself, following the steps in this part. The step limit means a hard week can't run forever.</p>
+          <p>The fill is a depth-first search with backtracking. The slot with the fewest candidates is tried first. When a placement breaks a rule, the search takes it back and tries the next candidate. The search stops after SEARCH_LIMIT steps, and any slot it has not filled is reported as unfilled.</p>
           <div class="step">Create <code>lib/fill.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fill.ts">import { sameSlot, slotsForWeek } from './calendar'
 import { validateSchedule, type RuleContext } from './rules'
