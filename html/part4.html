@@ -231,8 +231,8 @@ export function weekDates(weekStart: string): string[] {
       <div class="section">
         <h2>Slots for a week</h2>
         <div class="section-content">
-          <p>A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.</p>
           <p>You'll write the function that lists a week's 21 slots and removes any that a holiday closes. In <a href="part6.html">Part 6</a>, the fill puts one person in each slot.</p>
+          <p>A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.</p>
           <div class="step">Create <code>lib/calendar.ts</code></div>
 <pre><code class="language-ts" data-source="lib/calendar.ts">import { dayOfWeek, weekDates } from './dates'
 import { DAY_NAMES, SHIFT_TYPES } from './store'

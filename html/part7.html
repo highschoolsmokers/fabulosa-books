@@ -36,7 +36,7 @@
         <h2>Approving a request</h2>
         <div class="section-content">
           <p>You'll write the functions that approve a request. Approval changes three things: the request itself, the week, and the record of the absence. <code>approvePto</code> and <code>approveSick</code> take a request and that week's assignments. Each returns the record to save, the assignments it removes, and the assignments it keeps.</p>
-          <p>Approving time off records the time off, then removes that person's assignments on those dates. Approving a sick report records a sick call, then removes that person's assignments that day. The absence stays on record, so the rules keep that person off the date when Alvin fills the open slots.</p>
+          <p>Approval removes that person's assignments on those dates. The absence stays on record, so the rules keep that person off the date when Alvin fills the open slots.</p>
           <p>In <a href="part9.html">Part 9</a>, <code>decideRequest</code> makes three saves for an approval, in this order: the absence record, the kept assignments for the week, and the request's status. Each save is separate, so a failure between them can leave the schedule and the records out of step.</p>
           <div class="step">Create <code>lib/requests.ts</code></div>
 <pre><code class="language-ts" data-source="lib/requests.ts">import type { Assignment, Request, SickCall, TimeOff } from './types'

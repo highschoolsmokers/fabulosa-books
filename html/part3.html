@@ -193,7 +193,7 @@ next-env.d.ts
           <p>The gateway needs a token from Vercel, a long secret string that identifies you to the service. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
           <div class="step">Install the Vercel CLI</div>
 <pre><code class="language-bash">npm install -g vercel</code></pre>
-          <p>The Vercel command-line interface (CLI) is a program you run in a terminal. The <code>-g</code> flag, for global, installs the package for the whole computer rather than for this project, so <code>vercel</code> runs from any folder. Installing it can need write access to npm's global folder. If the install fails with a permissions error, follow npm's guide rather than running it with sudo (a command that runs with administrator rights).</p>
+          <p>The Vercel command-line interface (CLI) is a program you run in a terminal. The <code>-g</code> flag, for global, installs the package for the whole computer rather than for this project, so <code>vercel</code> runs from any folder. Installing it can need write access to npm's global folder. If the install fails with a permissions error, follow <a href="https://docs.npmjs.com/resolving-eacces-permissions-errors-when-installing-packages-globally">npm's guide to permissions errors</a> rather than running it with sudo (a command that runs with administrator rights).</p>
           <div class="step">Sign in to Vercel</div>
 <pre><code class="language-bash">vercel login</code></pre>
 <p>The command opens a sign-in page in your browser. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]</p>
