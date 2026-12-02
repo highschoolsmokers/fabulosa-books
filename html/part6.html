@@ -135,6 +135,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
         <h2>Test the fill</h2>
         <div class="section-content">
           <p>You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill. The test named <em>credits a cover to the latest recorded absence on the shift</em> is artificial: it records a sick call for someone who never held that slot, so it isolates the rule that the latest sick call decides whom the cover is for.</p>
+          <p>This file adds <code>.toBeGreaterThan(n)</code>, which checks that a number is larger than <code>n</code>.</p>
           <div class="step">Create <code>tests/fill.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/fill.test.ts">import { describe, expect, it } from 'vitest'
 import { candidatesFor, fill } from '@/lib/fill'

@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Shared pieces</h2>
         <div class="section-content">
-          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. The pages use the Next.js terms defined in this part, so learn them first. A few attributes in this code are worth knowing:</p>
+          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. A few attributes in this code are worth knowing:</p>
           <ul>
             <li><code>scope</code> names the header a table cell belongs to.</li>
             <li><code>defaultValue</code> and <code>defaultChecked</code> set the starting value of an input.</li>
@@ -177,7 +177,7 @@ td select { max-width: 100%; }</code></pre>
         <div class="section-content">
           <p>You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks. Each of Alvin's actions calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message.</p>
           <p>Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff and holiday lists.</p>
-          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action has its own check, which Part 2 describes: it refuses a holiday that would close a slot someone still holds. The code calls a holiday a closure.</p>
+          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action has its own check, which Part 2 describes: it refuses a holiday that would close a slot someone still holds.</p>
           <p>The public actions are <code>login</code>, <code>logout</code>, and <code>submitRequest</code>. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.</p>
           <div class="step">Create <code>app/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/actions.ts">'use server'
@@ -955,9 +955,9 @@ export default async function HolidaysPage({
 </ol>
 <div class="step">Approve the request, fill the cover, and publish</div>
 <ol>
-<li>At <code>/manager/requests</code>, approve the request. The week page then shows <code>Approved. 1 shift(s) are open for cover.</code></li>
+<li>At <code>http://localhost:3000/manager/requests</code>, approve the request. The week page then shows <code>Approved. 1 shift(s) are open for cover.</code></li>
 <li>On the week page, choose <strong>Fill</strong> again. The fill marks the cover as "covering" the person who was out.</li>
-<li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today. If it doesn't, open <code>/published/2026-11-22</code> directly.</li>
+<li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today. If it doesn't, open <code>http://localhost:3000/published/2026-11-22</code> directly.</li>
 </ol>
 <p>Checkpoint: the week page shows no open slots and the week is published.</p>
         </div>

@@ -25,6 +25,12 @@
     <main id="main">
 
       <div class="section">
+        <h2>Who this is for</h2>
+        <div class="section-content">
+          <p>This tutorial is for people with little to no app development experience and some familiarity with coding languages. It also expects some familiarity with React, the library that draws the screens. If React is new to you, read its entry in The tools below before you start.</p>
+        </div>
+      </div>
+      <div class="section">
         <h2>The store</h2>
         <div class="section-content">
           <p>Read the store's history for context. You don't need it to write any code, so move on when you're ready.</p>
@@ -46,15 +52,26 @@
         </div>
       </div>
       <div class="section">
+        <h2>The tools</h2>
+        <div class="section-content">
+          <p>The tutorial uses one language, JavaScript, and four tools built on it: Node.js, TypeScript, React and Next.js. Each term is defined here, and later parts use the names without defining them again.</p>
+          <p><strong>JavaScript</strong> is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A request is a message from a browser that asks for a page or sends a form.</p>
+          <p><strong>Node.js</strong> is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.</p>
+          <p><strong>TypeScript</strong> is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. TypeScript checks the types before the app runs, so it can flag a mistake such as passing text where a number belongs. The app's files end in <code>.ts</code> or <code>.tsx</code>.</p>
+          <p><strong>React</strong> is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.</p>
+          <p><strong>Next.js</strong> is a framework built on React. A framework is a set of ready-made parts and rules that an app is built from. Next.js handles the parts an app needs around the screens: an address for each page, the server actions behind the forms, and the build that turns the code into a running app.</p>
+        </div>
+      </div>
+      <div class="section">
         <h2>What you'll build</h2>
         <div class="section-content">
-          <p>Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot. Alvin clicks Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model calls in Part 10.</p>
+          <p>Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model calls in Part 10.</p>
           <p>Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.</p>
           <p>Publishing a week needs every slot to have one person and no rule broken. Staff see the published week on a read-only page.</p>
           <p>A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and Alvin copies any draft to staff by hand.</p>
           <p>The stack:</p>
           <ul>
-            <li><strong>Next.js 16</strong>, a framework for building web apps on React (defined in 'The tools' below), for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
+            <li><strong>Next.js 16</strong>, the framework described in The tools above, for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
             <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.</li>
             <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. Without a database, the app keeps its data in memory.</li>
@@ -64,20 +81,9 @@
         </div>
       </div>
       <div class="section">
-        <h2>The tools</h2>
-        <div class="section-content">
-          <p>The tutorial is built on five tools. Each one is defined here, and later parts use the names without defining them again.</p>
-          <p><strong>JavaScript</strong> is the programming language of the web. On the front end, it runs in the browser and changes what the reader sees and clicks. On the back end, it runs on a server, where it reads and writes data and handles requests the browser cannot handle itself.</p>
-          <p><strong>Node.js</strong> is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.</p>
-          <p><strong>TypeScript</strong> is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. The tools check the types before the app runs, so a mistake such as passing text where a number belongs is caught early. The app's files end in <code>.ts</code> or <code>.tsx</code>.</p>
-          <p><strong>React</strong> is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.</p>
-          <p><strong>Next.js</strong> is a framework built on React. It handles the parts an app needs around the screens: an address for each page, the server actions behind the forms, and the build that turns the code into a running app.</p>
-        </div>
-      </div>
-      <div class="section">
         <h2>The syntax you'll see</h2>
         <div class="section-content">
-          <p>The code uses a few symbols that plain JavaScript doesn't. Each one is explained here, and the later parts use them without explaining them again.</p>
+          <p>The code uses some syntax beyond plain JavaScript. This list defines each symbol once. Later parts use them without defining them again, so come back here when you meet one.</p>
           <ul>
             <li><code>=&gt;</code> is a short way to write a function. <code>(day) =&gt; day + 1</code> takes a day and returns the next one.</li>
             <li>Curly braces in JSX put a value into the markup. <code>{person.name}</code> shows the name stored in <code>person</code>.</li>
@@ -114,18 +120,24 @@
             <li><code>switch</code> picks one <code>case</code> by value. Each case ends with <code>break</code> or <code>return</code>, so the code stops there.</li>
             <li><code>Array.from({ length: n }, (_, i) =&gt; ...)</code> makes a list of <code>n</code> items. <code>i</code> is each item's position, counting from 0, and <code>_</code> marks a value the code doesn't use.</li>
             <li><code>.filter(test)</code> keeps the items that pass a test. <code>.find(test)</code> returns the first item that passes. <code>.flatMap(fn)</code> maps each item to a list and joins the lists into one. <code>.includes(value)</code> checks whether a list holds a value. <code>.every(test)</code> checks that every item passes.</li>
-            <li><code>a.localeCompare(b)</code> compares two pieces of text in dictionary order and returns a negative, zero or positive number. A sort function returns one of those numbers for each pair, which sets their order. In <code>x || y</code>, <code>y</code> is used when <code>x</code> is zero or empty, so the second comparison breaks ties.</li>
+            <li><code>a.localeCompare(b)</code> compares two pieces of text in dictionary order and returns a negative, zero or positive number. A sort function returns one of those numbers for each pair, which sets their order.</li>
+            <li>In <code>x || y</code>, <code>y</code> is used when <code>x</code> is zero or empty, so the second comparison breaks ties.</li>
             <li><code>x++</code> adds one to <code>x</code> after its value is used, and <code>x--</code> subtracts one. <code>turns[i++]</code> reads <code>turns[i]</code>, then adds one to <code>i</code>.</li>
             <li><code>export default</code> marks the one main value that a file gives to other files.</li>
             <li><code>process.env</code> holds the settings the host provides, such as <code>DATABASE_URL</code>. <code>NODE_ENV</code> is one of them, and says whether the app runs in production.</li>
             <li><code>60_000</code> is the number 60000. Underscores only make long numbers easier to read.</li>
-            <li><code>encodeURIComponent(text)</code> makes text safe to put in a web address. <code>Object.entries(object)</code> returns each key and value of an object as a pair.</li>
+            <li><code>encodeURIComponent(text)</code> makes text safe to put in a web address.</li>
+            <li><code>Object.entries(object)</code> returns each key and value of an object as a pair.</li>
             <li><code>z.array(item)</code> describes a list of items, and <code>z.string()</code> describes text.</li>
-            <li><code>new</code> creates an object from a class, as in <code>new Map()</code> or <code>new ToolLoopAgent({ ... })</code>.</li>
+            <li><code>new</code> creates an object from a class, as in <code>new ToolLoopAgent({ ... })</code>.</li>
             <li><code>JSON.stringify(value)</code> turns a value into JSON text.</li>
-            <li><code>import.meta.url</code> is the address of the current file. In <code>/gm</code>, <code>g</code> finds every match and <code>m</code> makes <code>^</code> and <code>$</code> match at each line break. <code>.filter(Boolean)</code> keeps only the values that are not empty, zero or false.</li>
+            <li><code>import.meta.url</code> is the address of the current file.</li>
+            <li>In <code>/gm</code>, <code>g</code> finds every match, and <code>m</code> makes <code>^</code> and <code>$</code> match at each line break.</li>
+            <li><code>.filter(Boolean)</code> keeps only the values that are not empty, zero or false.</li>
             <li><code>Intl.DateTimeFormat</code> is a built-in tool that formats dates for a locale, such as the year-month-day order used here.</li>
-            <li><code>text.split(',')</code> cuts text into a list at each separator. <code>.slice(0, 10)</code> returns the part of a list or text from position 0 up to, but not including, 10. <code>.map(Number)</code> turns each item of a list into a number.</li>
+            <li><code>text.split(',')</code> cuts text into a list at each separator.</li>
+            <li><code>.slice(0, 10)</code> returns the part of a list or text from position 0 up to, but not including, 10.</li>
+            <li><code>.map(Number)</code> turns each item of a list into a number.</li>
             <li><code>/pattern/.test(text)</code> returns true when the text matches the pattern.</li>
             <li><code>.some(test)</code> checks whether at least one item passes a test. <code>.push(item)</code> adds an item to the end of a list.</li>
             <li><code>for (const item of list)</code> runs the loop body once for each item. <code>continue</code> skips the rest of the body and moves to the next item.</li>
@@ -135,11 +147,18 @@
             <li>A function that calls itself, such as <code>search(i + 1)</code> inside <code>search</code>, is a recursive call. Each call handles one step and hands the next step to another call of itself.</li>
             <li><code>Request['status']</code> is the type of one field of a type, here the status field of a request. <code>A &amp; B</code> is an intersection: a type that has the fields of both A and B.</li>
             <li><code>readFile(path, 'utf8')</code> reads a file's text. <code>process.exit(code)</code> stops the program, where 0 means success and any other number means failure.</li>
-            <li><code>===</code> and <code>!==</code> check whether two values are equal or not equal, without converting one type to another. <code>%</code> gives the remainder after division, so <code>7 % 2</code> is 1.</li>
-            <li><code>throw new Error('...')</code> stops the current code and passes an error to whatever called it, where a <code>catch</code> block can handle it. <code>let</code> declares a variable that can change, and <code>const</code> declares one that is set once.</li>
-            <li><code>list.join(', ')</code> joins the items of a list into one text, with the separator between them. <code>text.replace(pattern, new)</code> replaces the parts of text that match a pattern. <code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a SQL comment looks.</li>
-            <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970, the Unix epoch. <code>randomUUID()</code>, from Node's <code>crypto</code> module, makes a random id that is practically unique.</li>
-            <li><code>String(value)</code> turns a value into text, and <code>Number(text)</code> turns text into a number. <code>Number.isInteger(n)</code> checks that a number has no fraction part. <code>.trim()</code> removes spaces from the start and end of text.</li>
+            <li><code>===</code> and <code>!==</code> check whether two values are equal or not equal, without converting one type to another.</li>
+            <li><code>%</code> gives the remainder after division, so <code>7 % 2</code> is 1.</li>
+            <li><code>throw new Error('...')</code> stops the current code and passes an error to whatever called it, where a <code>catch</code> block can handle it.</li>
+            <li><code>let</code> declares a variable that can change, and <code>const</code> declares one that is set once.</li>
+            <li><code>list.join(', ')</code> joins the items of a list into one text, with the separator between them.</li>
+            <li><code>text.replace(pattern, new)</code> replaces the parts of text that match a pattern.</li>
+            <li><code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a SQL comment looks.</li>
+            <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970, the Unix epoch.</li>
+            <li><code>randomUUID()</code>, from Node's <code>crypto</code> module, makes a random id that is practically unique.</li>
+            <li><code>String(value)</code> turns a value into text, and <code>Number(text)</code> turns text into a number.</li>
+            <li><code>Number.isInteger(n)</code> checks that a number has no fraction part.</li>
+            <li><code>.trim()</code> removes spaces from the start and end of text.</li>
             <li><code>formData.getAll(name)</code> returns every value of a field that appears more than once, as a list.</li>
             <li><code>'\n'</code> inside quotes is a line break.</li>
             <li><code>new URL('./', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from Node's <code>url</code> module, turns that address into a file path on disk.</li>
@@ -198,7 +217,7 @@
       <div class="section">
         <h2>What you need</h2>
         <div class="section-content">
-          <p>Check this list before you start, so you don't stop partway through. This tutorial is for people with little to no app development experience, some familiarity with coding languages, and some familiarity with React. To run the app on your own computer, you need only Node.js and a password line in a settings file.</p>
+          <p>Check this list before you start, so you don't stop partway through. To run the app on your own computer, you need only Node.js and a password line in a settings file.</p>
           <ul>
             <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later.</li>
             <li>A code editor, such as VS Code.</li>

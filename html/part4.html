@@ -124,7 +124,7 @@ export interface Request {
         <h2>Store hours</h2>
         <div class="section-content">
           <p>You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests in Test the dates and slots check the week's dates and slot counts, not the hours.</p>
-          <p>The file <code>lib/store.ts</code> holds the store's hours, which set each shift's times. Here "store" means the bookstore, not the data store that Part 8 builds.</p>
+          <p>The file <code>lib/store.ts</code> holds the store's hours. Here "store" means the bookstore, not the data store that Part 8 builds.</p>
           <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 
@@ -262,23 +262,18 @@ export function sameSlot(a: Slot, b: Slot): boolean {
 export function slotLabel(slot: Slot): string {
   return `${DAY_NAMES[dayOfWeek(slot.date)]} ${slot.date} ${slot.shift}`
 }</code></pre>
-          <p><code>shiftsOn</code> returns the shifts that run on a date: every shift, unless a holiday lists fewer. <code>slotsForWeek</code> returns every slot the store runs in a week. Each rule and each fill step starts from these slots, so a closed shift never needs a person.</p>
+          <p><code>shiftsOn</code> keeps only the shifts a holiday lists, when a holiday falls on the date, and <code>slotsForWeek</code> pairs each date with those shifts to build the week's slots. Each rule and each fill step starts from these slots, so a closed shift never needs a person.</p>
         </div>
       </div>
       <div class="section">
         <h2>Test the dates and slots</h2>
         <div class="section-content">
           <p>You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.</p>
-          <p>The tests use Vitest, a test runner. <code>describe</code> groups related tests under a name, and <code>it</code> defines one test. <code>expect(value)</code> starts a check, and each check is called a matcher. The tests in this part use these:</p>
+          <p>The tests use Vitest, a test runner. <code>describe</code> groups related tests under a name, and <code>it</code> defines one test. <code>expect(value)</code> starts a check. The method after it, such as <code>.toBe(x)</code>, is called a matcher. The tests in this part use these three:</p>
           <ul>
             <li><code>.toBe(x)</code> checks that the value equals <code>x</code>.</li>
             <li><code>.toEqual(x)</code> checks that two objects hold the same contents.</li>
             <li><code>.toHaveLength(n)</code> checks how many items a list has.</li>
-            <li><code>.toMatchObject(x)</code> checks that an object has the fields of <code>x</code>.</li>
-            <li><code>.toContain(x)</code> checks that a list or text includes <code>x</code>.</li>
-            <li><code>.toBeGreaterThan(n)</code> checks that a number is larger than <code>n</code>.</li>
-            <li><code>.toBeNull()</code> checks that a value is <code>null</code>.</li>
-            <li><code>.not</code> before a matcher reverses it, so <code>.not.toBe(x)</code> checks that the value is not <code>x</code>.</li>
           </ul>
           <div class="step">Create <code>tests/dates.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/dates.test.ts">import { describe, expect, it } from 'vitest'

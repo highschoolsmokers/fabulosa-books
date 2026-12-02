@@ -8,6 +8,10 @@
 
 ## Part 1: A Cat Calendar on the Wall
 
+### Who this is for
+
+This tutorial is for people with little to no app development experience and some familiarity with coding languages. It also expects some familiarity with React, the library that draws the screens. If React is new to you, read its entry in The tools below before you start.
+
 ### The store
 
 Read the store's history for context. You don't need it to write any code, so move on when you're ready.
@@ -34,9 +38,23 @@ The app replaces a cat calendar. Every week, Alvin wrote names on it by hand. To
 
 Writing the names in was the easy part. A paper calendar can't track limits, holidays, time off, and sick calls together, so Alvin had to keep in mind everything it could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.
 
+### The tools
+
+The tutorial uses one language, JavaScript, and four tools built on it: Node.js, TypeScript, React and Next.js. Each term is defined here, and later parts use the names without defining them again.
+
+**JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A request is a message from a browser that asks for a page or sends a form.
+
+**Node.js** is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.
+
+**TypeScript** is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. TypeScript checks the types before the app runs, so it can flag a mistake such as passing text where a number belongs. The app's files end in `.ts` or `.tsx`.
+
+**React** is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.
+
+**Next.js** is a framework built on React. A framework is a set of ready-made parts and rules that an app is built from. Next.js handles the parts an app needs around the screens: an address for each page, the server actions behind the forms, and the build that turns the code into a running app.
+
 ### What you'll build
 
-Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot. Alvin clicks Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model calls in Part 10.
+Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model calls in Part 10.
 
 Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.
 
@@ -46,7 +64,7 @@ A model helps in two places. It reviews a week for fairness, and it drafts the n
 
 The stack:
 
-- **Next.js 16**, a framework for building web apps on React (defined in 'The tools' below), for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.
+- **Next.js 16**, the framework described in The tools above, for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.
 - **AI SDK 7**, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. Without a database, the app keeps its data in memory.
@@ -54,23 +72,9 @@ The stack:
 
 Each code block that names a source file matches the finished app. Shell commands and sample output are written by hand, so your terminal may show slightly different text.
 
-### The tools
-
-The tutorial is built on five tools. Each one is defined here, and later parts use the names without defining them again.
-
-**JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what the reader sees and clicks. On the back end, it runs on a server, where it reads and writes data and handles requests the browser cannot handle itself.
-
-**Node.js** is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.
-
-**TypeScript** is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. The tools check the types before the app runs, so a mistake such as passing text where a number belongs is caught early. The app's files end in `.ts` or `.tsx`.
-
-**React** is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.
-
-**Next.js** is a framework built on React. It handles the parts an app needs around the screens: an address for each page, the server actions behind the forms, and the build that turns the code into a running app.
-
 ### The syntax you'll see
 
-The code uses a few symbols that plain JavaScript doesn't. Each one is explained here, and the later parts use them without explaining them again.
+The code uses some syntax beyond plain JavaScript. This list defines each symbol once. Later parts use them without defining them again, so come back here when you meet one.
 
 - `=>` is a short way to write a function. `(day) => day + 1` takes a day and returns the next one.
 - Curly braces in JSX put a value into the markup. `{person.name}` shows the name stored in `person`.
@@ -107,18 +111,24 @@ The code uses a few symbols that plain JavaScript doesn't. Each one is explained
 - `switch` picks one `case` by value. Each case ends with `break` or `return`, so the code stops there.
 - `Array.from({ length: n }, (_, i) => ...)` makes a list of `n` items. `i` is each item's position, counting from 0, and `_` marks a value the code doesn't use.
 - `.filter(test)` keeps the items that pass a test. `.find(test)` returns the first item that passes. `.flatMap(fn)` maps each item to a list and joins the lists into one. `.includes(value)` checks whether a list holds a value. `.every(test)` checks that every item passes.
-- `a.localeCompare(b)` compares two pieces of text in dictionary order and returns a negative, zero or positive number. A sort function returns one of those numbers for each pair, which sets their order. In `x || y`, `y` is used when `x` is zero or empty, so the second comparison breaks ties.
+- `a.localeCompare(b)` compares two pieces of text in dictionary order and returns a negative, zero or positive number. A sort function returns one of those numbers for each pair, which sets their order.
+- In `x || y`, `y` is used when `x` is zero or empty, so the second comparison breaks ties.
 - `x++` adds one to `x` after its value is used, and `x--` subtracts one. `turns[i++]` reads `turns[i]`, then adds one to `i`.
 - `export default` marks the one main value that a file gives to other files.
 - `process.env` holds the settings the host provides, such as `DATABASE_URL`. `NODE_ENV` is one of them, and says whether the app runs in production.
 - `60_000` is the number 60000. Underscores only make long numbers easier to read.
-- `encodeURIComponent(text)` makes text safe to put in a web address. `Object.entries(object)` returns each key and value of an object as a pair.
+- `encodeURIComponent(text)` makes text safe to put in a web address.
+- `Object.entries(object)` returns each key and value of an object as a pair.
 - `z.array(item)` describes a list of items, and `z.string()` describes text.
-- `new` creates an object from a class, as in `new Map()` or `new ToolLoopAgent({ ... })`.
+- `new` creates an object from a class, as in `new ToolLoopAgent({ ... })`.
 - `JSON.stringify(value)` turns a value into JSON text.
-- `import.meta.url` is the address of the current file. In `/gm`, `g` finds every match and `m` makes `^` and `$` match at each line break. `.filter(Boolean)` keeps only the values that are not empty, zero or false.
+- `import.meta.url` is the address of the current file.
+- In `/gm`, `g` finds every match, and `m` makes `^` and `$` match at each line break.
+- `.filter(Boolean)` keeps only the values that are not empty, zero or false.
 - `Intl.DateTimeFormat` is a built-in tool that formats dates for a locale, such as the year-month-day order used here.
-- `text.split(',')` cuts text into a list at each separator. `.slice(0, 10)` returns the part of a list or text from position 0 up to, but not including, 10. `.map(Number)` turns each item of a list into a number.
+- `text.split(',')` cuts text into a list at each separator.
+- `.slice(0, 10)` returns the part of a list or text from position 0 up to, but not including, 10.
+- `.map(Number)` turns each item of a list into a number.
 - `/pattern/.test(text)` returns true when the text matches the pattern.
 - `.some(test)` checks whether at least one item passes a test. `.push(item)` adds an item to the end of a list.
 - `for (const item of list)` runs the loop body once for each item. `continue` skips the rest of the body and moves to the next item.
@@ -128,11 +138,18 @@ The code uses a few symbols that plain JavaScript doesn't. Each one is explained
 - A function that calls itself, such as `search(i + 1)` inside `search`, is a recursive call. Each call handles one step and hands the next step to another call of itself.
 - `Request['status']` is the type of one field of a type, here the status field of a request. `A & B` is an intersection: a type that has the fields of both A and B.
 - `readFile(path, 'utf8')` reads a file's text. `process.exit(code)` stops the program, where 0 means success and any other number means failure.
-- `===` and `!==` check whether two values are equal or not equal, without converting one type to another. `%` gives the remainder after division, so `7 % 2` is 1.
-- `throw new Error('...')` stops the current code and passes an error to whatever called it, where a `catch` block can handle it. `let` declares a variable that can change, and `const` declares one that is set once.
-- `list.join(', ')` joins the items of a list into one text, with the separator between them. `text.replace(pattern, new)` replaces the parts of text that match a pattern. `/--.*$/gm` matches a double dash and the rest of its line, which is how a SQL comment looks.
-- `Date.now()` returns the current time as a count of milliseconds since 1970, the Unix epoch. `randomUUID()`, from Node's `crypto` module, makes a random id that is practically unique.
-- `String(value)` turns a value into text, and `Number(text)` turns text into a number. `Number.isInteger(n)` checks that a number has no fraction part. `.trim()` removes spaces from the start and end of text.
+- `===` and `!==` check whether two values are equal or not equal, without converting one type to another.
+- `%` gives the remainder after division, so `7 % 2` is 1.
+- `throw new Error('...')` stops the current code and passes an error to whatever called it, where a `catch` block can handle it.
+- `let` declares a variable that can change, and `const` declares one that is set once.
+- `list.join(', ')` joins the items of a list into one text, with the separator between them.
+- `text.replace(pattern, new)` replaces the parts of text that match a pattern.
+- `/--.*$/gm` matches a double dash and the rest of its line, which is how a SQL comment looks.
+- `Date.now()` returns the current time as a count of milliseconds since 1970, the Unix epoch.
+- `randomUUID()`, from Node's `crypto` module, makes a random id that is practically unique.
+- `String(value)` turns a value into text, and `Number(text)` turns text into a number.
+- `Number.isInteger(n)` checks that a number has no fraction part.
+- `.trim()` removes spaces from the start and end of text.
 - `formData.getAll(name)` returns every value of a field that appears more than once, as a list.
 - `'\n'` inside quotes is a line break.
 - `new URL('./', import.meta.url)` builds a web-style address for a path, relative to the current file. `fileURLToPath(url)`, from Node's `url` module, turns that address into a file path on disk.
@@ -175,7 +192,7 @@ The store has six regular staff and two on-call staff. An on-call person is mark
 
 ### What you need
 
-Check this list before you start, so you don't stop partway through. This tutorial is for people with little to no app development experience, some familiarity with coding languages, and some familiarity with React. To run the app on your own computer, you need only Node.js and a password line in a settings file.
+Check this list before you start, so you don't stop partway through. To run the app on your own computer, you need only Node.js and a password line in a settings file.
 
 - Node.js 22.18 or later in the 22 line, or Node.js 24 or later.
 - A code editor, such as VS Code.
@@ -192,7 +209,7 @@ Check this list before you start, so you don't stop partway through. This tutori
 
 ### Two kinds of work
 
-Learn the one split the design rests on: building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every slot needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether one person keeps getting the late closings. The line between the two matters most, because it decides what the model is allowed to change.
+Learn the one split the design rests on: building a schedule has two kinds of work. Some of it has a right answer: Marcus can't work Sundays, every slot needs one person, and Melissa can work two shifts a week. Some of it is judgment: whether Dylan has closed too often lately, or whether one person keeps getting the late closings. The line between the two matters most, because it decides which work a rule checks and which work a model reviews.
 
 The app puts the first kind in code. Code gives the same answer every time, so a test can pin it down. The judgment goes to a model, which reads numbers and writes words. The model never decides who works a shift.
 
@@ -218,7 +235,7 @@ A week that staff can already see sometimes has to change, such as after a sick 
 
 ### No chat
 
-Alvin works in a calendar, not a chat. A calendar shows the whole week at once, and every change is a visible, checked edit.
+Alvin works in a calendar, not a chat. A calendar shows the whole week at once, and every change is a visible edit. Slot edits and publishing check the rules first; Part 10 lists the saves that do not.
 
 The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page Alvin opens.
 
@@ -314,7 +331,11 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` makes the TypeScript files in `scripts/` ES modules, which use `import` and `export`. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]
 
-Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json tells npm which Node.js versions the app supports: `>=` sets a minimum, `<` sets a maximum, and `||` joins two ranges. The `db:setup` script runs a file that Part 8 creates. Save package.json now. The flag `--env-file-if-exists=.env.local` tells Node to load the settings in `.env.local`, and to skip the file if it is missing.
+Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json tells npm which Node.js versions the app supports: `>=` sets a minimum, `<` sets a maximum, and `||` joins two ranges. The `db:setup` script runs a file that Part 8 creates.
+
+Save package.json now.
+
+The flag `--env-file-if-exists=.env.local` tells Node to load the settings in `.env.local`, and to skip the file if it is missing.
 
 **Reinstall from package.json**
 
@@ -326,7 +347,7 @@ This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 
 
 ### Configure TypeScript, Next.js, and Vitest
 
-You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. In tsconfig.json, `moduleResolution` tells TypeScript how to find imported files, `isolatedModules` requires each file to stand alone, and `paths` maps the `@/` prefix to the project root.
+You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The keys in tsconfig.json are explained after the file.
 
 **Create tsconfig.json**
 
@@ -479,7 +500,7 @@ The `-g` flag, for global, installs the package for the whole computer rather th
 vercel link
 ```
 
-`vercel link` asks for your team, then creates a project or links an existing one. [ASSUMPTION: the prompts are from the Vercel CLI at the time of writing; check them as they appear.] If the CLI asks you to sign in, run `vercel login` first. [ASSUMPTION: from the Vercel CLI at the time of writing.] It writes a `.vercel` folder, which `.gitignore` already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing.]
+`vercel link` asks for your team, then creates a project or links an existing one. If the CLI asks you to sign in, run `vercel login` first. It writes a `.vercel` folder, which `.gitignore` already excludes. [ASSUMPTION: from the Vercel CLI at the time of writing; check the prompts as they appear.]
 
 **Add a card to the AI Gateway**
 
@@ -650,7 +671,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests in Test the dates and slots check the week's dates and slot counts, not the hours.
 
-The file `lib/store.ts` holds the store's hours, which set each shift's times. Here "store" means the bookstore, not the data store that Part 8 builds.
+The file `lib/store.ts` holds the store's hours. Here "store" means the bookstore, not the data store that Part 8 builds.
 
 **Create `lib/store.ts`**
 
@@ -803,22 +824,17 @@ export function slotLabel(slot: Slot): string {
 }
 ```
 
-`shiftsOn` returns the shifts that run on a date: every shift, unless a holiday lists fewer. `slotsForWeek` returns every slot the store runs in a week. Each rule and each fill step starts from these slots, so a closed shift never needs a person.
+`shiftsOn` keeps only the shifts a holiday lists, when a holiday falls on the date, and `slotsForWeek` pairs each date with those shifts to build the week's slots. Each rule and each fill step starts from these slots, so a closed shift never needs a person.
 
 ### Test the dates and slots
 
 You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.
 
-The tests use Vitest, a test runner. `describe` groups related tests under a name, and `it` defines one test. `expect(value)` starts a check, and each check is called a matcher. The tests in this part use these:
+The tests use Vitest, a test runner. `describe` groups related tests under a name, and `it` defines one test. `expect(value)` starts a check. The method after it, such as `.toBe(x)`, is called a matcher. The tests in this part use these three:
 
 - `.toBe(x)` checks that the value equals `x`.
 - `.toEqual(x)` checks that two objects hold the same contents.
 - `.toHaveLength(n)` checks how many items a list has.
-- `.toMatchObject(x)` checks that an object has the fields of `x`.
-- `.toContain(x)` checks that a list or text includes `x`.
-- `.toBeGreaterThan(n)` checks that a number is larger than `n`.
-- `.toBeNull()` checks that a value is `null`.
-- `.not` before a matcher reverses it, so `.not.toBe(x)` checks that the value is not `x`.
 
 **Create `tests/dates.test.ts`**
 
@@ -871,7 +887,7 @@ Checkpoint: the summary ends with `Test Files 1 passed (1)` and `Tests 4 passed 
 
 ### Staff, limits, and standing rules
 
-You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in 'Every hard rule, in code' check each week against this data. The code and the test names call a standing rule a constraint.
+You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in 'Every hard rule, in code' check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.
 
 The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits belong to Alvin, who edits them on the staff page in Part 9.
 
@@ -916,7 +932,7 @@ The holidays at the end are examples. Thanksgiving closes the store. Christmas E
 
 You'll write each hard rule as code that returns the problems it finds. A hard rule is one a schedule must never break, such as one person in each slot, or no one working two shifts on one date. The fill and Alvin's edits to single slots both rely on these checks.
 
-`validateSchedule` checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick calls, and holidays. It returns every problem, so the fix can happen in one pass.
+`validateSchedule` checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick calls, and holidays. It returns every problem, so you can fix them in one pass.
 
 - **Coverage.** Every slot the store runs has exactly one person.
 - **Closed shifts.** A person can't be on a shift the store doesn't run that day.
@@ -928,7 +944,7 @@ You'll write each hard rule as code that returns the problems it finds. A hard r
 - **One shift a day.** No one has two shifts on one date.
 - **Rest.** A person who closes can't open the next morning, including a Sunday after the week before.
 
-Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When a change is refused, the page shows its first problem. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
+Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When a slot change is refused, the page shows its first problem. The fill compares the message text to see which problems a placement adds. The model never sees the rules.
 
 **Create `lib/rules.ts`**
 
@@ -1159,6 +1175,8 @@ export const ctx: RuleContext = {
   previousClosings: [],
 }
 ```
+
+This file adds three matchers. `.toMatchObject(x)` checks that an object has the fields of `x`. `.toContain(x)` checks that a list or text includes `x`. Putting `.not` before a matcher reverses it, so `.not.toContain(x)` checks that the list or text does not include `x`.
 
 **Create `tests/rules.test.ts`**
 
@@ -1402,6 +1420,8 @@ When the fill places someone in a slot that a sick call opened, `markCover` mark
 
 You'll test the fill on the example week and on harder cases, such as a holiday or a day someone can't work. The tests check that the fill places people where it can, and that it reports the slots it can't fill. The test named *credits a cover to the latest recorded absence on the shift* is artificial: it records a sick call for someone who never held that slot, so it isolates the rule that the latest sick call decides whom the cover is for.
 
+This file adds `.toBeGreaterThan(n)`, which checks that a number is larger than `n`.
+
 **Create `tests/fill.test.ts`**
 
 <!-- source: tests/fill.test.ts -->
@@ -1637,7 +1657,7 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as Part 4 defines it, names what an object must have. Here that means functions with their types and no code. Repository is the interface for storage. It is not the Git repository that Part 10 uses.
 
-The app reaches storage only through that interface. Each method returns a Promise, as Part 1 defines it, so the code uses `await`. The memory version (the code also calls it the in-memory version or the in-memory store) keeps the data in Maps and lists, seeded from Part 5, and resets when the server restarts. A Map is explained in The syntax you'll see, in Part 1. The Neon version stores the data in Postgres.
+The app reaches storage only through that interface. Each method returns a Promise, as Part 1 defines it, so the code uses `await`. The memory version keeps the data in Maps and lists, seeded from Part 5, and resets when the server restarts. A Map is explained in The syntax you'll see, in Part 1. The Neon version stores the data in Postgres.
 
 `getRepository` picks the version from `DATABASE_URL`, so the pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until `DATABASE_URL` is set.
 
@@ -1796,7 +1816,7 @@ Three of them carry the main work. `getSchedule` reads one week's assignments. `
 
 Several details recur across the functions. A value written inside a `sql` template, such as `${tokenHash}`, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.] `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so `${weekStart}::date + 7` is the date one week after the week starts. `COALESCE` returns the first value that is not null. The standing-rule key uses it to turn a missing shift list into `'all'`, which means the whole day.
 
-The SQL in this part uses these keywords. Each one is listed with what it does.
+The SQL in this part uses these keywords:
 
 | Keyword | What it does |
 | --- | --- |
@@ -1805,14 +1825,14 @@ The SQL in this part uses these keywords. Each one is listed with what it does.
 | `DEFAULT VALUES` | Inserts a row that takes each column's default. |
 | `to_timestamp` | Turns a count of seconds since 1970 into a timestamp. |
 | `extract(epoch FROM ...)` | Turns a timestamp back into seconds. |
-| `PRIMARY KEY` | Marks the column that identifies each row. |
+| `PRIMARY KEY` | Marks the column or columns that identify each row. |
 | `REFERENCES ... ON DELETE CASCADE` | Points a column at a row in another table, and deleting that row also deletes the rows that point at it. |
 | `CHECK` | Limits the values a column can hold. |
 | `NOT NULL` | Forbids an empty value. |
 | `DEFAULT` | Gives a value when none is written. |
 | `TEXT[]` | A list of text. |
 | `TIMESTAMPTZ` | A date and time with its time zone. |
-| `sql.query(text)` | Runs one SQL statement written as text. |
+| `sql.query(text)` | A method on the Neon client, not SQL. It runs one SQL statement written as text. |
 | `ORDER BY` | Sorts the rows. |
 | `COUNT(*)` | Counts the rows. |
 | `IN (...)` | Tests whether a value is one of the listed values. |
@@ -1821,7 +1841,7 @@ The SQL in this part uses these keywords. Each one is listed with what it does.
 | `array_to_string` | Joins a list of text into one text value with a separator. |
 | `SELECT` | Reads columns from the rows of a table. |
 | `INSERT INTO ... VALUES` | Adds rows. |
-| `UPDATE ... SET` | Changes columns in the rows that match a `WHERE` condition. |
+| `ON CONFLICT ... DO UPDATE SET` | In an insert, changes the columns of the row that already exists. |
 | `DELETE FROM` | Removes rows. |
 | `WHERE` | Keeps only the rows that meet a condition. |
 | `AS` | Gives a name to a column or result. |
@@ -2234,7 +2254,7 @@ export async function loadSchedule(repo: Repository, weekStart: string): Promise
 }
 ```
 
-`loadContext` gathers everything the rules need for a week in one call. `loadSchedule` returns the saved week, or an empty draft.
+`loadContext` gathers everything the rules need for a week in one call. `loadSchedule` sets the status for a week nobody has saved: `draft`, so staff don't see it as published.
 
 ### Signing in
 
@@ -2378,6 +2398,8 @@ Staff: 8. Standing rules: 6. Holidays: 3.
 
 You'll test the memory version, the context loader, and the sign-in records, because a broken save would otherwise reach a page unnoticed. No test covers the Neon version, so reading the code and running the app are its only checks.
 
+This file adds `.toBeNull()`, which checks that a value is `null`.
+
 **Create `tests/repository.test.ts`**
 
 <!-- source: tests/repository.test.ts -->
@@ -2461,7 +2483,7 @@ Checkpoint: the summary ends with `Test Files 5 passed (5)` and `Tests 39 passed
 
 ### Shared pieces
 
-You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. The pages use the Next.js terms defined in this part, so learn them first. A few attributes in this code are worth knowing:
+You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. A few attributes in this code are worth knowing:
 
 - `scope` names the header a table cell belongs to.
 - `defaultValue` and `defaultChecked` set the starting value of an input.
@@ -2632,7 +2654,7 @@ You'll write the actions that the forms post to. They are the only way a form ch
 
 Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff and holiday lists.
 
-The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action has its own check, which Part 2 describes: it refuses a holiday that would close a slot someone still holds. The code calls a holiday a closure.
+The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action has its own check, which Part 2 describes: it refuses a holiday that would close a slot someone still holds.
 
 The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.
 
@@ -3480,9 +3502,9 @@ Checkpoint: the terminal shows the local address and keeps running. Leave it ope
 
 **Approve the request, fill the cover, and publish**
 
-1. At `/manager/requests`, approve the request. The week page then shows `Approved. 1 shift(s) are open for cover.`
+1. At `http://localhost:3000/manager/requests`, approve the request. The week page then shows `Approved. 1 shift(s) are open for cover.`
 2. On the week page, choose **Fill** again. The fill marks the cover as "covering" the person who was out.
-3. Choose **Publish**. The week appears on the home page while it is within 28 days of today. If it doesn't, open `/published/2026-11-22` directly.
+3. Choose **Publish**. The week appears on the home page while it is within 28 days of today. If it doesn't, open `http://localhost:3000/published/2026-11-22` directly.
 
 Checkpoint: the week page shows no open slots and the week is published.
 
@@ -3593,7 +3615,7 @@ export async function reviewFairness(stats: FairnessStats[], model: LanguageMode
 }
 ```
 
-The reviewer is a separate model job with its own short instructions. The page reads `findings` and `summary` from the model's answer.
+The answer must match `fairnessReport`, a zod schema with the fields `findings` and `summary`, and the page reads those two fields.
 
 ### The announcement writer
 
@@ -3662,7 +3684,7 @@ The fake model comes from `MockLanguageModelV4`, which the `ai/test` module prov
 - `LanguageModelV4CallOptions` describes the request, such as the prompt.
 - `LanguageModelV4GenerateResult` is the answer. It holds a `finishReason`, which says why the answer ended (`unified` gives the standard reason, such as `stop`, and `raw` keeps the provider's own word), and `usage`, which counts tokens.
 
-Here a token is a unit of text, roughly a word or part of one, which a model reads and charges for. It is not the secret token from Part 3. `LanguageModel` is the type for any model, real or fake, so the reviewer accepts either.
+Here a token is a unit of text, roughly a word or part of one, which a model reads and charges for. It is not the OIDC token from Part 3 or the session token from Part 8. `LanguageModel` is the type for any model, real or fake, so the reviewer accepts either.
 
 **Create `tests/mock-model.ts`**
 
@@ -3891,11 +3913,11 @@ Read what the app doesn't do yet before you rely on it for real schedules.
 The app is a working core, not a finished product. These gaps are the next work:
 
 - **Staff accounts.** A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.
-- **Public pages.** Part 9 describes who can read the pages.
+- **Public pages.** Anyone who has the address of a published week can read it, and the pages have no sign-in.
 - **Open slots are public.** The app has no way to show open slots only to staff.
 - **One shared password.** Anyone who knows Alvin's password is Alvin. The app has no separate accounts.
 - **No rate limit on requests.** The request form has no rate limit, though it refuses an identical pending request.
-- **Sign-in lockout.** A per-visitor limit would stop a guesser from locking Alvin out, as Part 8 describes, but it needs client addresses that you can trust.
+- **Sign-in lockout.** As Part 8 describes, ten failed sign-ins lock everyone out for fifteen minutes, so a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses that you can trust.
 - **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 - **Manual schema changes.** The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
 - **Concurrent saves.** Two people editing one week can overwrite each other. The last save wins.
