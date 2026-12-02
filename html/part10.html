@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
           <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. <a href="part2.html">Part 2</a> explains why a model reviews fairness.</p>
-          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the published weeks among the four before. The model reads only those counts, never the schedule itself.</p>
+          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the history it receives. The review page passes in only the published weeks among the four before. The model reads only those counts, never the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fairness.ts">import { dayOfWeek } from './dates'
 import type { Assignment, Employee } from './types'
@@ -362,7 +362,7 @@ npm run build</code></pre>
         <h2>Optional: Deploy to Vercel</h2>
         <div class="section-content">
           <p>You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.</p>
-          <p>Before you start, you need a GitHub account, the optional Vercel and Neon steps from <a href="part3.html">Part 3</a>, and the table setup script from the section "Write the table setup script" in <a href="part8.html">Part 8</a>, which step 4 below runs. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from <a href="part5.html">Part 5</a>. Alvin can change those limits and holidays later, as <a href="part9.html">Part 9</a> describes. The staff list comes from <code>lib/seed.ts</code> at setup, and the section "What's left after launch" explains how to change it later.</p>
+          <p>Before you start, you need a GitHub account, the optional Vercel and Neon steps from <a href="part3.html">Part 3</a>, and the table setup script from the section "Write the table setup script" in <a href="part8.html">Part 8</a>, which step 4 below runs. In this project, each push to the main branch (which the Git steps below create) builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from <a href="part5.html">Part 5</a>. Alvin can change those limits and holidays later, as <a href="part9.html">Part 9</a> describes. The staff list comes from <code>lib/seed.ts</code> at setup, and the section "What's left after launch" explains how to change it later.</p>
           <div class="step">Put the app on GitHub</div>
           <p>A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <ol>
@@ -384,10 +384,13 @@ git push -u origin main</code></pre>
           <ol>
             <li>In the Vercel dashboard, import the repository. When the import asks for a project, select the one that <code>vercel link</code> created in <a href="part3.html">Part 3</a>. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
-            <li>Create a separate, empty Neon database for production, with the steps in <a href="part3.html">Part 3</a>.</li>
-            <li>Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:<pre><code class="language-bash">read -s 'DATABASE_URL?Production connection string: '
+            <li>Create a separate, empty Neon database for production, with the step "Create a Neon database" in <a href="part3.html">Part 3</a>. Skip the Part 3 step that adds the URL to <code>.env.local</code>, since step 5 sets it in Vercel instead.</li>
+            <li>Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:<pre><code class="language-bash">printf 'Production connection string: '
+read -rs DATABASE_URL
+echo
 export DATABASE_URL
-npm run db:setup</code></pre>Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>.</li>
+npm run db:setup
+unset DATABASE_URL</code></pre>Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The <code>unset</code> line clears it, so a later command in the same terminal doesn't reach production.</li>
             <li>In the Vercel dashboard, open the project's Settings, then Environment Variables, and add <code>DATABASE_URL</code> for Production, with the production database's connection string.</li>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in <a href="part3.html">Part 3</a>.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>

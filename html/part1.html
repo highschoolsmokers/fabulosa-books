@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Who this is for</h2>
         <div class="section-content">
-          <p>This tutorial is for people with little to no app development experience and some familiarity with coding languages. It also expects some familiarity with React, a library (code that someone else wrote and the app calls) that draws the screens. If React is new to you, read its entry in "The tools" below before you start.</p>
+          <p>This tutorial is for people with little to no app development experience and some familiarity with coding languages. It also expects some familiarity with React, a library (code that someone else wrote and the app calls) that draws the screens. If React is new to you, read its entry in the section "The tools" below before you start.</p>
         </div>
       </div>
       <div class="section">
@@ -54,7 +54,7 @@
       <div class="section">
         <h2>The tools</h2>
         <div class="section-content">
-          <p>The tutorial uses one language, JavaScript, and four tools that work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.</p>
+          <p>The app is written mostly in JavaScript, with some SQL and CSS, and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.</p>
           <p><strong>JavaScript</strong> is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.</p>
           <p><strong>Node.js</strong> is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.</p>
           <p><strong>TypeScript</strong> is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. TypeScript checks the types before the app runs, so it can flag a mistake such as passing text where a number belongs. The app's files end in <code>.ts</code> or <code>.tsx</code>.</p>
@@ -67,11 +67,11 @@
         <div class="section-content">
           <p>Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model jobs in <a href="part10.html">Part 10</a>.</p>
           <p>Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.</p>
-          <p>Publishing a week needs every slot to have one person and no rule broken. Staff see the published week on a read-only page.</p>
+          <p>Publishing checks the week first, as <a href="part9.html">Part 9</a> explains. Staff see the published week on a read-only page.</p>
           <p>A model helps in two places. It reviews a week for fairness, and it drafts the announcement that goes to staff. Alvin copies any draft to staff by hand.</p>
           <p>The stack:</p>
           <ul>
-            <li><strong>Next.js 16</strong>, the framework described in "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.</li>
+            <li><strong>Next.js 16</strong>, the framework described in the section "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.</li>
             <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.</li>
             <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as <a href="part3.html">Part 3</a> describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.</li>

@@ -36,7 +36,7 @@
         <div class="section-content">
           <p>Learn what each piece does before you write any of them.</p>
           <ul>
-            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls <code>Violation</code> objects. Publishing refuses a week that breaks one, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (<a href="part6.html">Part 6</a> explains what counts as new).</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls <code>Violation</code> objects. Publishing uses them too, as <a href="part9.html">Part 9</a> describes, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (<a href="part6.html">Part 6</a> explains what counts as new).</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
             <li><strong>The announcement writer</strong> is a model. It drafts the staff announcement from the calendar's facts. Nothing is sent.</li>

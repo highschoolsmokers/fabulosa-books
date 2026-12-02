@@ -10,7 +10,7 @@
 
 ### Who this is for
 
-This tutorial is for people with little to no app development experience and some familiarity with coding languages. It also expects some familiarity with React, a library (code that someone else wrote and the app calls) that draws the screens. If React is new to you, read its entry in "The tools" below before you start.
+This tutorial is for people with little to no app development experience and some familiarity with coding languages. It also expects some familiarity with React, a library (code that someone else wrote and the app calls) that draws the screens. If React is new to you, read its entry in the section "The tools" below before you start.
 
 ### The store
 
@@ -40,7 +40,7 @@ Writing the names in was the easy part. A paper calendar can't track limits, hol
 
 ### The tools
 
-The tutorial uses one language, JavaScript, and four tools that work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
+The app is written mostly in JavaScript, with some SQL and CSS, and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
 
 **JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.
 
@@ -58,13 +58,13 @@ Here is the finished app, so you know the goal before you write any code. You'll
 
 Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.
 
-Publishing a week needs every slot to have one person and no rule broken. Staff see the published week on a read-only page.
+Publishing checks the week first, as Part 9 explains. Staff see the published week on a read-only page.
 
 A model helps in two places. It reviews a week for fairness, and it drafts the announcement that goes to staff. Alvin copies any draft to staff by hand.
 
 The stack:
 
-- **Next.js 16**, the framework described in "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.
+- **Next.js 16**, the framework described in the section "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.
 - **AI SDK 7**, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
@@ -132,7 +132,7 @@ The app puts the first kind in code. Code gives the same answer every time, so a
 
 Learn what each piece does before you write any of them.
 
-- **The rules** (`validateSchedule`) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls `Violation` objects. Publishing refuses a week that breaks one, and `setShift` refuses an edit to a single slot when it adds a problem with a new message (Part 6 explains what counts as new).
+- **The rules** (`validateSchedule`) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems, which the code calls `Violation` objects. Publishing uses them too, as Part 9 describes, and `setShift` refuses an edit to a single slot when it adds a problem with a new message (Part 6 explains what counts as new).
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff announcement from the calendar's facts. Nothing is sent.
@@ -2261,7 +2261,7 @@ await sql.transaction([
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)
 ```
 
-### Create the tables in Neon
+### Optional: Create the tables in Neon
 
 You'll run the table setup once against a new, empty database. Skip this if you use only the memory version.
 
@@ -3400,7 +3400,7 @@ You'll write the fairness reviewer, a model job that reads the week's counts and
 
 A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Part 2 explains why a model reviews fairness.
 
-`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the published weeks among the four before. The model reads only those counts, never the schedule itself.
+`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the history it receives. The review page passes in only the published weeks among the four before. The model reads only those counts, never the schedule itself.
 
 **Create `lib/fairness.ts`**
 
@@ -3792,7 +3792,7 @@ Checkpoint: all three commands finish without errors.
 
 You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.
 
-Before you start, you need a GitHub account, the optional Vercel and Neon steps from Part 3, and the table setup script from the section "Write the table setup script" in Part 8, which step 4 below runs. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. Alvin can change those limits and holidays later, as Part 9 describes. The staff list comes from `lib/seed.ts` at setup, and the section "What's left after launch" explains how to change it later.
+Before you start, you need a GitHub account, the optional Vercel and Neon steps from Part 3, and the table setup script from the section "Write the table setup script" in Part 8, which step 4 below runs. In this project, each push to the main branch (which the Git steps below create) builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. Alvin can change those limits and holidays later, as Part 9 describes. The staff list comes from `lib/seed.ts` at setup, and the section "What's left after launch" explains how to change it later.
 
 **Put the app on GitHub**
 
@@ -3827,16 +3827,19 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 
 1. In the Vercel dashboard, import the repository. When the import asks for a project, select the one that `vercel link` created in Part 3. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
-3. Create a separate, empty Neon database for production, with the steps in Part 3.
+3. Create a separate, empty Neon database for production, with the step "Create a Neon database" in Part 3. Skip the Part 3 step that adds the URL to `.env.local`, since step 5 sets it in Vercel instead.
 4. Run the table setup against it. Enter the production connection string when the prompt asks for it, so it stays out of your shell history:
 
    ```bash
-   read -s 'DATABASE_URL?Production connection string: '
+   printf 'Production connection string: '
+   read -rs DATABASE_URL
+   echo
    export DATABASE_URL
    npm run db:setup
+   unset DATABASE_URL
    ```
 
-   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`.
+   Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The `unset` line clears it, so a later command in the same terminal doesn't reach production.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
