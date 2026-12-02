@@ -27,27 +27,28 @@
       <div class="section">
         <h2>Shared pieces</h2>
         <div class="section-content">
-          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the header and the styles. These attributes appear in the code:</p>
+          <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as <code>scope</code> in <code>&lt;th scope="col"&gt;</code>, which says the cell labels a column. These names appear in the code:</p>
           <ul>
-            <li><code>scope</code> names the header a table cell belongs to.</li>
-            <li><code>defaultValue</code> and <code>defaultChecked</code> set the starting value of an input.</li>
+            <li><code>scope</code> on a header cell says whether it labels a column (<code>col</code>) or a row (<code>row</code>).</li>
+            <li><code>defaultValue</code> and <code>defaultChecked</code> are React's names for an input's starting value and starting checked state, in place of the HTML <code>value</code> and <code>checked</code> attributes.</li>
             <li><code>role="alert"</code> asks screen readers to announce the text.</li>
             <li><code>aria-label</code> gives an element a label for screen readers.</li>
-            <li><code>colSpan</code> makes a table cell span several columns.</li>
+            <li><code>colSpan</code> is React's name for the HTML <code>colspan</code> attribute. It makes a table cell span several columns.</li>
           </ul>
+          <p>Forms use a few more: <code>required</code> means the field must have a value; <code>maxLength</code> is the longest text a field accepts; <code>min</code> and <code>max</code> are the smallest and largest values a number or date field accepts; <code>disabled</code> shows a control that the visitor cannot change; <code>type</code> sets the kind of input, such as <code>date</code>, <code>number</code>, <code>checkbox</code> (a yes-or-no box) or <code>radio</code> (one choice from a group); and <code>fieldset</code> groups related fields under a <code>legend</code>, which is the caption for that group.</p>
                   <p>Web and Next.js terms:</p>
           <ul>
             <li><strong>Page:</strong> a file named <code>page.tsx</code>. Its address comes from its folder, so <code>app/manager/week/[weekStart]/page.tsx</code> serves <code>/manager/week/2026-11-22</code>.</li>
-            <li><strong>'use server':</strong> at the top of a file, it makes the file's exported functions server actions, which <a href="part1.html">Part 1</a> defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
+            <li><strong>'use server':</strong> at the top of a file, it makes the functions the file exports (see "Appendix: The syntax" at the end of <a href="part10.html">Part 10</a>) server actions, which <a href="part1.html">Part 1</a> defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
                         <li><strong>URL:</strong> the address of a page, such as <code>/manager/week/2026-11-22</code>.</li>
             <li><strong>URL query:</strong> the text after the <code>?</code> in an address. In a URL query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day".</li>
             <li><strong>Redirect:</strong> the page change that a <code>redirect()</code> call starts, as <a href="part8.html">Part 8</a> describes.</li>
             <li><code>export const dynamic = 'force-dynamic'</code> renders (builds the HTML for) a page on each web request instead of reusing a saved copy.</li>
             <li>In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them. <code>params</code> holds the bracketed parts of the address, and <code>searchParams</code> holds the URL query defined above.</li>
           </ul>
-                  <p><code>Link</code> is a component that moves the reader to another page without reloading the whole page. <code>notFound()</code> stops rendering the page and shows the not-found page instead.</p>
-                  <p>A form sends its fields to its action as <code>FormData</code>. Each input's <code>name</code> becomes a key, and <code>formData.get(name)</code> reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.</p>
-                  <p>A file ending in <code>.tsx</code> is TypeScript with JSX. Attributes pass values to a component, such as <code>date="2026-11-25"</code>. The component receives them as one object of values, called props. <code>ReactNode</code> is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of <a href="part10.html">Part 10</a> defines the other symbols on these pages. A folder name in brackets matches any value in that part of the address, and the page reads that value as the <code>weekStart</code> field of <code>params</code>, which it awaits first.</p>
+                  <p><code>Link</code> is a component that moves the visitor to another page without reloading the whole page. <code>notFound()</code> stops rendering the page and shows the not-found page instead.</p>
+                  <p>A form sends its fields to its action as <code>FormData</code>. Each input's <code>name</code> becomes a key, and <code>formData.get(name)</code> reads that field's value. A hidden input is a field the visitor does not see. The page uses one to send a value, such as the week, along with the form.</p>
+                  <p>A file ending in <code>.tsx</code> is TypeScript with JSX. Attributes pass values to a component, such as <code>weekStart={weekStart}</code> on the <code>Calendar</code> tag that the page uses later in this part. The component receives them as one object of values, called props. <code>ReactNode</code> is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of <a href="part10.html">Part 10</a> defines the other symbols on these pages. A folder name in brackets matches any value in that part of the address, and the page reads that value as the <code>weekStart</code> field of <code>params</code>, which it awaits first.</p>
           <div class="step">Create <code>components/Calendar.tsx</code></div>
 <pre><code class="language-tsx" data-source="components/Calendar.tsx">import type { ReactNode } from 'react'
 import { shiftsOn } from '@/lib/calendar'
@@ -114,8 +115,8 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
     &lt;/div&gt;
   )
 }</code></pre>
-                    <p>The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.</p>
-          <p>The layout takes <code>children</code>, the page's content, as a prop. <code>metadata</code> and <code>viewport</code> are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.</p>
+                    <p>The layout wraps every page with the same site header. Next.js renders it around each page, so each page writes only its own content.</p>
+          <p>The layout takes <code>children</code>, the page's content, as a prop. The header's link is an <code>&lt;a&gt;</code> tag, and its <code>href</code> attribute is the address the link opens. The link goes to <code>/</code>, the home page. <code>metadata</code> and <code>viewport</code> are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.</p>
           <div class="step">Create <code>app/layout.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -433,7 +434,7 @@ export async function deleteHoliday(formData: FormData) {
         <div class="section-content">
           <p>You'll write the public pages, where staff check the published schedule and send requests without Alvin's help.</p>
           <p>Anyone with the address can read these pages, and the request form lists every staff name. A published week opens on a read-only page, and the request form lets staff send time off or a sick report without signing in. The form does not verify the sender, and <a href="part10.html">Part 10</a> lists this first. For one day off, enter the same date twice. Alvin checks each request before approving it.</p>
-          <p>The home page lists the published weeks within 28 days of today. It reads the saved schedules and renders on each request, so a new publish appears at once.</p>
+          <p>The home page lists the published weeks whose start date is within 28 days of today. It reads the saved schedules and renders on each web request, so a new publish appears at once.</p>
           <div class="step">Create <code>app/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/page.tsx">import Link from 'next/link'
 import { getRepository } from '@/lib/db'
@@ -576,7 +577,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <div class="section-content">
           <p>You'll write two of Alvin's pages, where the schedule gets made: Alvin's home page, which links to the rest, and the week page.</p>
           <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page fills the open slots, sets any slot, and publishes. The review link on that page leads to the review that <a href="part10.html">Part 10</a> builds, so until then it shows a not-found page.</p>
-          <p>The home page shows any error from the URL.</p>
+          <p>Alvin's home page shows any error from the URL.</p>
           <div class="step">Create <code>app/manager/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
 import { requireManager } from '@/lib/auth'
@@ -716,7 +717,7 @@ export default async function WeekPage({
         <div class="section-content">
           <p>You'll write the pages where Alvin decides requests, which arrive all week, and keeps limits and holidays current. Each change goes through an action from the section "The actions".</p>
           <p>The requests page lets Alvin approve or reject each request. The staff and holidays pages edit the limits, the standing rules, and the holiday list. Approval keeps the week's status: a published week stays published, with the slots open until Alvin fills them. Staff see those slots as Open on the public page as soon as the approval save completes.</p>
-          <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to <code>decideRequest</code>.</p>
+          <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to <code>decideRequest</code>. A button with a name and a value sends that pair with the form only when it is the button pressed, so the Approve button sends <code>decision=approve</code> and the Reject button sends <code>decision=reject</code>. <code>decideRequest</code> reads that pair with <code>formData.get('decision')</code> to choose what to do.</p>
           <div class="step">Create <code>app/manager/requests/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/requests/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
@@ -761,7 +762,7 @@ export default async function RequestsPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>This page lists each person with their limit and key-holder flag, and it lists the standing rules. Each form posts to one of the actions in <code>app/manager/actions.ts</code>.</p>
+          <p>This page lists each person with their limit and key-holder setting (true or false), and it lists the standing rules. Each form posts to one of the actions in <code>app/manager/actions.ts</code>.</p>
           <div class="step">Create <code>app/manager/staff/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/staff/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository, standingKey } from '@/lib/db'
@@ -865,7 +866,7 @@ export default async function StaffPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>This page lists the holidays for the year on either side of today, and lets Alvin add or delete one. Each change posts to an action.</p>
+          <p>This page lists the holidays within 365 days before or after today, and lets Alvin add or delete one. Each change posts to an action.</p>
           <div class="step">Create <code>app/manager/holidays/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/holidays/page.tsx">import { requireManager } from '@/lib/auth'
 import { getRepository } from '@/lib/db'
@@ -949,13 +950,13 @@ export default async function HolidaysPage({
 <li>Open <code>http://localhost:3000/request</code>.</li>
 <li>Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill. On the example data this is Billy.</li>
 <li>Select <strong>Sick</strong> and pick 25 November 2026 as the first day.</li>
-<li>Submit the form.</li>
+<li>Choose <strong>Send request</strong>.</li>
 </ol>
 <div class="step">Approve the request, fill the cover, and publish</div>
 <ol>
 <li>At <code>http://localhost:3000/manager/requests</code>, approve the request. The week page then shows <code>Approved. 1 shift(s) are open for cover.</code></li>
 <li>On the week page, choose <strong>Fill</strong> again. The fill marks the cover as "covering" the person who was out.</li>
-<li>Choose <strong>Publish</strong>. The week appears on the home page while it is within 28 days of today. If it doesn't, open <code>http://localhost:3000/published/2026-11-22</code> directly.</li>
+<li>Choose <strong>Publish</strong>. The week appears on the home page while its start date is within 28 days of today. If it doesn't, open <code>http://localhost:3000/published/2026-11-22</code> directly.</li>
 </ol>
 <p>Checkpoint: the week page shows no open slots and the week is published.</p>
         </div>

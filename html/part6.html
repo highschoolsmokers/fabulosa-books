@@ -29,7 +29,7 @@
         <div class="section-content">
           <p>Learn how the fill works before you write it. The fill is the app's main job: it puts one person in every open slot without breaking a rule.</p>
           <p>The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it ranks the candidates by fewest shifts this week, then fewest closings, then name, and tries them in that order.</p>
-          <p>Every try goes through <code>validateSchedule</code> with <code>complete: false</code> (which allows empty slots), so the fill asks the same rules the checker uses, as <a href="part2.html">Part 2</a> describes. Judging a candidate by every problem would let a problem the week already has elsewhere rule everyone out, so the fill counts only the problems a placement adds. The fill identifies each problem by its message text. Suppose Alvin already has five shifts, which is his limit, and the fill tries a sixth. Before the try, the week has no problem for Alvin. After it, the message is "Alvin has 6 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.</p>
+          <p>Every try goes through <code>validateSchedule</code> with <code>complete: false</code> (which allows empty slots), so the fill asks the same rules the checker uses, as <a href="part2.html">Part 2</a> describes. Judging a candidate by every problem would let a problem the week already has elsewhere rule everyone out, so the fill counts only the problems a placement adds. The fill identifies each problem by its message text. Suppose Alvin already has five shifts, which is Alvin's limit, and the fill tries a sixth. Before the try, the week has no problem for Alvin. After it, the message is "Alvin has 6 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.</p>
           <p>This is a depth-first search: it follows one chain of choices as far as it can. When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.</p>
           <p>Because the same inputs always give the same week, the tests can check exact results.</p>
         </div>
@@ -128,7 +128,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
   }
   return { assignments: placed, unfilled }
 }</code></pre>
-          <p>When the fill places someone in a slot that a sick call opened, the new assignment records the latest absence on that shift as its cover. <a href="part7.html">Part 7</a> explains how a sick report becomes a sick call, which opens the slot.</p>
+          <p>When the fill places someone in a slot that a sick call opened, the new assignment is a cover, and it names the absent person from the latest absence on that shift. <a href="part7.html">Part 7</a> explains how a sick report becomes a sick call, which opens the slot.</p>
         </div>
       </div>
       <div class="section">

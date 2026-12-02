@@ -28,7 +28,7 @@
         <h2>Staff, limits, and standing rules</h2>
         <div class="section-content">
           <p>You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in the section "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.</p>
-          <p>The staff are the crew from <a href="part1.html">Part 1</a>, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits and holidays belong to Alvin, who edits them on the Staff and Holidays pages in <a href="part9.html">Part 9</a>.</p>
+          <p>The staff are the crew from <a href="part1.html">Part 1</a>, by first name, with example limits. Each person has a weekly limit, a key-holder setting (true or false), and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits and holidays belong to Alvin, who edits them on the Staff and Holidays pages in <a href="part9.html">Part 9</a>.</p>
           <div class="step">Create <code>lib/seed.ts</code></div>
 <pre><code class="language-ts" data-source="lib/seed.ts">import type { Employee, Holiday, StandingRule } from './types'
 
@@ -66,19 +66,19 @@ export const HOLIDAYS: Holiday[] = [
         <h2>Every hard rule, in code</h2>
         <div class="section-content">
           <p>You'll write each hard rule as code that returns the problems it finds. The fill and Alvin's edits to single slots both rely on these checks.</p>
-          <p><code>validateSchedule</code> checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick calls, and holidays. It returns every problem, so you can fix them in one pass.</p>
+          <p><code>validateSchedule</code> checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick calls, holidays, and who closed on the last day of the week before. It returns every problem, so you can fix them in one pass.</p>
           <ul>
             <li><strong>Coverage.</strong> Every slot the store runs has exactly one person.</li>
             <li><strong>Closed shifts.</strong> A person can't be on a shift the store doesn't run that day.</li>
             <li><strong>Standing rules.</strong> A person can't work a day or shift they have excluded.</li>
-            <li><strong>Time off and sick calls.</strong> A person on approved time off, or with a sick call, can't be placed on that date.</li>
+            <li><strong>Time off and sick calls.</strong> A person on approved time off or with a sick call can't work that date.</li>
             <li><strong>Limits.</strong> No one goes over their weekly limit.</li>
             <li><strong>Keys.</strong> Opening and closing need a key holder.</li>
             <li><strong>Known staff.</strong> Every assignment names someone on the staff list.</li>
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
-            <li><strong>Rest.</strong> A person who closes can't open the next morning, including a Sunday after the week before.</li>
+            <li><strong>Rest.</strong> A person who closes can't open the next morning. For a Sunday, that includes a Saturday closing in the week before.</li>
           </ul>
-          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When <code>setShift</code> refuses a slot change, the page shows its first problem. The model never sees the rules.</p>
+          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When the <code>setShift</code> action in <a href="part9.html">Part 9</a> refuses Alvin's change to one slot, the page shows the first problem that the change adds. The model never sees the rules.</p>
           <div class="step">Create <code>lib/rules.ts</code></div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'
