@@ -64,7 +64,7 @@ A model helps in two places. It reviews a week for fairness, and it drafts the a
 
 The stack:
 
-- **Next.js 16**, the framework described in "The tools" above, for Alvin's pages and the staff pages, and for the server actions behind their forms.
+- **Next.js 16**, the framework described in "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.
 - **AI SDK 7**, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
@@ -72,7 +72,7 @@ The stack:
 
 Each code block that names a source file matches the finished app. Shell commands and sample output are written by hand, so your terminal may show slightly different text.
 
-The code uses some syntax beyond plain JavaScript. The syntax appendix at the end of Part 10 defines each symbol.
+The code uses some syntax beyond plain JavaScript. The section "Appendix: The syntax" at the end of Part 10 defines each symbol.
 
 ### Hours and shifts
 
@@ -146,11 +146,11 @@ Each slot belongs to a date. A holiday closes a particular date, and time off co
 
 ### Changes after a week is published
 
-A week that staff can already see sometimes has to change, such as after a sick call. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place.
+Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place.
 
 ### No chat
 
-Alvin works in a calendar, not a chat. A calendar shows the whole week at once, and every change is a visible edit. Slot edits and publishing check the rules first; Part 10 lists the saves that do not.
+You'll shape the week as a calendar, not a chat, because that is how Alvin works. A calendar shows the whole week at once, and every change is a visible edit. Slot edits and publishing check the rules first; Part 10 lists the saves that do not.
 
 The app doesn't need a conversation to build a week, so it has none. The model appears only as a reviewer and a writer, on the review page Alvin opens.
 
@@ -162,7 +162,7 @@ The app doesn't need a conversation to build a week, so it has none. The model a
 
 Before you install anything, check that your computer is ready.
 
-If it doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.
+You also need a code editor. The tutorial uses VS Code, but any editor works.
 
 The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that Part 1 lists.
 
@@ -173,6 +173,8 @@ node --version
 ```
 
 Checkpoint: the output is `v22.18` or later in the v22 line, or `v24` or later.
+
+If the output doesn't meet the requirement in Part 1, install Node.js from nodejs.org.
 
 ### Create the project
 
@@ -262,7 +264,7 @@ This tutorial was checked with Node.js 26.13.1, ai 7.0.177, next 16.4.6, vitest 
 
 ### Configure TypeScript, Next.js, and Vitest
 
-You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The appendix "tsconfig.json keys" at the end of Part 10 defines each key.
+You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The section "Appendix: tsconfig.json keys" at the end of Part 10 defines each key.
 
 **Create tsconfig.json**
 
@@ -417,7 +419,7 @@ With a card on file, the gateway's free credit is available. [ASSUMPTION: from V
 
 **Back up the environment file**
 
-The pull replaces `.env.local`, and in testing it also removed the `MANAGER_PASSWORD` and `DATABASE_URL` lines. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:
+The pull replaces `.env.local`, and in testing it also removed any lines you had added, such as `MANAGER_PASSWORD`. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:
 
 ```bash
 cp .env.local ~/env-local-backup.txt
@@ -431,7 +433,7 @@ Run the pull from the project folder:
 vercel env pull .env.local
 ```
 
-The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits, which Part 10 defines), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
+The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
 The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull`, and then add back the lines in the steps "Add the password back" and "Add the database URL". [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
@@ -481,12 +483,6 @@ Checkpoint: `.env.local` has `MANAGER_PASSWORD`, `DATABASE_URL` if you created t
 ### Dates as strings
 
 Learn the app's one date rule before you write the helpers: a date is plain text like 2026-11-25, as Part 2 explains, and date arithmetic happens in UTC, the standard time zone with no daylight saving changes. The rule keeps dates right near midnight and across time zones.
-
-Don't call `toISOString()` on a date made from local time. `toISOString()` returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with `Date.UTC`. The `toUTC` helper in "Date helpers" builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
-
-Date objects have UTC methods, which are functions attached to an object and called with a dot. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers in "Date helpers" use them. JavaScript counts months from 0, so November is month 10. In `toUTC`, under "Date helpers", `m - 1` turns the month of `2026-11-25` into that count.
-
-"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
 
 ### Types
 
@@ -575,7 +571,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests in "Test the dates and slots" check the week's dates and slot counts, not the hours.
+You'll write the store hours in code. They set each shift's times, which the calendar and the announcement that Part 10 drafts show. The opening and mid starts are the same every day, and only the closing hour changes by day.
 
 The file `lib/store.ts` holds the store's hours. Here "store" means the bookstore, not the storage layer that Part 8 builds.
 
@@ -640,6 +636,12 @@ Checkpoint (a reading check, not a test): open `lib/store.ts` and find `shiftTim
 ### Date helpers
 
 You'll write the small functions that work with dates: adding days, finding the Sunday that starts a week, and listing the dates in a week. Every later part uses these functions rather than doing date arithmetic on its own.
+
+Don't call `toISOString()` on a date made from local time. `toISOString()` returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with `Date.UTC`. The `toUTC` helper below builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
+
+Date objects have UTC methods, which are functions attached to an object and called with a dot. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers in "Date helpers" use them. JavaScript counts months from 0, so November is month 10. In `toUTC`, `m - 1` turns the month of `2026-11-25` into that count.
+
+"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
 
 **Create `lib/dates.ts`**
 
@@ -797,7 +799,7 @@ Checkpoint: the summary ends with `Test Files 1 passed (1)` and `Tests 4 passed 
 
 You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.
 
-The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits belong to Alvin, who edits them on the staff page in Part 9.
+The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits and holidays belong to Alvin, who edits them on the Staff and Holidays pages in Part 9.
 
 **Create `lib/seed.ts`**
 
@@ -834,7 +836,7 @@ export const HOLIDAYS: Holiday[] = [
 ]
 ```
 
-The holidays at the end are examples. Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store. Alvin enters the real holidays in Part 9.
+The holidays at the end are examples. Thanksgiving closes the store. Christmas Eve runs without the closing shift. Christmas closes the store.
 
 ### Every hard rule, in code
 
@@ -1219,7 +1221,7 @@ Every try goes through `validateSchedule` with `complete: false`, so the fill as
 
 This is a depth-first search: it follows one chain of choices as far as it can. When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
-The fill is deterministic. The same inputs give the same week, so the tests can check exact results.
+Because the same inputs always give the same week, the tests can check exact results.
 
 ### The fill
 
@@ -1563,7 +1565,7 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as Part 4 defines it, names what an object must have. Here that means functions with their types and no code. `Repository` is the interface for storage. It is not the Git repository that Part 10 uses.
 
-The app reaches storage only through that interface. Each method returns a Promise, as the syntax appendix defines it, so the code uses `await`. The memory version keeps the data in Maps and lists, seeded from Part 5, and resets when the server restarts. The syntax appendix defines Map. The Neon version stores the data in Postgres.
+The app reaches storage only through that interface. Each method returns a Promise, an object that holds a result the code gets later, so the code uses `await` to wait for it. The memory version keeps the data in Maps (built-in objects that store key-value pairs) and lists, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
 
 The pages and actions call `getRepository` and never check which version they get. Tests use the memory version, so they never touch a database.
 
@@ -1726,7 +1728,7 @@ Several details recur across the functions. The driver sends each value written 
 
 `COALESCE` returns the first value that is not null (null means no value). The standing-rule key uses it to turn a missing shift list into `'all'`, which means the whole day.
 
-This part's SQL uses the keywords in the SQL keywords appendix at the end of Part 10.
+This part's SQL uses the keywords in the section "Appendix: SQL keywords" at the end of Part 10.
 
 Most functions send one SQL statement through the driver and touch a single table. The `getSchedule`, `saveSchedule`, and `listSchedules` functions touch two tables. `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
 
@@ -2259,9 +2261,9 @@ await sql.transaction([
 console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.length : 'kept'}. Holidays: ${HOLIDAYS.length}.`)
 ```
 
-### Optional: create the tables in Neon
+### Create the tables in Neon
 
-Skip this for local work with the memory version; you need it before you deploy. Run it once against a new, empty database.
+You'll run the table setup once against a new, empty database. Skip this if you use only the memory version. If you set `DATABASE_URL` in Part 3, run it. Before you deploy, Part 10 runs it against the production database too.
 
 Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production.
 
@@ -2536,7 +2538,7 @@ Through these actions, Alvin fills the week, sets a slot, publishes, approves re
 
 The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action runs the check that Part 2 describes.
 
-The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.
+The public actions are `login`, `logout`, and `submitRequest`. Login checks the password. The request action checks for a real person, valid dates, the one-week rule, and an identical pending request.
 
 **Create `app/actions.ts`**
 
@@ -3017,7 +3019,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
 }
 ```
 
-The week page loads one week, draws the grid, and gives each cell a select, a dropdown menu. The select lists the people that `candidatesFor` allows for that slot, in the order it returns them. Each Set and Fill posts to an action, and the page shows the result.
+The week page loads one week, draws the grid, and gives each cell a select, a dropdown menu. The select lists the people that `candidatesFor` allows for that slot, in the order it returns them. Each Set, Fill, and Publish posts to an action, and the page shows the result.
 
 **Create `app/manager/week/[weekStart]/page.tsx`**
 
@@ -3396,7 +3398,7 @@ Checkpoint: the week page shows no open slots and the week is published.
 
 You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.
 
-The reviewer uses `ToolLoopAgent` from ai 7.0.177, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
+The reviewer uses `ToolLoopAgent` from the `ai` package that Part 3 installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
 
 A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Part 2 explains why a model reviews fairness.
 
@@ -3444,7 +3446,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
 }
 ```
 
-The model id is the string the AI Gateway uses to pick a model. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] The code in `lib/models.ts` sets it. [ASSUMPTION: confirm that anthropic/claude-haiku-5.5 appears in the gateway's model list. If it does not, change the id in `lib/models.ts`.]
+The model id is the string the AI Gateway uses to pick a model. [ASSUMPTION: from the AI Gateway documentation at the time of writing.] The code in `lib/models.ts` sets it.
 
 **Create `lib/models.ts`**
 
@@ -3757,7 +3759,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
 }
 ```
 
-The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.
+The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. The token expires after twelve hours, so if you pulled the environment more than twelve hours ago, refresh the token first, as Part 3 describes. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.
 
 ```bash
 npm run dev
@@ -3790,7 +3792,7 @@ Checkpoint: all three commands finish without errors.
 
 You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.
 
-Before you start, you need a GitHub account, the optional Vercel and Neon steps from Part 3, and the section "Optional: create the tables in Neon" from Part 8. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from `lib/seed.ts` at setup, and the section "What's left after launch" explains how to change it later.
+Before you start, you need a GitHub account, the optional Vercel and Neon steps from Part 3, and the section "Create the tables in Neon" from Part 8. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. Alvin can change those limits and holidays later, as Part 9 describes. The staff list comes from `lib/seed.ts` at setup, and the section "What's left after launch" explains how to change it later.
 
 **Put the app on GitHub**
 
@@ -3813,7 +3815,7 @@ git remote add origin https://github.com/your-user/fabulosa-scheduler.git
 git push -u origin main
 ```
 
-`git init -b main` creates the repository and names its first branch `main`. A branch is a named line of commits. `git add .` stages every file in the folder, which marks it for the next commit. `git commit -m` saves the staged files with the message in quotes. `git remote add origin` gives the GitHub address the name `origin`, and `git push -u origin main` uploads the `main` branch to it and links the two.
+`git init -b main` creates the repository and names its first branch `main`. `git add .` stages every file in the folder, which marks it for the next commit. `git commit -m` saves the staged files with the message in quotes. `git remote add origin` gives the GitHub address the name `origin`, and `git push -u origin main` uploads the `main` branch to it and links the two.
 
 The `-b` flag needs Git 2.28 or later. Run `git --version` to check.
 
@@ -3823,7 +3825,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 
 **Deploy the app**
 
-1. In the Vercel dashboard, import the repository. When the import asks for a project, select the one that `vercel link` created in Part 3. If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]
+1. In the Vercel dashboard, import the repository. When the import asks for a project, select the one that `vercel link` created in Part 3. [ASSUMPTION: the import screen's project choices are from Vercel's dashboard at the time of writing.]
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
 3. Create a separate, empty Neon database for production, with the steps in Part 3.
 4. Run the table setup against it, with the production connection string on the command line:
@@ -3832,10 +3834,12 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
    DATABASE_URL='paste-the-production-connection-string' npm run db:setup
    ```
 
-   The value on the command line overrides the local one in `.env.local`.
+   The value on the command line overrides the local one in `.env.local`. Your shell saves this command, connection string included, to its history, so delete that line afterward.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
+
+If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
 
 Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 under "Deploy the app" again against it.
 
@@ -3871,7 +3875,7 @@ These gaps are the next work:
 - **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published, so the open slot shows to the public.
 - **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
 - **Review calls.** The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.
-- **Tests.** The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so only a reader's check covers `lib/store.ts`.
+- **Tests.** The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday and Saturday hours in `lib/store.ts` have only the reading check in Part 4.
 
 ### Appendix: The syntax
 

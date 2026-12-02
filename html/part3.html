@@ -28,11 +28,12 @@
         <h2>Check the prerequisites</h2>
         <div class="section-content">
           <p>Before you install anything, check that your computer is ready.</p>
-          <p>If it doesn't meet the requirement in <a href="part1.html">Part 1</a>, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.</p>
+          <p>You also need a code editor. The tutorial uses VS Code, but any editor works.</p>
           <p>The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that <a href="part1.html">Part 1</a> lists.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
           <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later.</p>
+          <p>If the output doesn't meet the requirement in <a href="part1.html">Part 1</a>, install Node.js from nodejs.org.</p>
         </div>
       </div>
       <div class="section">
@@ -99,7 +100,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
       <div class="section">
         <h2>Configure TypeScript, Next.js, and Vitest</h2>
         <div class="section-content">
-          <p>You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The appendix "tsconfig.json keys" at the end of <a href="part10.html">Part 10</a> defines each key.</p>
+          <p>You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The section "Appendix: tsconfig.json keys" at the end of <a href="part10.html">Part 10</a> defines each key.</p>
           <div class="step">Create tsconfig.json</div>
 <pre><code class="language-json" data-source="tsconfig.json">{
   "compilerOptions": {
@@ -208,12 +209,12 @@ next-env.d.ts
           </ol>
           <p>With a card on file, the gateway's free credit is available. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.] <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]</p>
           <div class="step">Back up the environment file</div>
-          <p>The pull replaces <code>.env.local</code>, and in testing it also removed the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:</p>
+          <p>The pull replaces <code>.env.local</code>, and in testing it also removed any lines you had added, such as <code>MANAGER_PASSWORD</code>. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:</p>
 <pre><code class="language-bash">cp .env.local ~/env-local-backup.txt</code></pre>
           <div class="step">Pull the environment</div>
           <p>Run the pull from the project folder:</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits, which <a href="part10.html">Part 10</a> defines), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
+          <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
           <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps "Add the password back" and "Add the database URL". <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
                     <div class="step">Add the password back</div>
           <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, copy it from the backup, or add this line with the password you chose:</p>

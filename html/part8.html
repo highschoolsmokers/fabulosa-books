@@ -28,7 +28,7 @@
         <h2>One interface, two versions</h2>
         <div class="section-content">
           <p>You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as <a href="part4.html">Part 4</a> defines it, names what an object must have. Here that means functions with their types and no code. <code>Repository</code> is the interface for storage. It is not the Git repository that <a href="part10.html">Part 10</a> uses.</p>
-          <p>The app reaches storage only through that interface. Each method returns a Promise, as the syntax appendix defines it, so the code uses <code>await</code>. The memory version keeps the data in Maps and lists, seeded from <a href="part5.html">Part 5</a>, and resets when the server restarts. The syntax appendix defines Map. The Neon version stores the data in Postgres.</p>
+          <p>The app reaches storage only through that interface. Each method returns a Promise, an object that holds a result the code gets later, so the code uses <code>await</code> to wait for it. The memory version keeps the data in Maps (built-in objects that store key-value pairs) and lists, seeded from <a href="part5.html">Part 5</a>, and resets when the server restarts. The Neon version stores the data in Postgres.</p>
           <p>The pages and actions call <code>getRepository</code> and never check which version they get. Tests use the memory version, so they never touch a database.</p>
           <div class="step">Create <code>lib/db/repository.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
@@ -181,7 +181,7 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
           <p>Several details recur across the functions. The driver sends each value written inside a <code>sql</code> template, such as <code>${tokenHash}</code>, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]</p>
           <p><code>ON CONFLICT DO UPDATE</code> inserts a row, or updates it when a row with the same key already exists, which is how saves work. <code>addSickCall</code> uses <code>ON CONFLICT DO NOTHING</code>, so it skips a duplicate. <code>::text</code>, <code>::date</code>, <code>::float8</code> and <code>::int</code> are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so <code>${weekStart}::date + 7</code> is the date one week after the week starts.</p>
           <p><code>COALESCE</code> returns the first value that is not null (null means no value). The standing-rule key uses it to turn a missing shift list into <code>'all'</code>, which means the whole day.</p>
-          <p>This part's SQL uses the keywords in the SQL keywords appendix at the end of <a href="part10.html">Part 10</a>.</p>
+          <p>This part's SQL uses the keywords in the section "Appendix: SQL keywords" at the end of <a href="part10.html">Part 10</a>.</p>
           <p>Most functions send one SQL statement through the driver and touch a single table. The <code>getSchedule</code>, <code>saveSchedule</code>, and <code>listSchedules</code> functions touch two tables. <code>createSession</code> sends two statements: one clears expired sessions, and one inserts the new one.</p>
           <div class="step">Create <code>lib/db/neon.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
@@ -686,9 +686,9 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
           </div>
 </div>
 <div class="section">
-<h2>Optional: create the tables in Neon</h2>
+<h2>Create the tables in Neon</h2>
 <div class="section-content">
-<p>Skip this for local work with the memory version; you need it before you deploy. Run it once against a new, empty database.</p>
+<p>You'll run the table setup once against a new, empty database. Skip this if you use only the memory version. If you set <code>DATABASE_URL</code> in <a href="part3.html">Part 3</a>, run it. Before you deploy, <a href="part10.html">Part 10</a> runs it against the production database too.</p>
 <p>Run the setup against the database you created in <a href="part3.html">Part 3</a>. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from <a href="part5.html">Part 5</a>. <a href="part10.html">Part 10</a> loads the same data into production.</p>
 <pre><code class="language-bash">npm run db:setup</code></pre>
           <p>The output ends with the counts it loaded:</p>
