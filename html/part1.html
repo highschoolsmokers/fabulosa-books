@@ -65,14 +65,14 @@
       <div class="section">
         <h2>What you'll build</h2>
         <div class="section-content">
-          <p>Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model jobs in <a href="part10.html">Part 10</a>.</p>
+          <p>Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two jobs that send work to a model, an AI program that writes text, in <a href="part10.html">Part 10</a>.</p>
           <p>Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.</p>
           <p>Publishing checks the week first, as <a href="part9.html">Part 9</a> explains. Staff see the published week on a read-only page.</p>
           <p>A model helps in two places. It reviews a week for fairness, and it drafts the announcement that goes to staff. Alvin copies any draft to staff by hand.</p>
           <p>The stack:</p>
           <ul>
             <li><strong>Next.js 16</strong>, the framework described in the section "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.</li>
-            <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.</li>
+            <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs.</li>
             <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as <a href="part3.html">Part 3</a> describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.</li>
             <li><strong>Vitest</strong>, a test runner, for the tests of the rules, the fill, and the requests.</li>
@@ -137,7 +137,7 @@
             <li>A GitHub account, optional, for deploying the app in <a href="part10.html">Part 10</a>. GitHub is a website that stores Git folders, which it calls repositories, and shares them.</li>
             <li>A Neon account, optional, for a database that survives a restart and for deployment in <a href="part10.html">Part 10</a>.</li>
             <li>A credit card on the Vercel team, optional, for the model calls in <a href="part10.html">Part 10</a> (see <a href="part3.html">Part 3</a>). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
-            <li>A macOS or Linux terminal. The commands use bash, a shell (the program that reads and runs the commands you type).</li>
+            <li>A macOS or Linux terminal. A shell is the program that reads and runs the commands you type. The commands work in bash and zsh, and zsh is the default shell on macOS.</li>
           </ul>
         </div>
       </div>

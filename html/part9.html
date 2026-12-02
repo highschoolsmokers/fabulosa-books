@@ -618,7 +618,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The week page loads one week, draws the grid, and gives each cell a select, a dropdown menu. The select lists the people that <code>candidatesFor</code> allows for that slot, in the order it returns them. Each Set, Fill, and Publish posts to an action, and the page shows the result.</p>
+          <p>The week page loads one week, draws the grid, and gives each cell a select, a dropdown menu. The select lists the people that <code>candidatesFor</code> allows for that slot, in the order it returns them. The person already in the slot stays in the list, even if a rule would now refuse them, so the select shows who holds it. Each Set, Fill, and Publish posts to an action, and the page shows the result.</p>
           <div class="step">Create <code>app/manager/week/[weekStart]/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/page.tsx">import { notFound } from 'next/navigation'
 import { Calendar } from '@/components/Calendar'

@@ -54,7 +54,7 @@ The app is written mostly in TypeScript (JavaScript with type names added), with
 
 ### What you'll build
 
-Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model jobs in Part 10.
+Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two jobs that send work to a model, an AI program that writes text, in Part 10.
 
 Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.
 
@@ -65,7 +65,7 @@ A model helps in two places. It reviews a week for fairness, and it drafts the a
 The stack:
 
 - **Next.js 16**, the framework described in the section "The tools" above, for Alvin's pages and the public pages, and for the server actions behind their forms.
-- **AI SDK 7**, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.
+- **AI SDK 7**, a library for calling AI models, for the two model jobs.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
 - **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
 - **Vitest**, a test runner, for the tests of the rules, the fill, and the requests.
@@ -116,7 +116,7 @@ Check this list before you start, so you don't stop partway through. To run the 
 - A GitHub account, optional, for deploying the app in Part 10. GitHub is a website that stores Git folders, which it calls repositories, and shares them.
 - A Neon account, optional, for a database that survives a restart and for deployment in Part 10.
 - A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
-- A macOS or Linux terminal. The commands use bash, a shell (the program that reads and runs the commands you type).
+- A macOS or Linux terminal. A shell is the program that reads and runs the commands you type. The commands work in bash and zsh, and zsh is the default shell on macOS.
 
 ---
 
@@ -789,7 +789,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary includes `Test Files 1 passed (1)` and `Tests 4 passed (4)`.
+Checkpoint: the summary includes `Test Files  1 passed (1)` and `Tests  4 passed (4)`.
 
 ---
 
@@ -1205,7 +1205,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary includes `Test Files 2 passed (2)` and `Tests 20 passed (20)`. The dates tests from Part 4 still pass.
+Checkpoint: the summary includes `Test Files  2 passed (2)` and `Tests  20 passed (20)`. The dates tests from Part 4 still pass.
 
 ---
 
@@ -1427,7 +1427,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary includes `Test Files 3 passed (3)` and `Tests 29 passed (29)`.
+Checkpoint: the summary includes `Test Files  3 passed (3)` and `Tests  29 passed (29)`.
 
 ---
 
@@ -1555,7 +1555,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary includes `Test Files 4 passed (4)` and `Tests 32 passed (32)`.
+Checkpoint: the summary includes `Test Files  4 passed (4)` and `Tests  32 passed (32)`.
 
 ---
 
@@ -2358,7 +2358,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary includes `Test Files 5 passed (5)` and `Tests 39 passed (39)`.
+Checkpoint: the summary includes `Test Files  5 passed (5)` and `Tests  39 passed (39)`.
 
 ---
 
@@ -3019,7 +3019,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
 }
 ```
 
-The week page loads one week, draws the grid, and gives each cell a select, a dropdown menu. The select lists the people that `candidatesFor` allows for that slot, in the order it returns them. Each Set, Fill, and Publish posts to an action, and the page shows the result.
+The week page loads one week, draws the grid, and gives each cell a select, a dropdown menu. The select lists the people that `candidatesFor` allows for that slot, in the order it returns them. The person already in the slot stays in the list, even if a rule would now refuse them, so the select shows who holds it. Each Set, Fill, and Publish posts to an action, and the page shows the result.
 
 **Create `app/manager/week/[weekStart]/page.tsx`**
 
@@ -3679,7 +3679,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary includes `Test Files 7 passed (7)` and `Tests 43 passed (43)`.
+Checkpoint: the summary includes `Test Files  7 passed (7)` and `Tests  43 passed (43)`.
 
 ### Reviewing the week
 
@@ -3765,7 +3765,7 @@ The page needs the AI Gateway from the section "Optional: Vercel and the AI Gate
 npm run dev
 ```
 
-Open the week page at `/manager/week/2026-11-22`, fill the week if you have not yet, then choose **Review fairness and draft the announcement**.
+Open the week page at `http://localhost:3000/manager/week/2026-11-22`, fill the week if you have not yet, then choose **Review fairness and draft the announcement**.
 
 Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. The message can include stray color codes, such as `[31m`, and can name an `AI_GATEWAY_API_KEY` variable. The fix is still the token from Part 3, which this tutorial uses instead of that key.
 

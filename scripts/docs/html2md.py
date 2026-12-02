@@ -10,7 +10,7 @@ class Conv(HTMLParser):
         self.table=None; self.row=None; self.cell=None; self.cls=None; self.href=None
         self.li_prefix=''; self.li_parts=None
     def flush(self, prefix='', suffix=''):
-        t=re.sub(r'\s+',' ',self.buf).strip()
+        t=re.sub(r'\s+',' ',self.buf.replace('\xa0','\ue000')).strip().replace('\ue000',' ')
         if t: self.out.append(prefix+t+suffix)
         self.buf=''
     def handle_starttag(self, tag, attrs):
@@ -45,7 +45,7 @@ class Conv(HTMLParser):
             if not self.internal: self.emit('[')
         if tag=='br': self.emit(' ')
     def li_flush(self):
-        t=re.sub(r'\s+',' ',self.buf).strip()
+        t=re.sub(r'\s+',' ',self.buf.replace('\xa0','\ue000')).strip().replace('\ue000',' ')
         if t and self.li_parts is not None: self.li_parts.append(('t',t))
         self.buf=''
     def add_block(self, text):
