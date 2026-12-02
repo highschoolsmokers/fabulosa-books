@@ -13,7 +13,7 @@
 - **Part 5: Staff and Standing Rules.** The example staff, standing rules, and the hard rules that check a week.
 - **Part 6: Filling the Calendar.** A fill that gives the same result every time, checks every placement against the rules, and backtracks when it is stuck.
 - **Part 7: Requests and Sick Reports.** Time off and sick reports, and what approving one changes.
-- **Part 8: Storage and Sign-In.** The storage interface, the Neon version and schema, and Alvin's sign-in.
+- **Part 8: Storage and Sign-In.** The storage interface, the Neon storage and its schema, and Alvin's sign-in.
 - **Part 9: Alvin's Calendar.** The calendar, the actions, Alvin's pages, the public pages, and a run through one week.
 - **Part 10: Reviews, Deployment, and What's Left.** The fairness reviewer, the announcement writer, deployment, what's left after launch, and three appendices.
 
@@ -23,7 +23,7 @@
 
 ### Who this is for
 
-This tutorial is for people with little to no app development experience and some familiarity with coding languages. The section "The tools" below introduces JavaScript, Node.js, TypeScript, React, and Next.js.
+This tutorial is for people with little to no app development experience and some familiarity with coding languages. The section "The tools" below introduces the languages and tools the app uses.
 
 ### The store
 
@@ -41,7 +41,7 @@ Alvin, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Boo
 
 Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.
 
-A member of the store's staff built the scheduler for the store. The tutorial walks you through the same build, one file at a time.
+A member of the store's staff (the people who work its shifts) built the scheduler for the store. The tutorial walks you through the same build, one file at a time.
 
 The staff are the real crew, by first name. Their availability in the examples is made up; the store's hours and its scheduling problem are real.
 
@@ -53,9 +53,9 @@ Writing the names in was the easy part. A paper calendar can't track limits, hol
 
 ### The tools
 
-Most of the app's code is TypeScript (JavaScript with type names added), with some SQL (the language that reads and writes database tables) and CSS (the language that sets how a page looks), and it is built with Node.js, React, and Next.js. This part defines each term, and later parts use the names, sometimes with a short reminder.
+Most of the app's code is TypeScript (JavaScript with type names added), with some SQL (the language that reads and writes database tables) and CSS (the language that sets how a page looks), and it is built with the tools this part defines below. This part defines each term, and later parts use the names, sometimes with a short reminder.
 
-**JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.
+**JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor (a person using the site) sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.
 
 **Node.js** is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.
 
@@ -220,7 +220,7 @@ Checkpoint: both installs finish without errors, and the folder has a `node_modu
 
 **Set up package.json**
 
-Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here. The `engines` key in the file is explained after it. A caret (`^`) before a version, such as `^7.0.177`, allows that version or any later one with the same first number, so that range accepts 7.1.0 but not 8.0.0.
+Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here. The `engines` key in the file states which Node.js versions the app supports. npm treats it as advisory unless the engine-strict setting is on, so a mismatch does not stop an install. A caret (`^`) before a version, such as `^7.0.177`, allows that version or any later one with the same first number, so that range accepts 7.1.0 but not 8.0.0.
 
 <!-- source: package.json -->
 ```json
@@ -261,7 +261,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` makes Node treat the TypeScript files in `scripts/` as ES modules, which use `import` and `export` (the appendix "Appendix: The syntax" at the end of Part 10 explains both). Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases can change this behavior, so check the release notes for the version you install.
 
-Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json states which Node.js versions the app supports. npm treats it as advisory unless the engine-strict setting is on, so a mismatch does not stop an install. In its ranges, `>=` sets a minimum, `<` sets an exclusive maximum (so `<23` allows 22.x but not 23), and `||` joins alternative ranges. The `db:setup` script runs a file that Part 8 creates.
+Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. In the `engines` ranges, `>=` sets a minimum, `<` sets an exclusive maximum (so `<23` allows 22.x but not 23), and `||` joins alternative ranges. The `db:setup` script runs a file that Part 8 creates.
 
 The flag `--env-file-if-exists=.env.local` tells Node to load the settings in `.env.local`, and to skip the file if it is missing.
 
@@ -510,7 +510,7 @@ Learn the app's one date rule before you write the helpers: a date is plain text
 
 ### Types
 
-You'll name the app's data in one file: a shift, a slot, an assignment, and the rest. The rules need these names, and TypeScript checks that every file uses them the same way. In TypeScript, `interface` names the fields an object must have, and a vertical bar (`|`) between values means a field can be any one of them.
+You'll name the app's data in one file: a shift, a slot, an assignment, and the rest. The rules need these names, and TypeScript checks that every file uses them the same way. In TypeScript, `interface` names the fields an object must have, and a vertical bar (`|`) between values means a field can be any one of them. The request kind `pto` is short for paid time off (PTO), though the app does not record whether the time is paid.
 
 **Create `lib/types.ts`**
 
@@ -591,7 +591,7 @@ export interface Request {
 
 An **assignment** is a **slot**, as Part 1 defines it, with a person in it. A **schedule** is one week's saved assignments and status, and the **calendar** is the grid that shows it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and Alvin approves or rejects it.
 
-The code says *employee*. The prose says *staff*. The code says *leave* for a span of time off, which the prose calls time off. Each person has a short id such as `"alvin"`, and the schedule refers to people by that id.
+The code says *employee*. The prose says *staff*. The code calls a span of time off `TimeOff`, and the prose says time off. One comment and one test name call it a *leave*. Each person has a short id such as `"alvin"`, and the schedule refers to people by that id.
 
 ### Store hours
 
@@ -878,7 +878,7 @@ You'll write each hard rule as code that returns the problems it finds. The fill
 - **One shift a day.** No one has two shifts on one date.
 - **Rest.** A person who closes can't open the next morning. For a Sunday, that includes a Saturday closing in the week before.
 
-Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When Alvin's change to one slot is refused (the `setShift` action in Part 9), the page shows the first problem that the change adds. The model never sees the rules.
+Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When the `setShift` action in Part 9 refuses Alvin's change to one slot, the page shows the first problem that the change adds. The model never sees the rules.
 
 **Create `lib/rules.ts`**
 
@@ -3923,7 +3923,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `.some(test)` checks whether at least one item passes a test. `.push(item)` adds an item to the end of a list.
 - `.sort(compare)` reorders a list in place. `.toSorted()` returns a sorted copy of a list and leaves the original unchanged. `.at(-1)` returns the last item of a list.
 - `.trim()` removes spaces from the start and end of text.
-- `/--.*$/gm` matches a double dash and the rest of its line, which is how a comment looks in SQL, which Part 8 introduces.
+- `/--.*$/gm` matches a double dash and the rest of its line, which is how a comment looks in the SQL in Part 8.
 - In `/gm`, `g` finds every match, and `m` makes `^` and `$` match at each line break.
 - `/pattern/.test(text)` returns true when the text matches the pattern.
 - `60_000` is the number 60000. Underscores only make long numbers easier to read.
@@ -3981,7 +3981,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `String(value)` turns a value into text, and `Number(text)` turns text into a number.
 - `switch` picks one `case` by value. Each case ends with `break` or `return`, so the code stops there. A case can wrap its body in braces, as `case 'closing': {` does in `lib/store.ts`, so the names it declares with `const` stay inside it.
 - A template literal is text in backticks. `${x}` inside it puts the value of `x` into the text.
-- A tagged template, such as `` sql`SELECT ...` ``, is explained in Part 8.
+- Part 8 explains tagged templates, such as `` sql`SELECT ...` ``.
 - A ternary, `a ? b : c`, picks `b` when `a` is true and `c` otherwise.
 - `text.replace(pattern, new)` replaces the parts of text that match a pattern.
 - `text.split(',')` cuts text into a list at each separator.

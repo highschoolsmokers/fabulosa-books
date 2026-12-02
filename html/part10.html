@@ -454,7 +454,7 @@ git push -u origin main</code></pre></li>
             <li><code>.some(test)</code> checks whether at least one item passes a test. <code>.push(item)</code> adds an item to the end of a list.</li>
             <li><code>.sort(compare)</code> reorders a list in place. <code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
             <li><code>.trim()</code> removes spaces from the start and end of text.</li>
-            <li><code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a comment looks in SQL, which <a href="part8.html">Part 8</a> introduces.</li>
+            <li><code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a comment looks in the SQL in <a href="part8.html">Part 8</a>.</li>
             <li>In <code>/gm</code>, <code>g</code> finds every match, and <code>m</code> makes <code>^</code> and <code>$</code> match at each line break.</li>
             <li><code>/pattern/.test(text)</code> returns true when the text matches the pattern.</li>
             <li><code>60_000</code> is the number 60000. Underscores only make long numbers easier to read.</li>
@@ -512,7 +512,7 @@ git push -u origin main</code></pre></li>
             <li><code>String(value)</code> turns a value into text, and <code>Number(text)</code> turns text into a number.</li>
             <li><code>switch</code> picks one <code>case</code> by value. Each case ends with <code>break</code> or <code>return</code>, so the code stops there. A case can wrap its body in braces, as <code>case 'closing': {</code> does in <code>lib/store.ts</code>, so the names it declares with <code>const</code> stay inside it.</li>
             <li>A template literal is text in backticks. <code>${x}</code> inside it puts the value of <code>x</code> into the text.</li>
-            <li>A tagged template, such as <code>sql`SELECT ...`</code>, is explained in <a href="part8.html">Part 8</a>.</li>
+            <li><a href="part8.html">Part 8</a> explains tagged templates, such as <code>sql`SELECT ...`</code>.</li>
             <li>A ternary, <code>a ? b : c</code>, picks <code>b</code> when <code>a</code> is true and <code>c</code> otherwise.</li>
             <li><code>text.replace(pattern, new)</code> replaces the parts of text that match a pattern.</li>
             <li><code>text.split(',')</code> cuts text into a list at each separator.</li>
