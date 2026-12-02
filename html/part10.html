@@ -30,7 +30,7 @@
           <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
           <p>The reviewer uses <code>ToolLoopAgent</code> from the <code>ai</code> package that <a href="part3.html">Part 3</a> installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables <a href="part8.html">Part 8</a> describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
           <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. <a href="part2.html">Part 2</a> explains why a model reviews fairness.</p>
-          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads only those counts, never the schedule itself.</p>
+          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the published weeks among the four before. The model reads only those counts, never the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fairness.ts">import { dayOfWeek } from './dates'
 import type { Assignment, Employee } from './types'

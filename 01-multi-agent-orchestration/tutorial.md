@@ -162,7 +162,7 @@ The app doesn't need a conversation to build a week, so it has none. The model a
 
 Before you install anything, check that your computer is ready.
 
-You also need a code editor. The tutorial uses VS Code, but any editor works.
+The tutorial uses VS Code, but any editor works.
 
 The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that Part 1 lists.
 
@@ -571,7 +571,7 @@ The code says *employee*. The prose says *staff*. Each person has a short id suc
 
 ### Store hours
 
-You'll write the store hours in code. They set each shift's times, which the calendar and the announcement that Part 10 drafts show. The opening and mid starts are the same every day, and only the closing hour changes by day.
+You'll write the store hours in code. They set each shift's times, which the calendar and the announcement that Part 10 drafts show. The opening and mid starts are the same every day, and only the closing shift's times change by day.
 
 The file `lib/store.ts` holds the store's hours. Here "store" means the bookstore, not the storage layer that Part 8 builds.
 
@@ -639,7 +639,7 @@ You'll write the small functions that work with dates: adding days, finding the 
 
 Don't call `toISOString()` on a date made from local time. `toISOString()` returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with `Date.UTC`. The `toUTC` helper below builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
-Date objects have UTC methods, which are functions attached to an object and called with a dot. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers in "Date helpers" use them. JavaScript counts months from 0, so November is month 10. In `toUTC`, `m - 1` turns the month of `2026-11-25` into that count.
+Date objects have UTC methods, which are functions attached to an object and called with a dot. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers below use them. JavaScript counts months from 0, so November is month 10. In `toUTC`, `m - 1` turns the month of `2026-11-25` into that count.
 
 "Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
 
@@ -2388,7 +2388,7 @@ Next.js terms:
 
 A form sends its fields to its action as `FormData`. Each input's `name` becomes a key, and `formData.get(name)` reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.
 
-A file ending in `.tsx` is TypeScript with JSX. Attributes pass values to a component, such as `date="2026-11-25"`. The component receives them as one object of values, called props. `ReactNode` is the type of anything React can display, such as text or JSX. The syntax appendix defines the other symbols on these pages. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as the `weekStart` field of `params`, which it awaits first.
+A file ending in `.tsx` is TypeScript with JSX. Attributes pass values to a component, such as `date="2026-11-25"`. The component receives them as one object of values, called props. `ReactNode` is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of Part 10 defines the other symbols on these pages. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as the `weekStart` field of `params`, which it awaits first.
 
 **Create `components/Calendar.tsx`**
 
@@ -3402,7 +3402,7 @@ The reviewer uses `ToolLoopAgent` from the `ai` package that Part 3 installs, wh
 
 A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Part 2 explains why a model reviews fairness.
 
-`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads only those counts, never the schedule itself.
+`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the published weeks among the four before. The model reads only those counts, never the schedule itself.
 
 **Create `lib/fairness.ts`**
 
