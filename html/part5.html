@@ -71,14 +71,14 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>Coverage.</strong> Every slot the store runs has exactly one person.</li>
             <li><strong>Closed shifts.</strong> A person can't be on a shift the store doesn't run that day.</li>
             <li><strong>Standing rules.</strong> A person can't work a day or shift they have excluded.</li>
-            <li><strong>Time off and sick calls.</strong> The rules keep a person on approved time off, or with a sick call, off that date.</li>
+            <li><strong>Time off and sick calls.</strong> A person on approved time off or with a sick call can't work that date.</li>
             <li><strong>Limits.</strong> No one goes over their weekly limit.</li>
             <li><strong>Keys.</strong> Opening and closing need a key holder.</li>
             <li><strong>Known staff.</strong> Every assignment names someone on the staff list.</li>
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
             <li><strong>Rest.</strong> A person who closes can't open the next morning. For a Sunday, that includes a Saturday closing in the week before.</li>
           </ul>
-          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When <code>setShift</code> refuses a slot change, the page shows the first problem that the change adds. The model never sees the rules.</p>
+          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When Alvin's change to one slot is refused (the <code>setShift</code> action in <a href="part9.html">Part 9</a>), the page shows the first problem that the change adds. The model never sees the rules.</p>
           <div class="step">Create <code>lib/rules.ts</code></div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'
