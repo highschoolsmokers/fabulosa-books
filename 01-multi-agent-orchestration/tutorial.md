@@ -235,7 +235,7 @@ This tutorial was built and tested with Node.js 22.18, ai 7.0.177, next 16.4.6, 
 
 ### Configure TypeScript, Next.js, and Vitest
 
-You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. In tsconfig.json, `moduleResolution` tells TypeScript how to find imported files, `isolatedModules` requires each file to stand alone, and `paths` maps the `@/` prefix to the project root.
+You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. TypeScript is JavaScript with type names added, so the tools can catch a mistake, such as passing text where a number belongs, before the app runs. You won't change them later. In tsconfig.json, `moduleResolution` tells TypeScript how to find imported files, `isolatedModules` requires each file to stand alone, and `paths` maps the `@/` prefix to the project root.
 
 **Create tsconfig.json**
 
@@ -2292,7 +2292,7 @@ You'll write the pieces every page shares. The calendar draws a week as a grid, 
 
 Next.js terms used below: a page is a file named `page.tsx` that Next.js shows at the address of its folder. A file that starts with `'use server'` exports functions that run on the server when a form posts to them. A function passed to a form's `action` attribute runs when the form submits. An action that ends with `redirect` sends the browser to another page, and a `?error=` query shows a message on the page it lands on. `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy. In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]
 
-A file ending in `.tsx` is TypeScript with HTML-like tags, such as `<main>`. A component is a function that returns those tags. Values are passed to it as attributes, such as `date="2026-11-25"`. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as `params.weekStart`.
+React is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags such as `<main>`. A file ending in `.tsx` is TypeScript with JSX. Values are passed to a component as attributes, such as `date="2026-11-25"`. Next.js is a framework built on React. A page's address comes from its folder under `app/`: `app/page.tsx` is `/`, and `app/manager/week/[weekStart]/page.tsx` serves `/manager/week/` followed by any week. A folder name in brackets matches any value in that part of the address, and the page reads that value as `params.weekStart`.
 
 **Create `components/Calendar.tsx`**
 
