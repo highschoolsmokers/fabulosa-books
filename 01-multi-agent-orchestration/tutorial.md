@@ -393,7 +393,7 @@ Checkpoint: `.env.local` has a `MANAGER_PASSWORD` line. The Vercel, AI Gateway, 
 
 You'll connect the app to Vercel's AI Gateway for the model calls. Skip these steps to run the calendar without model calls. [ASSUMPTION: the Vercel and Neon dashboard and console names and labels in these steps are from their documentation at the time of writing; check them on screen.]
 
-The gateway needs a token from Vercel, a long secret string that identifies you to the service. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]
+The gateway needs a token from Vercel, a long secret string that identifies you to the service. So the code uses this token in place of a provider key, the secret that a model company issues to an account. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]
 
 **Install the Vercel CLI**
 
@@ -1743,7 +1743,7 @@ Several details recur across the functions. The driver sends each value written 
 
 This part's SQL uses the keywords in the section "Appendix: SQL keywords" at the end of Part 10.
 
-Most other functions send one SQL statement through the driver and touch a single table. `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
+Most other functions send one SQL statement through the driver and touch a single table. `createSession` sends two statements: one clears expired sessions (a session is the period after a sign-in, during which the server remembers that Alvin is signed in), and one inserts the new one.
 
 **Create `lib/db/neon.ts`**
 
@@ -3849,7 +3849,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 
    Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. The `read -rs` command reads the line without showing it on screen, so nothing appears as you paste. Press Return when you finish. The `export` makes the value available to `npm`, which the command runs next.
 5. In the Vercel dashboard, open the project's Settings, then Environment Variables, and add `DATABASE_URL` for Production, with the production database's connection string.
-6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production, as long as the password follows the character rule in Part 3.
+6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so he signs in the same way locally and in production, as long as the password follows the character rule in Part 3. Reusing one password has a cost: anyone who gets a copy of `.env.local` or its backup can also sign in to the live app. This tutorial keeps one password to stay short. For a real app, give Production its own password.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]
 
 If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
@@ -4008,7 +4008,7 @@ Part 8's SQL uses these keywords:
 | `REFERENCES ... ON DELETE CASCADE` | Points a column at a row in another table, and deleting that row also deletes the rows that point at it. |
 | `SELECT` | Reads columns from the rows of a table. |
 | `sql.query(text)` | A method on the Neon client, not SQL. It runs one SQL statement written as text. |
-| `TEXT`, `INTEGER`, `SMALLINT`, `BOOLEAN`, `DATE`, `TIMESTAMP` | Column types: text, whole numbers, true or false, a day, and a date and time without a time zone. |
+| `TEXT`, `INTEGER`, `SMALLINT`, `BOOLEAN`, `DATE`, `TIMESTAMP` | Column types: `TEXT` holds text. `INTEGER` holds whole numbers, and `SMALLINT` holds smaller ones, such as a weekday from 0 to 6. `BOOLEAN` holds true or false. `DATE` holds a day. `TIMESTAMP` holds a date and time without a time zone. |
 | `TEXT[]` | A list of text. |
 | `TIMESTAMPTZ` | A moment in time, stored as UTC. |
 | `to_timestamp` | Turns a count of seconds since 1970 into a timestamp. |
