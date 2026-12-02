@@ -40,7 +40,7 @@ Writing the names in was the easy part. A paper calendar can't track limits, hol
 
 ### The tools
 
-The app is written mostly in JavaScript, with some SQL (the language that reads and writes database tables) and CSS (the language that sets how a page looks), and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
+The app is written mostly in TypeScript (JavaScript with type names added), with some SQL (the language that reads and writes database tables) and CSS (the language that sets how a page looks), and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
 
 **JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.
 
@@ -435,7 +435,7 @@ vercel env pull .env.local
 
 The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
-The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull`, and then add back the lines in the steps "Add the password back" and "Add the database URL". [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
+The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull`, and then add back the lines in the steps "Add the password back" and "Add the database URL". Then delete the backup with `rm ~/env-local-backup.txt`, as the step "Delete the backup" describes. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
 **Add the password back**
 
@@ -1722,7 +1722,7 @@ The functions fall into groups. Staff, standing rules, holidays, time off and si
 
 Three of them carry the main work, and each touches two tables. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction, as Part 2 describes. [ASSUMPTION: from the Neon serverless driver documentation at the time of writing.] `listSchedules` runs one SQL query for the list of weeks in a date range, then two SQL queries for each week through `getSchedule`.
 
-Several details recur across the functions. The driver sends each value written inside a `sql` template, such as `${tokenHash}`, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]
+Several details recur across the functions. The driver sends each value written inside a `sql` template, such as `${tokenHash}`, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. A tagged template is a function name written directly before backticks, as in `sql`SELECT ...``. The function receives the text and each value separately. The `neon()` function from the driver returns this `sql` function. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]
 
 `ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` and `::int` are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so `${weekStart}::date + 7` is the date one week after the week starts.
 
@@ -2382,7 +2382,7 @@ Next.js terms:
 - **URL query:** the text after the `?` in an address. In a URL query, `+` stands for a space and `%2C` is an encoded comma, so `Choose+a+person%2C+a+day` reads as "Choose a person, a day".
 - **Redirect:** the page change that a `redirect()` call starts, as Part 8 describes.
 - `export const dynamic = 'force-dynamic'` renders (builds the HTML for) a page on each web request instead of reusing a saved copy.
-- In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them.
+- In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them. `params` holds the bracketed parts of the address, and `searchParams` holds the URL query defined above.
 
 `Link` is a component that moves the reader to another page without reloading the whole page. `notFound()` stops rendering the page and shows the not-found page instead.
 
@@ -3363,7 +3363,7 @@ Run the app in a browser and walk through one full week. `localhost:3000` in the
 npm run dev
 ```
 
-Checkpoint: the terminal shows the local address and keeps running. Leave it open.
+Checkpoint: the terminal shows the local address and keeps running. Leave it open. The first run also creates a file named `AGENTS.md` in the project folder, with notes for AI coding tools. The app doesn't use it, and the `git add .` step in Part 10 commits it with the other files.
 
 **Sign in**
 
@@ -3767,7 +3767,7 @@ npm run dev
 
 Open the week page at `/manager/week/2026-11-22`, fill the week if you have not yet, then choose **Review fairness and draft the announcement**.
 
-Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.
+Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. The message can include stray colour codes, such as `[31m`, and can name an `AI_GATEWAY_API_KEY` variable. The fix is still the token from Part 3, which this tutorial uses instead of that key.
 
 ### Check the whole app
 
@@ -3951,6 +3951,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `String(value)` turns a value into text, and `Number(text)` turns text into a number.
 - `switch` picks one `case` by value. Each case ends with `break` or `return`, so the code stops there.
 - A template literal is text in backticks. `${x}` inside it puts the value of `x` into the text.
+- A tagged template is a function name written directly before backticks, as in `sql`SELECT ...``. The function receives the text and each `${value}` separately.
 - A ternary, `a ? b : c`, picks `b` when `a` is true and `c` otherwise.
 - `text.replace(pattern, new)` replaces the parts of text that match a pattern.
 - `text.split(',')` cuts text into a list at each separator.

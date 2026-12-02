@@ -43,7 +43,7 @@
             <li><strong>URL query:</strong> the text after the <code>?</code> in an address. In a URL query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day".</li>
             <li><strong>Redirect:</strong> the page change that a <code>redirect()</code> call starts, as <a href="part8.html">Part 8</a> describes.</li>
             <li><code>export const dynamic = 'force-dynamic'</code> renders (builds the HTML for) a page on each web request instead of reusing a saved copy.</li>
-            <li>In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them.</li>
+            <li>In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them. <code>params</code> holds the bracketed parts of the address, and <code>searchParams</code> holds the URL query defined above.</li>
           </ul>
                   <p><code>Link</code> is a component that moves the reader to another page without reloading the whole page. <code>notFound()</code> stops rendering the page and shows the not-found page instead.</p>
                   <p>A form sends its fields to its action as <code>FormData</code>. Each input's <code>name</code> becomes a key, and <code>formData.get(name)</code> reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.</p>
@@ -935,7 +935,7 @@ export default async function HolidaysPage({
           <p>Run the app in a browser and walk through one full week. <code>localhost:3000</code> in the steps below is the address of the app on your own computer: <code>localhost</code> means this machine, and 3000 is the port, a numbered channel on the computer, that Next.js listens on by default.</p>
           <div class="step">Start the app</div>
 <pre><code class="language-bash">npm run dev</code></pre>
-<p>Checkpoint: the terminal shows the local address and keeps running. Leave it open.</p>
+<p>Checkpoint: the terminal shows the local address and keeps running. Leave it open. The first run also creates a file named <code>AGENTS.md</code> in the project folder, with notes for AI coding tools. The app doesn't use it, and the <code>git add .</code> step in <a href="part10.html">Part 10</a> commits it with the other files.</p>
 <div class="step">Sign in</div>
 <p>In the browser, open <code>http://localhost:3000/login</code> and sign in with the password from <code>.env.local</code>.</p>
 <div class="step">Fill a week</div>
