@@ -67,7 +67,7 @@ Most of the app's code is TypeScript (JavaScript with type names added), with so
 
 ### What you'll build
 
-Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and the sick calls defined in the next paragraph. Parts 4 to 10 build it piece by piece, including the two jobs that send work to a model, an AI program that writes text, in Part 10.
+Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing rules (the days or shifts they can't work), the store's holidays, approved time off, and the sick calls defined in the next paragraph. Parts 4 to 10 build it piece by piece, including the two jobs that send work to a model, an AI program that writes text, in Part 10.
 
 Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.
 
@@ -128,7 +128,7 @@ Check this list before you start, so you don't stop partway through. To run the 
 - Git, optional, for pushing the app to GitHub in Part 10. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.
 - A GitHub account, optional, for deploying the app in Part 10. GitHub is a website that stores Git folders, which it calls repositories, and shares them.
 - A Neon account, optional, for a database that survives a restart and for deployment in Part 10.
-- A credit card on the Vercel team, needed only for the model calls in Part 10 (see Part 3).
+- A credit card on the Vercel team, needed for the model calls in Part 10 (see Part 3).
 - A macOS or Linux terminal. A shell is the program that reads and runs the commands you type. The commands work in bash and zsh, and zsh is the default shell on macOS.
 
 ---
@@ -203,7 +203,7 @@ cd fabulosa-scheduler
 npm init -y
 ```
 
-`mkdir` makes the folder, and `cd` moves the terminal into it. The `npm init -y` line creates a `package.json` file with default values. The `-y` flag, an option written after a command that changes what it does, accepts the default answer to each setup question, so npm doesn't stop to ask.
+`mkdir` makes the folder, and `cd` moves the terminal into it. The `npm init -y` line creates a `package.json` file with default values. A flag is an option, written after a command, that changes what the command does. The `-y` flag accepts the default answer to each setup question, so npm doesn't stop to ask.
 
 **Install the packages**
 
@@ -342,6 +342,8 @@ export default nextConfig
 
 **Create vitest.config.ts**
 
+The code below imports `fileURLToPath` from `'node:url'`. The `node:` prefix marks a module built into Node.js, the runtime that runs the app.
+
 <!-- source: vitest.config.ts -->
 ```ts
 import { fileURLToPath } from 'node:url'
@@ -421,18 +423,18 @@ vercel link
 
 **Add a card to the AI Gateway**
 
-If model calls fail with HTTP 403 (HTTP is the protocol that browsers and servers use; 403 means the server refused the request) and the error type `customer_verification_required`, check that the team has a card on file. Vercel's community forum has reports of this error, and [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) covers free credits.
-
-Some teams on Vercel's community forum report the error even after adding a card. If it persists, try another card, then contact Vercel support.
+Add a card to the team. Model calls in Part 10 fail with HTTP 403 without one, according to reports on Vercel's community forum (HTTP is the protocol that browsers and servers use; 403 means the server refused the request). The error type is `customer_verification_required`. Add the card in two steps:
 
 1. In the Vercel dashboard, open your team's **AI Gateway** page.
 2. Add a card.
 
-Every Vercel team gets free gateway credit. [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request.
+Every Vercel team gets free gateway credit. [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request. [Vercel's AI Gateway FAQ](https://vercel.com/docs/ai-gateway/faq) covers free credits.
+
+Some teams on Vercel's community forum report the error even after adding a card. If it persists, try another card, then contact Vercel support.
 
 **Back up the environment file**
 
-The pull overwrites `.env.local`, so any lines you added, such as `MANAGER_PASSWORD`, are removed. So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:
+Copy `.env.local` to your home folder, outside the project, where Git can't commit the copy. The pull overwrites `.env.local` and removes lines you added, such as `MANAGER_PASSWORD`. Run this from the project folder:
 
 ```bash
 cp .env.local ~/env-local-backup.txt
@@ -448,7 +450,7 @@ vercel env pull .env.local
 
 If the CLI asks whether to overwrite `.env.local`, answer yes. The `--yes` flag skips that question, as in `vercel env pull --yes .env.local`. The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default.
 
-The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after a set time, and you don't need to pull again to renew it. While this folder is linked (`vercel link`) and you are signed in to the CLI (`vercel login`), the SDK gets a new token by itself when the old one expires, and keeps it in your computer's user data folder rather than in the project. If model calls still fail with an authentication error, the refresh has failed. The fallback at the end of this section pulls the environment by hand.
+The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after a set time, and you don't need to pull again to renew it. While this folder is linked (`vercel link`) and you are signed in to the CLI (`vercel login`), the SDK gets a new token by itself when the old one expires, and keeps it in your computer's user data folder rather than in the project. If model calls still fail with an authentication error, the refresh may have failed, or the folder may not be linked (`vercel link`). The fallback at the end of this section pulls the environment by hand.
 
 [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app gets its token from Vercel, so you don't pull the environment there.
 
@@ -484,13 +486,13 @@ You'll create a Neon database and add its connection string to `.env.local`, so 
 1. In the Neon console, create a project.
 2. Pick the AWS (Amazon Web Services, the cloud service that Neon runs on) US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
 3. Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them.
-4. Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.
+4. Copy the connection string, the line of text with the database address, user name, and password. It contains the password, so don't commit it or paste it into a shared file.
 
 Use a new, empty database. Create it in Neon, not through a Vercel integration (a setup that connects a service such as Neon to a Vercel project). In one test run, the integration added extra database variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab.
 
 **Add the database connection string**
 
-If `.env.local` has no `DATABASE_URL` line, add this line with the connection string you copied in the Neon step. The app uses that address and sign-in to reach the database. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
+If `.env.local` has no `DATABASE_URL` line, add this line with the connection string you copied in the Neon step. The app uses that address, user name, and password to reach the database. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
 
 ```plaintext
 DATABASE_URL=paste-the-pooled-connection-string
@@ -1587,9 +1589,9 @@ Checkpoint: the summary includes `Test Files  4 passed (4)` and `Tests  32 passe
 
 You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as Part 4 defines it, names what an object must have. Here that means functions with their types and no code. `Repository` is the interface for storage. It is not the Git repository that Part 10 uses.
 
-The app reaches storage only through that interface. Each method returns a promise, an object that holds a result the code gets later, so the code uses `await` to wait for it. The memory version keeps the data in Maps (built-in objects that store key-value pairs) and lists, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
+The app reaches storage only through that interface. Each method returns a promise, an object that holds a result the code gets later, so the code uses `await` to wait for it. Where a lookup finds nothing, it returns `null`, JavaScript's value for 'nothing here'. The memory version keeps the data in Maps (built-in objects that store key-value pairs) and lists, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
 
-The pages and actions call `getRepository` and never check which version they get. Here version means a storage implementation, not a release of a package. Tests use the memory version, so they never touch a database. The interface also stores sign-in sessions. A session is the period after a sign-in during which the server remembers that Alvin is signed in. The server keeps only a hash (a fixed-length fingerprint of a value) of each session token, the random value that the browser keeps after a sign-in. Times in the code are counted in milliseconds since the epoch, which is midnight UTC on 1 January 1970.
+The pages and actions call `getRepository` and never check which version they get. Here version means a storage implementation, not a release of a package. Tests use the memory version, so they never touch a database. The interface also covers sign-in sessions, which each version stores. A session is the period after a sign-in during which the server remembers that Alvin is signed in. The server keeps only a hash (a fixed-length fingerprint of a value) of each session token, the random value that the browser keeps after a sign-in. Times in the code are counted in milliseconds since the epoch, which is midnight UTC on 1 January 1970.
 
 **Create `lib/db/repository.ts`**
 
@@ -2163,7 +2165,7 @@ You'll write the sign-in code. Alvin signs in with the password from Part 3. A c
 
 The cookie options in the code are: `httpOnly` keeps page scripts from reading the cookie. `secure` sends it only over HTTPS (encrypted web connections), and the app turns that on in production. `sameSite: 'lax'` keeps the browser from sending it on most requests that other sites start. `maxAge` sets how long the browser keeps it, in seconds. `path: '/'` makes the cookie apply to every page.
 
-The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash with the SHA-256 function (named `'sha256'` in the code), and `.digest()` returns it as a `Buffer`, Node's type for raw bytes. The code turns that into hex text (base-16 digits) with `.toString('hex')`. `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
+The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash with the SHA-256 function (named `'sha256'` in the code), `.update(text)` feeds the text into it, and `.digest()` returns it as a `Buffer`, Node's type for raw bytes. The code turns that into hex text (base-16 digits) with `.toString('hex')`. `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
 
 A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone until fewer than ten failures fall within the last fifteen minutes. That limits a guesser to ten tries in each fifteen-minute window, and a guesser who keeps going can keep Alvin locked out for as long as they like.
 
@@ -2231,7 +2233,7 @@ export async function requireManager(): Promise<void> {
 
 ### Write the table setup script
 
-You'll write the script that creates the database tables and loads the example data. The next section runs it against Neon.
+You'll write the script that creates the database tables and loads the example data. The next section runs it against Neon. `console.log(text)` prints `text` in the terminal, and `console.error(text)` prints it as an error. The script uses both.
 
 **Create `scripts/setup-db.ts`**
 
@@ -2487,7 +2489,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
 
 The layout wraps every page with the same site header. Next.js renders it around each page, so each page writes only its own content.
 
-The layout takes `children`, the page's content, as a prop. `metadata` and `viewport` are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.
+The layout takes `children`, the page's content, as a prop. The header's link is an `<a>` tag, and its `href` attribute is the address the link opens. The link goes to `/`, the home page. `metadata` and `viewport` are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.
 
 **Create `app/layout.tsx`**
 
@@ -3404,7 +3406,7 @@ In the browser, open `http://localhost:3000/login` and sign in with the password
 1. Open `http://localhost:3000/request`.
 2. Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill. On the example data this is Billy.
 3. Select **Sick** and pick 25 November 2026 as the first day.
-4. Submit the form.
+4. Choose **Send request**.
 
 **Approve the request, fill the cover, and publish**
 
@@ -3475,11 +3477,11 @@ The model id is the string the AI Gateway uses to pick a model. The code in `lib
 <!-- source: lib/models.ts -->
 ```ts
 // Model ids go through the Vercel AI Gateway. Both model jobs here are narrow and run on
-// every review, so they use the smaller model.
+// every review, so they use a small model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'
 ```
 
-The reviewer uses `ToolLoopAgent` from the `ai` package that Part 3 installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes.
+The reviewer uses `ToolLoopAgent` from the `ai` package that Part 3 installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. Each call sends the model a prompt, the text the model reads before it answers. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes.
 
 **Create `lib/agents/reviewer.ts`**
 
@@ -3824,8 +3826,8 @@ A remote is the GitHub address that your repository pushes to, and a push upload
 
 Before you commit, check whether Next.js created `AGENTS.md` in the project folder (Part 9 explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. Next.js keeps its notes between two marker lines, which make up a block, and may add that block to an AGENTS.md you already have. The `.gitignore` from Part 3 already keeps `.env.local` and `node_modules` out of the commit. To keep `AGENTS.md` out of the commit, choose one of these:
 
-1. Add the line `AGENTS.md` to `.gitignore`.
-2. Or set `agentRules: false` in `next.config.ts`. The next time the dev server starts, Next.js removes the block, and it deletes the file if the block is all the file holds. Then run `npm run dev` once and stop it, or delete `AGENTS.md` by hand.
+- Add the line `AGENTS.md` to `.gitignore`.
+- Or set `agentRules: false` in `next.config.ts`, so the line reads `const nextConfig: NextConfig = { agentRules: false }`. The next time the dev server starts, Next.js removes the block, and it deletes the file if the block is all the file holds. Then run `npm run dev` once and stop it, or delete `AGENTS.md` by hand.
 
 Do the step you chose before you run `git add .`.
 
@@ -3838,13 +3840,13 @@ Do the step you chose before you run `git add .`.
    ```
 3. Run these commands in the project folder, in order, with your repository's address in place of the example.
 
-```bash
-git init -b main
-git add .
-git commit -m "First commit"
-git remote add origin https://github.com/your-user/fabulosa-scheduler.git
-git push -u origin main
-```
+   ```bash
+   git init -b main
+   git add .
+   git commit -m "First commit"
+   git remote add origin https://github.com/your-user/fabulosa-scheduler.git
+   git push -u origin main
+   ```
 
 `git init -b main` creates the repository and names its first branch `main`. `git add .` stages every file in the folder, which marks it for the next commit. `git commit -m` saves the staged files with the message in quotes. `git remote add origin` gives the GitHub address the name `origin`, and `git push -u origin main` uploads the `main` branch to it and links the two.
 
@@ -3854,7 +3856,7 @@ The first push may ask you to sign in to GitHub.
 
 **Deploy the app**
 
-1. In the Vercel dashboard, import the repository. If the import asks for a project, select the one that `vercel link` created in Part 3.
+1. In the Vercel dashboard, import the repository. If the import asks for a project, select the one that `vercel link` created in Part 3. If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
 2. Leave Root Directory blank, because `package.json` is at the top of the repository.
 3. Create a separate, empty Neon database for production, with the step "Create a Neon database" in Part 3. Skip the Part 3 step that adds the URL to `.env.local`, since step 5 sets it in Vercel instead.
 4. Run the table setup against it. Enter the production connection string when the command asks for it, so it stays out of your shell history, and press Return when you finish:
@@ -3866,9 +3868,7 @@ The first push may ask you to sign in to GitHub.
 6. Add `MANAGER_PASSWORD` for Production, with the password you chose in Part 3. Alvin uses this one password in both places, so Alvin signs in the same way locally and in production, as long as the password follows the character rule in Part 3. Reusing one password has a cost: anyone who gets a copy of `.env.local` or its backup can also sign in to the live app. This tutorial keeps one password to stay short. For a real app, give Production its own password.
 7. Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.
 
-The command in that step works like this. Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. `printf` prints the question without moving to a new line. In `read -rs`, `-r` keeps backslashes in the value as typed, and `-s` hides the line as you type it, so nothing appears as you paste. `echo` then prints a line break, so the next output starts on a new line. `export` makes the value available to `npm`, which the command runs next.
-
-If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
+The command in step 4 works like this. Node keeps a variable that is already set, so the exported value overrides the one in `.env.local`. The parentheses run the commands in a subshell, a separate copy of the shell that closes when the commands finish, so the variable is gone afterward. `printf` prints the question without moving to a new line. In `read -rs`, `-r` keeps backslashes in the value as typed, and `-s` hides the line as you type it, so nothing appears as you paste. `echo` then prints a line break, so the next output starts on a new line. `export` makes the value available to `npm`, which the command runs next.
 
 Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs (the messages the live app prints while it runs) show `relation "schedules" does not exist`, the database has no tables yet. Run step 4 of "Deploy the app" again against it.
 
@@ -3888,7 +3888,7 @@ These gaps are the next work:
 - **Manual schema changes.** The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
 - **Concurrent saves.** Two people editing one week can overwrite each other. The last save wins.
 - **Approval writes.** Part 7 describes the three saves an approval makes. Wrapping them in one transaction would close the gap.
-- **Undo.** An approval can't be reversed in the app. To put a person back, back up the `sick_calls` or `time_off` row, delete it in the Neon console, and then set the slot on the week page. The request stays approved, so write down the change.
+- **Undo.** An approval can't be reversed in the app. To put a person back, copy the values of the `sick_calls` or `time_off` row somewhere safe, delete the row in the Neon console, and then set the slot on the week page. The request stays approved, so write down the change.
 - **Records pages.** No page lists the approved time off or sick calls. The requests page shows only pending requests.
 - **Staff list.** The pages can't add, rename, or remove staff. Changes go through the Neon console. Removing a person also deletes their time off and standing rules, but the database refuses to delete a person who still has sick calls, requests, or assignments, so delete those rows first.
 - **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in `lib/store.ts`. Changing the store's hours means editing that file.
@@ -3963,7 +3963,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `name: Type` after a name, a parameter or a field says what kind of value it holds, as in `const nextConfig: NextConfig`. After a function's parameters, `): string {` gives the type the function returns, here text.
 - `new` creates an object from a class, as in `new ToolLoopAgent({ ... })`.
 - `new Map()` creates a table that pairs keys with values. `new Map(pairs)` fills it from a list of key and value pairs, and `.get(key)` reads the value for one key. `.set(key, value)` stores a value, `.delete(key)` removes one, and `.values()` returns all the values. `new Set()` creates a collection that holds each value once, and `[...set]` copies its values into a list.
-- `new URL('.', import.meta.url)` builds a web-style address for a path, relative to the current file. `fileURLToPath(url)`, from the built-in `url` module, turns that address into a file path on disk.
+- `new URL('.', import.meta.url)` builds a web-style address for a path, relative to the current file. `fileURLToPath(url)`, from the built-in `url` module that Part 3 imports as `'node:url'`, turns that address into a file path on disk.
 - `Number.isInteger(n)` checks that a number has no fraction part.
 - `Object.entries(object)` returns each key and value of an object as a pair.
 - `process.env` holds the settings the host provides, such as `DATABASE_URL`. `NODE_ENV` is one of them, and says whether the app runs in production.

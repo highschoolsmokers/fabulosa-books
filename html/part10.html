@@ -70,9 +70,9 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
           <p>The model id is the string the AI Gateway uses to pick a model. The code in <code>lib/models.ts</code> sets it.</p>
 <div class="step">Create <code>lib/models.ts</code></div>
           <pre><code class="language-ts" data-source="lib/models.ts">// Model ids go through the Vercel AI Gateway. Both model jobs here are narrow and run on
-// every review, so they use the smaller model.
+// every review, so they use a small model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
-          <p>The reviewer uses <code>ToolLoopAgent</code> from the <code>ai</code> package that <a href="part3.html">Part 3</a> installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables <a href="part8.html">Part 8</a> describes.</p>
+          <p>The reviewer uses <code>ToolLoopAgent</code> from the <code>ai</code> package that <a href="part3.html">Part 3</a> installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. This reviewer has no tools, which are functions the model may call, so the loop ends after one call. Each call sends the model a prompt, the text the model reads before it answers. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables <a href="part8.html">Part 8</a> describes.</p>
 <div class="step">Create <code>lib/agents/reviewer.ts</code></div>
           <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
@@ -366,28 +366,28 @@ npm run build</code></pre>
           <div class="step">Put the app on GitHub</div>
           <p>A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <p>Before you commit, check whether Next.js created <code>AGENTS.md</code> in the project folder (<a href="part9.html">Part 9</a> explains when). Next.js writes it again whenever the dev server starts from an AI coding tool, so deleting it lasts only until then. Next.js keeps its notes between two marker lines, which make up a block, and may add that block to an AGENTS.md you already have. The <code>.gitignore</code> from <a href="part3.html">Part 3</a> already keeps <code>.env.local</code> and <code>node_modules</code> out of the commit. To keep <code>AGENTS.md</code> out of the commit, choose one of these:</p>
-          <ol>
+          <ul>
             <li>Add the line <code>AGENTS.md</code> to <code>.gitignore</code>.</li>
-            <li>Or set <code>agentRules: false</code> in <code>next.config.ts</code>. The next time the dev server starts, Next.js removes the block, and it deletes the file if the block is all the file holds. Then run <code>npm run dev</code> once and stop it, or delete <code>AGENTS.md</code> by hand.</li>
-          </ol>
+            <li>Or set <code>agentRules: false</code> in <code>next.config.ts</code>, so the line reads <code>const nextConfig: NextConfig = { agentRules: false }</code>. The next time the dev server starts, Next.js removes the block, and it deletes the file if the block is all the file holds. Then run <code>npm run dev</code> once and stop it, or delete <code>AGENTS.md</code> by hand.</li>
+          </ul>
           <p>Do the step you chose before you run <code>git add .</code>.</p>
           <ol>
             <li>Create an empty repository on GitHub, without a README (a description file that GitHub can show on the project page) or a .gitignore, and copy its address.</li>
             <li>Set your Git name and email once, if you have not already, with your own values. The <code>--global</code> flag saves each setting for your user account, so every repository you create uses it:<pre><code class="language-bash">git config --global user.name "Your Name"
 git config --global user.email "you@example.com"</code></pre></li>
-            <li>Run these commands in the project folder, in order, with your repository's address in place of the example.</li>
-          </ol>
+            <li>Run these commands in the project folder, in order, with your repository's address in place of the example.
 <pre><code class="language-bash">git init -b main
 git add .
 git commit -m "First commit"
 git remote add origin https://github.com/your-user/fabulosa-scheduler.git
-git push -u origin main</code></pre>
+git push -u origin main</code></pre></li>
+          </ol>
           <p><code>git init -b main</code> creates the repository and names its first branch <code>main</code>. <code>git add .</code> stages every file in the folder, which marks it for the next commit. <code>git commit -m</code> saves the staged files with the message in quotes. <code>git remote add origin</code> gives the GitHub address the name <code>origin</code>, and <code>git push -u origin main</code> uploads the <code>main</code> branch to it and links the two.</p>
           <p>The <code>-b</code> flag needs Git 2.28 or later. Run <code>git --version</code> to check.</p>
           <p>The first push may ask you to sign in to GitHub.</p>
           <div class="step">Deploy the app</div>
           <ol>
-            <li>In the Vercel dashboard, import the repository. If the import asks for a project, select the one that <code>vercel link</code> created in <a href="part3.html">Part 3</a>.</li>
+            <li>In the Vercel dashboard, import the repository. If the import asks for a project, select the one that <code>vercel link</code> created in <a href="part3.html">Part 3</a>. If the import creates a second project instead, keep the imported one, then run <code>vercel link</code> again in the project folder and choose that project, so the local folder points at it.</li>
             <li>Leave Root Directory blank, because <code>package.json</code> is at the top of the repository.</li>
             <li>Create a separate, empty Neon database for production, with the step "Create a Neon database" in <a href="part3.html">Part 3</a>. Skip the Part 3 step that adds the URL to <code>.env.local</code>, since step 5 sets it in Vercel instead.</li>
             <li>Run the table setup against it. Enter the production connection string when the command asks for it, so it stays out of your shell history, and press Return when you finish:<pre><code class="language-bash">( printf 'Production connection string: '; read -rs DATABASE_URL; echo; export DATABASE_URL; npm run db:setup )</code></pre></li>
@@ -395,8 +395,7 @@ git push -u origin main</code></pre>
             <li>Add <code>MANAGER_PASSWORD</code> for Production, with the password you chose in <a href="part3.html">Part 3</a>. Alvin uses this one password in both places, so Alvin signs in the same way locally and in production, as long as the password follows the character rule in <a href="part3.html">Part 3</a>. Reusing one password has a cost: anyone who gets a copy of <code>.env.local</code> or its backup can also sign in to the live app. This tutorial keeps one password to stay short. For a real app, give Production its own password.</li>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them.</li>
           </ol>
-          <p>The command in that step works like this. Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The parentheses run the commands in a subshell, so the variable is gone once the command finishes. <code>printf</code> prints the question without moving to a new line. In <code>read -rs</code>, <code>-r</code> keeps backslashes in the value as typed, and <code>-s</code> hides the line as you type it, so nothing appears as you paste. <code>echo</code> then prints a line break, so the next output starts on a new line. <code>export</code> makes the value available to <code>npm</code>, which the command runs next.</p>
-          <p>If the import creates a second project instead, keep the imported one, then run <code>vercel link</code> again in the project folder and choose that project, so the local folder points at it.</p>
+          <p>The command in step 4 works like this. Node keeps a variable that is already set, so the exported value overrides the one in <code>.env.local</code>. The parentheses run the commands in a subshell, a separate copy of the shell that closes when the commands finish, so the variable is gone afterward. <code>printf</code> prints the question without moving to a new line. In <code>read -rs</code>, <code>-r</code> keeps backslashes in the value as typed, and <code>-s</code> hides the line as you type it, so nothing appears as you paste. <code>echo</code> then prints a line break, so the next output starts on a new line. <code>export</code> makes the value available to <code>npm</code>, which the command runs next.</p>
           <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts Alvin's password. If the runtime logs (the messages the live app prints while it runs) show <code>relation "schedules" does not exist</code>, the database has no tables yet. Run step 4 of "Deploy the app" again against it.</p>
         </div>
       </div>
@@ -417,7 +416,7 @@ git push -u origin main</code></pre>
             <li><strong>Manual schema changes.</strong> The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>
             <li><strong>Concurrent saves.</strong> Two people editing one week can overwrite each other. The last save wins.</li>
             <li><strong>Approval writes.</strong> <a href="part7.html">Part 7</a> describes the three saves an approval makes. Wrapping them in one transaction would close the gap.</li>
-            <li><strong>Undo.</strong> An approval can't be reversed in the app. To put a person back, back up the <code>sick_calls</code> or <code>time_off</code> row, delete it in the Neon console, and then set the slot on the week page. The request stays approved, so write down the change.</li>
+            <li><strong>Undo.</strong> An approval can't be reversed in the app. To put a person back, copy the values of the <code>sick_calls</code> or <code>time_off</code> row somewhere safe, delete the row in the Neon console, and then set the slot on the week page. The request stays approved, so write down the change.</li>
             <li><strong>Records pages.</strong> No page lists the approved time off or sick calls. The requests page shows only pending requests.</li>
             <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff. Changes go through the Neon console. Removing a person also deletes their time off and standing rules, but the database refuses to delete a person who still has sick calls, requests, or assignments, so delete those rows first.</li>
             <li><strong>Hard-coded hours.</strong> The opening and mid starts, and the closing hours by day, are fixed in <code>lib/store.ts</code>. Changing the store's hours means editing that file.</li>
@@ -495,7 +494,7 @@ git push -u origin main</code></pre>
             <li><code>name: Type</code> after a name, a parameter or a field says what kind of value it holds, as in <code>const nextConfig: NextConfig</code>. After a function's parameters, <code>): string {</code> gives the type the function returns, here text.</li>
             <li><code>new</code> creates an object from a class, as in <code>new ToolLoopAgent({ ... })</code>.</li>
             <li><code>new Map()</code> creates a table that pairs keys with values. <code>new Map(pairs)</code> fills it from a list of key and value pairs, and <code>.get(key)</code> reads the value for one key. <code>.set(key, value)</code> stores a value, <code>.delete(key)</code> removes one, and <code>.values()</code> returns all the values. <code>new Set()</code> creates a collection that holds each value once, and <code>[...set]</code> copies its values into a list.</li>
-            <li><code>new URL('.', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from the built-in <code>url</code> module, turns that address into a file path on disk.</li>
+            <li><code>new URL('.', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from the built-in <code>url</code> module that <a href="part3.html">Part 3</a> imports as <code>'node:url'</code>, turns that address into a file path on disk.</li>
             <li><code>Number.isInteger(n)</code> checks that a number has no fraction part.</li>
             <li><code>Object.entries(object)</code> returns each key and value of an object as a pair.</li>
             <li><code>process.env</code> holds the settings the host provides, such as <code>DATABASE_URL</code>. <code>NODE_ENV</code> is one of them, and says whether the app runs in production.</li>

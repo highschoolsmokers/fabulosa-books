@@ -45,7 +45,7 @@
 <pre><code class="language-bash">mkdir fabulosa-scheduler
 cd fabulosa-scheduler
 npm init -y</code></pre>
-          <p><code>mkdir</code> makes the folder, and <code>cd</code> moves the terminal into it. The <code>npm init -y</code> line creates a <code>package.json</code> file with default values. The <code>-y</code> flag, an option written after a command that changes what it does, accepts the default answer to each setup question, so npm doesn't stop to ask.</p>
+          <p><code>mkdir</code> makes the folder, and <code>cd</code> moves the terminal into it. The <code>npm init -y</code> line creates a <code>package.json</code> file with default values. A flag is an option, written after a command, that changes what the command does. The <code>-y</code> flag accepts the default answer to each setup question, so npm doesn't stop to ask.</p>
           <div class="step">Install the packages</div>
 <pre><code class="language-bash">npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
@@ -153,6 +153,7 @@ const nextConfig: NextConfig = {}
 
 export default nextConfig</code></pre>
           <div class="step">Create vitest.config.ts</div>
+          <p>The code below imports <code>fileURLToPath</code> from <code>'node:url'</code>. The <code>node:</code> prefix marks a module built into Node.js, the runtime that runs the app.</p>
 <pre><code class="language-ts" data-source="vitest.config.ts">import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitest/config'
 
@@ -201,21 +202,21 @@ next-env.d.ts
 <pre><code class="language-bash">vercel link</code></pre>
           <p><code>vercel link</code> connects this folder to a Vercel project. It writes a <code>.vercel</code> folder, which <code>.gitignore</code> already excludes.</p>
           <div class="step">Add a card to the AI Gateway</div>
-          <p>If model calls fail with HTTP 403 (HTTP is the protocol that browsers and servers use; 403 means the server refused the request) and the error type <code>customer_verification_required</code>, check that the team has a card on file. Vercel's community forum has reports of this error, and <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> covers free credits.</p>
-          <p>Some teams on Vercel's community forum report the error even after adding a card. If it persists, try another card, then contact Vercel support.</p>
+          <p>Add a card to the team. Model calls in <a href="part10.html">Part 10</a> fail with HTTP 403 without one, according to reports on Vercel's community forum (HTTP is the protocol that browsers and servers use; 403 means the server refused the request). The error type is <code>customer_verification_required</code>. Add the card in two steps:</p>
           <ol>
             <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page.</li>
             <li>Add a card.</li>
           </ol>
-          <p>Every Vercel team gets free gateway credit. <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request.</p>
+          <p>Every Vercel team gets free gateway credit. <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> covers free credits.</p>
+          <p>Some teams on Vercel's community forum report the error even after adding a card. If it persists, try another card, then contact Vercel support.</p>
           <div class="step">Back up the environment file</div>
-          <p>The pull overwrites <code>.env.local</code>, so any lines you added, such as <code>MANAGER_PASSWORD</code>, are removed. So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:</p>
+          <p>Copy <code>.env.local</code> to your home folder, outside the project, where Git can't commit the copy. The pull overwrites <code>.env.local</code> and removes lines you added, such as <code>MANAGER_PASSWORD</code>. Run this from the project folder:</p>
 <pre><code class="language-bash">cp .env.local ~/env-local-backup.txt</code></pre>
           <div class="step">Pull the environment</div>
           <p>Run the pull from the project folder:</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>If the CLI asks whether to overwrite <code>.env.local</code>, answer yes. The <code>--yes</code> flag skips that question, as in <code>vercel env pull --yes .env.local</code>. The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default.</p>
-          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after a set time, and you don't need to pull again to renew it. While this folder is linked (<code>vercel link</code>) and you are signed in to the CLI (<code>vercel login</code>), the SDK gets a new token by itself when the old one expires, and keeps it in your computer's user data folder rather than in the project. If model calls still fail with an authentication error, the refresh has failed. The fallback at the end of this section pulls the environment by hand.</p>
+          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after a set time, and you don't need to pull again to renew it. While this folder is linked (<code>vercel link</code>) and you are signed in to the CLI (<code>vercel login</code>), the SDK gets a new token by itself when the old one expires, and keeps it in your computer's user data folder rather than in the project. If model calls still fail with an authentication error, the refresh may have failed, or the folder may not be linked (<code>vercel link</code>). The fallback at the end of this section pulls the environment by hand.</p>
           <p><a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app gets its token from Vercel, so you don't pull the environment there.</p>
                     <div class="step">Add the password back</div>
           <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, copy it from the backup, or add this line with the password you chose:</p>
@@ -241,11 +242,11 @@ next-env.d.ts
             <li>In the Neon console, create a project.</li>
             <li>Pick the AWS (Amazon Web Services, the cloud service that Neon runs on) US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
             <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them.</li>
-            <li>Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.</li>
+            <li>Copy the connection string, the line of text with the database address, user name, and password. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
           <p>Use a new, empty database. Create it in Neon, not through a Vercel integration (a setup that connects a service such as Neon to a Vercel project). In one test run, the integration added extra database variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab.</p>
           <div class="step">Add the database connection string</div>
-          <p>If <code>.env.local</code> has no <code>DATABASE_URL</code> line, add this line with the connection string you copied in the Neon step. The app uses that address and sign-in to reach the database. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in <a href="part8.html">Part 8</a> before you start the app:</p>
+          <p>If <code>.env.local</code> has no <code>DATABASE_URL</code> line, add this line with the connection string you copied in the Neon step. The app uses that address, user name, and password to reach the database. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in <a href="part8.html">Part 8</a> before you start the app:</p>
 <pre><code class="language-plaintext">DATABASE_URL=paste-the-pooled-connection-string</code></pre>
           <p>Checkpoint: <code>.env.local</code> has <code>MANAGER_PASSWORD</code>, <code>DATABASE_URL</code> if you created the database, and <code>VERCEL_OIDC_TOKEN</code> if you set up the gateway.</p>
         </div>

@@ -116,7 +116,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
   )
 }</code></pre>
                     <p>The layout wraps every page with the same site header. Next.js renders it around each page, so each page writes only its own content.</p>
-          <p>The layout takes <code>children</code>, the page's content, as a prop. <code>metadata</code> and <code>viewport</code> are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.</p>
+          <p>The layout takes <code>children</code>, the page's content, as a prop. The header's link is an <code>&lt;a&gt;</code> tag, and its <code>href</code> attribute is the address the link opens. The link goes to <code>/</code>, the home page. <code>metadata</code> and <code>viewport</code> are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.</p>
           <div class="step">Create <code>app/layout.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/layout.tsx">import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
@@ -950,7 +950,7 @@ export default async function HolidaysPage({
 <li>Open <code>http://localhost:3000/request</code>.</li>
 <li>Choose the name of whoever holds Wednesday 2026-11-25 closing after the fill. On the example data this is Billy.</li>
 <li>Select <strong>Sick</strong> and pick 25 November 2026 as the first day.</li>
-<li>Submit the form.</li>
+<li>Choose <strong>Send request</strong>.</li>
 </ol>
 <div class="step">Approve the request, fill the cover, and publish</div>
 <ol>
