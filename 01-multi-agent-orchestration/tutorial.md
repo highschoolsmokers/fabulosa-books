@@ -40,7 +40,7 @@ Writing the names in was the easy part. A paper calendar can't track limits, hol
 
 ### The tools
 
-The app is written mostly in TypeScript (JavaScript with type names added), with some SQL (the language that reads and writes database tables) and CSS (the language that sets how a page looks), and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
+The app is written mostly in TypeScript (JavaScript with type names added), with some SQL (the language that reads and writes database tables) and CSS (the language that sets how a page looks), and four tools work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names, sometimes with a short reminder.
 
 **JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.
 
@@ -364,7 +364,7 @@ next-env.d.ts
 
 You'll put Alvin's password in a local settings file, which Git doesn't commit because `.gitignore` lists it. In the code, manager means Alvin: `MANAGER_PASSWORD` holds Alvin's password, and the pages under `/manager` are Alvin's. Next.js reads it from `.env.local` as an environment variable: a named setting, such as `MANAGER_PASSWORD`, that a program reads when it starts. Choose a long password and keep it private.
 
-Alvin signs in with this one password, and Part 8 explains how the sign-in works. Parts 8 and 9 need the password, so set it now.
+Alvin signs in with this one password, and Part 8 explains how the sign-in works. Part 9 needs the password to sign in, and Part 10 sets it for production, so set it now.
 
 **Create `.env.local`**
 
@@ -789,7 +789,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary ends with `Test Files 1 passed (1)` and `Tests 4 passed (4)`.
+Checkpoint: the summary includes `Test Files 1 passed (1)` and `Tests 4 passed (4)`.
 
 ---
 
@@ -1205,7 +1205,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary ends with `Test Files 2 passed (2)` and `Tests 20 passed (20)`. The dates tests from Part 4 still pass.
+Checkpoint: the summary includes `Test Files 2 passed (2)` and `Tests 20 passed (20)`. The dates tests from Part 4 still pass.
 
 ---
 
@@ -1427,7 +1427,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed (29)`.
+Checkpoint: the summary includes `Test Files 3 passed (3)` and `Tests 29 passed (29)`.
 
 ---
 
@@ -1555,7 +1555,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed (32)`.
+Checkpoint: the summary includes `Test Files 4 passed (4)` and `Tests 32 passed (32)`.
 
 ---
 
@@ -2358,7 +2358,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary ends with `Test Files 5 passed (5)` and `Tests 39 passed (39)`.
+Checkpoint: the summary includes `Test Files 5 passed (5)` and `Tests 39 passed (39)`.
 
 ---
 
@@ -3363,7 +3363,7 @@ Run the app in a browser and walk through one full week. `localhost:3000` in the
 npm run dev
 ```
 
-Checkpoint: the terminal shows the local address and keeps running. Leave it open. The first run also creates a file named `AGENTS.md` in the project folder, with notes for AI coding tools. The app doesn't use it, and the `git add .` step in Part 10 commits it with the other files.
+Checkpoint: the terminal shows the local address and keeps running. Leave it open. If you run the dev server from an AI coding tool, Next.js may also create a file named `AGENTS.md` in the project folder, with notes for that tool. The app doesn't use it.
 
 **Sign in**
 
@@ -3679,7 +3679,7 @@ Run the tests:
 npm test
 ```
 
-Checkpoint: the summary ends with `Test Files 7 passed (7)` and `Tests 43 passed (43)`.
+Checkpoint: the summary includes `Test Files 7 passed (7)` and `Tests 43 passed (43)`.
 
 ### Reviewing the week
 
@@ -3767,7 +3767,7 @@ npm run dev
 
 Open the week page at `/manager/week/2026-11-22`, fill the week if you have not yet, then choose **Review fairness and draft the announcement**.
 
-Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. The message can include stray colour codes, such as `[31m`, and can name an `AI_GATEWAY_API_KEY` variable. The fix is still the token from Part 3, which this tutorial uses instead of that key.
+Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. The message can include stray color codes, such as `[31m`, and can name an `AI_GATEWAY_API_KEY` variable. The fix is still the token from Part 3, which this tutorial uses instead of that key.
 
 ### Check the whole app
 
@@ -3779,7 +3779,7 @@ npm test
 npm run build
 ```
 
-The test run ends with a summary like this:
+The test run prints a summary like this:
 
 ```plaintext
 Test Files  7 passed (7)

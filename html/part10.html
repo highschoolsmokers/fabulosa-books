@@ -264,7 +264,7 @@ describe('draftAnnouncement', () =&gt; {
 })</code></pre>
 <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: the summary ends with <code>Test Files&nbsp; 7 passed (7)</code> and <code>Tests&nbsp; 43 passed (43)</code>.</p>
+          <p>Checkpoint: the summary includes <code>Test Files&nbsp; 7 passed (7)</code> and <code>Tests&nbsp; 43 passed (43)</code>.</p>
         </div>
       </div>
       <div class="section">
@@ -342,7 +342,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
           <p>The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in <a href="part3.html">Part 3</a>. If you pulled the environment more than twelve hours ago, refresh the token first, as <a href="part3.html">Part 3</a> describes. The rest of Part 10 works without the gateway. If the app isn't still running from <a href="part9.html">Part 9</a>, start it with this command.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open the week page at <code>/manager/week/2026-11-22</code>, fill the week if you have not yet, then choose <strong>Review fairness and draft the announcement</strong>.</p>
-          <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. The message can include stray colour codes, such as <code>[31m</code>, and can name an <code>AI_GATEWAY_API_KEY</code> variable. The fix is still the token from <a href="part3.html">Part 3</a>, which this tutorial uses instead of that key.</p>
+          <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft. The message can include stray color codes, such as <code>[31m</code>, and can name an <code>AI_GATEWAY_API_KEY</code> variable. The fix is still the token from <a href="part3.html">Part 3</a>, which this tutorial uses instead of that key.</p>
         </div>
       </div>
       <div class="section">
@@ -352,7 +352,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
 <pre><code class="language-bash">npm run typecheck
 npm test
 npm run build</code></pre>
-          <p>The test run ends with a summary like this:</p>
+          <p>The test run prints a summary like this:</p>
 <pre><code class="language-plaintext">Test Files  7 passed (7)
      Tests  43 passed (43)</code></pre>
           <p>Checkpoint: all three commands finish without errors.</p>

@@ -179,7 +179,7 @@ next-env.d.ts
         <h2>Set Alvin's password</h2>
         <div class="section-content">
           <p>You'll put Alvin's password in a local settings file, which Git doesn't commit because <code>.gitignore</code> lists it. In the code, manager means Alvin: <code>MANAGER_PASSWORD</code> holds Alvin's password, and the pages under <code>/manager</code> are Alvin's. Next.js reads it from <code>.env.local</code> as an environment variable: a named setting, such as <code>MANAGER_PASSWORD</code>, that a program reads when it starts. Choose a long password and keep it private.</p>
-          <p>Alvin signs in with this one password, and <a href="part8.html">Part 8</a> explains how the sign-in works. Parts 8 and 9 need the password, so set it now.</p>
+          <p>Alvin signs in with this one password, and <a href="part8.html">Part 8</a> explains how the sign-in works. Part 9 needs the password to sign in, and Part 10 sets it for production, so set it now.</p>
           <div class="step">Create <code>.env.local</code></div>
           <p>Create <code>.env.local</code> in the project folder, and add this line with a password you choose.</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
