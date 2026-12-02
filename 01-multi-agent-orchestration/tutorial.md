@@ -78,6 +78,7 @@ The code uses a few symbols that plain JavaScript doesn't. Each one is explained
 - `...` copies the items of a list or the fields of an object. `[...staff, newPerson]` is a new list with `newPerson` added at the end.
 - Destructuring pulls named values out of an object. `const { weekStart } = params` takes the `weekStart` field.
 - `async` marks a function that waits for something slow, such as a database read, and `await` pauses inside it until the result arrives. A page is an `async` function because it waits for its data before it draws the screen.
+- A promise is a value that arrives later. It resolves, to the value the work produced, when its work finishes. `await` can also be used at the top level of a module file, outside any function, as the setup script does.
 - `Promise.all([a, b])` starts several waiting tasks at once and continues when all of them are done.
 - `.map(...)` runs a function on each item of a list and returns the results as a new list. In JSX, each item needs a `key`, a unique label that React uses to track it.
 - `cond && <p>text</p>` shows the markup only when `cond` is true.
@@ -128,11 +129,12 @@ The code uses a few symbols that plain JavaScript doesn't. Each one is explained
 - `===` and `!==` check whether two values are equal or not equal, without converting one type to another. `%` gives the remainder after division, so `7 % 2` is 1.
 - `throw new Error('...')` stops the current code and passes an error to whatever called it, where a `catch` block can handle it. `let` declares a variable that can change, and `const` declares one that is set once.
 - `list.join(', ')` joins the items of a list into one text, with the separator between them. `text.replace(pattern, new)` replaces the parts of text that match a pattern. `/--.*$/gm` matches a double dash and the rest of its line, which is how a SQL comment looks.
-- `Date.now()` returns the current time as a count of milliseconds since 1970. `randomUUID()`, from Node's `crypto` module, makes a random id that is practically unique.
+- `Date.now()` returns the current time as a count of milliseconds since 1970, the Unix epoch. `randomUUID()`, from Node's `crypto` module, makes a random id that is practically unique.
 - `String(value)` turns a value into text, and `Number(text)` turns text into a number. `Number.isInteger(n)` checks that a number has no fraction part. `.trim()` removes spaces from the start and end of text.
 - `formData.getAll(name)` returns every value of a field that appears more than once, as a list.
 - `'\n'` inside quotes is a line break.
 - `new URL('./', import.meta.url)` builds a web-style address for a path, relative to the current file. `fileURLToPath(url)`, from Node's `url` module, turns that address into a file path on disk.
+- `<`, `<=` and `>=` compare text in dictionary order. Dates written as YYYY-MM-DD sort in date order this way, so `'2026-11-22' < '2026-11-29'` is true.
 - `Promise<void>` is a promise that finishes without a value, for a function that saves data and returns nothing.
 - `.toSorted()` returns a sorted copy of a list and leaves the original unchanged. `.at(-1)` returns the last item of a list.
 - A default value, as in `complete = true`, is used when the caller leaves that value out.
@@ -373,7 +375,7 @@ You'll write the settings files that tell TypeScript, Next.js, and Vitest how to
 
 With the `@/*` path, any file can import `@/lib/rules`. Next.js adds some of these settings itself the first time it builds. [ASSUMPTION: from the Next.js documentation at the time of writing.] The tsconfig.json file already includes them.
 
-Several keys in the file are new to you. `target` sets the JavaScript version the output targets, and `lib` lists the built-in libraries the code may use: the browser's page objects (`dom`) and modern JavaScript features (`ES2023`). `strict` turns on the strictest type checks. `noEmit` tells TypeScript to check the code without writing JavaScript files, because Next.js handles the build. `jsx` sets how JSX is read: `react-jsx` lets components skip importing React. `incremental` saves progress so later checks run faster. `skipLibCheck` skips checking the type files of installed libraries. `allowImportingTsExtensions` lets an import name a `.ts` file, which `noEmit` makes possible. `module` sets the module format the code is written in, here `esnext`, which uses `import` statements. `moduleResolution` sets how imports are found, and `bundler` matches how Next.js finds them. `resolveJsonModule` lets code import `.json` files. `allowJs` lets TypeScript check JavaScript files too, and `esModuleInterop` lets default imports work with older libraries. `include` lists the files TypeScript checks, and `exclude` lists the folders it skips. `plugins` adds Next.js help to the editor.
+Several keys in the file are new to you. `target` sets the JavaScript version the output targets, and `lib` lists the built-in libraries the code may use: the browser's page objects (`dom`) and modern JavaScript features (`ES2023`). `strict` turns on the strictest type checks. `noEmit` tells TypeScript to check the code without writing JavaScript files, because Next.js handles the build. `jsx` sets how JSX is read: `react-jsx` lets components skip importing React. `incremental` saves progress so later checks run faster. `skipLibCheck` skips checking the type files of installed libraries. `allowImportingTsExtensions` lets an import name a `.ts` file, which `noEmit` makes possible. `module` sets the module format the code is written in, here `esnext`, which uses `import` statements. The value `bundler` matches how Next.js finds imports. `resolveJsonModule` lets code import `.json` files. `allowJs` lets TypeScript check JavaScript files too, and `esModuleInterop` lets default imports work with older libraries. `include` lists the files TypeScript checks, and `exclude` lists the folders it skips. `plugins` adds Next.js help to the editor.
 
 **Create next.config.ts**
 
@@ -489,7 +491,7 @@ vercel env pull .env.local
 
 The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. The pull reads the Development environment by default. Run `vercel env pull --help` to confirm the default before you rely on it. The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway, so you don't need a key from Anthropic, the company that makes the Claude models. The token expires after twelve hours. When model calls fail with an authentication error, the token may have expired. Back up `.env.local` again, run `vercel env pull`, and then add back the `MANAGER_PASSWORD` and `DATABASE_URL` lines, as the steps titled Add the password back and Add the database URL describe. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
-In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. Check your file after your own pull. The steps titled Add the password back and Add the database URL add each line back if it is missing. If you need an earlier value, copy it from `~/env-local-backup.txt`. Without `DATABASE_URL`, the app uses the in-memory store, so your saved schedules seem to disappear.
+In testing, the pull also removed any `MANAGER_PASSWORD` and `DATABASE_URL` lines you had added. Check your file after your own pull. If you need an earlier value, copy it from `~/env-local-backup.txt`. Without `DATABASE_URL`, the app uses the in-memory store, so your saved schedules seem to disappear.
 
 **Add the password back**
 
@@ -515,7 +517,7 @@ Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, `MANAGER_PASSWORD`, and `DATAB
 
 ### Hours and holidays
 
-You'll turn the store's hours and holidays into the slots that every schedule is built from. The hours go in `lib/store.ts`, in this part.
+You'll turn the store's hours and holidays into the slots that every schedule is built from.
 
 The store's hours and shifts are the ones Part 1 sets out. A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.
 
@@ -775,7 +777,7 @@ export function slotLabel(slot: Slot): string {
 
 You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.
 
-The tests use Vitest, a test runner. `describe` groups related tests under a name, and `it` defines one test. `expect(value)` starts a check: `.toBe(x)` checks that the value equals `x`, `.toEqual(x)` checks that two objects hold the same contents, and `.toHaveLength(n)` checks how many items a list has. `.toMatchObject(x)` checks that an object has the fields of `x`, `.toContain(x)` checks that a list or text includes `x`, `.toBeGreaterThan(n)` checks that a number is larger than `n`, and `.toBeNull()` checks that a value is `null`. Putting `.not` before a matcher reverses it, so `.not.toBe(x)` checks that the value is not `x`.
+The tests use Vitest, a test runner. `describe` groups related tests under a name, and `it` defines one test. `expect(value)` starts a check: `.toBe(x)` checks that the value equals `x`, `.toEqual(x)` checks that two objects hold the same contents, and `.toHaveLength(n)` checks how many items a list has. `.toMatchObject(x)` checks that an object has the fields of `x`, `.toContain(x)` checks that a list or text includes `x`, `.toBeGreaterThan(n)` checks that a number is larger than `n`, and `.toBeNull()` checks that a value is `null`. Each of these checks is called a matcher. Putting `.not` before one reverses it, so `.not.toBe(x)` checks that the value is not `x`.
 
 **Create `tests/dates.test.ts`**
 
@@ -1250,7 +1252,7 @@ The fill places one person on one slot at a time. Before the search it sorts the
 
 Every try goes through `validateSchedule` with `complete: false`, so the fill asks the same rules the checker uses, as Part 2 describes. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. Suppose Alvin already has six shifts, and the fill tries a seventh shift for Alvin. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
 
-When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
+This is a depth-first search: it follows one chain of choices as far as it can. When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
 The fill is deterministic. The same inputs give the same week, so the tests can check exact results.
 
@@ -1594,7 +1596,7 @@ Checkpoint: the summary ends with `Test Files 4 passed (4)` and `Tests 32 passed
 
 You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as Part 4 defines it, names what an object must have. Here that means functions with their types and no code. Repository is the interface for storage. It is not the Git repository that Part 10 uses.
 
-The app reaches storage only through that interface. Each method returns a Promise, a value that arrives later, so the code uses `await`. The memory version keeps the data in Maps and arrays, seeded from Part 5, and resets when the server restarts. A Map is explained in The syntax you'll see, in Part 1. The Neon version stores the data in Postgres.
+The app reaches storage only through that interface. Each method returns a Promise, as Part 1 defines it, so the code uses `await`. The memory version keeps the data in Maps and arrays, seeded from Part 5, and resets when the server restarts. A Map is explained in The syntax you'll see, in Part 1. The Neon version stores the data in Postgres.
 
 `getRepository` picks the version from `DATABASE_URL`, so the pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until `DATABASE_URL` is set.
 
@@ -1747,7 +1749,7 @@ export function createMemoryRepository(seed: Partial<Seed> = {}): Repository & {
 
 You'll write the Neon version, which the deployed app uses. It keeps data in a Postgres database. Each function sends SQL, the language that databases understand, to the database.
 
-The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and a function that saves or adds a row. Requests have a get, a save and a list. A week is read with `getSchedule` and written with `saveSchedule`, which deletes the week's rows and inserts them again.
+The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and a function that saves or adds a row. Requests have a get, a save and a list.
 
 Three of them carry the main work. `getSchedule` reads one week's assignments. `saveSchedule` rewrites that week in one transaction, as Part 2 describes. [ASSUMPTION: from the Neon serverless driver documentation at the time of writing.] `listSchedules` runs one query for the list of weeks in a date range, then two queries for each week through `getSchedule`.
 
@@ -1755,7 +1757,7 @@ Several details recur across the functions. A value written inside a `sql` templ
 
 Dates come back as text, so the driver never builds a JavaScript date in the server's time zone.
 
-The SQL in this part uses these keywords. `EXCLUDED`, in an `ON CONFLICT` clause, is the row that the insert tried to write. `BETWEEN a AND b` tests that a value falls in a range, including both ends. `DEFAULT VALUES` inserts a row that takes each column's default. `to_timestamp` turns a count of seconds since 1970 into a timestamp, and `extract(epoch FROM ...)` turns a timestamp back into seconds. In the schema, `PRIMARY KEY` marks the column that identifies each row. `REFERENCES ... ON DELETE CASCADE` points a column at a row in another table, and deleting that row also deletes the rows that point at it. `CHECK` limits the values a column can hold, `NOT NULL` forbids an empty value, `DEFAULT` gives a value when none is written, `TEXT[]` is a list of text, and `TIMESTAMPTZ` is a date and time with its time zone. `sql.query(text)` runs one SQL statement written as text. `ORDER BY` sorts the rows, `COUNT(*)` counts them, `IN (...)` tests whether a value is one of the listed values, `now()` returns the current time, `EXTRACT(DOW FROM ...)` returns the day of the week as a number from 0 (Sunday) to 6, and `array_to_string` joins a list of text into one text value with a separator.
+The SQL in this part uses these keywords. `EXCLUDED`, in an `ON CONFLICT` clause, is the row that the insert tried to write. `BETWEEN a AND b` tests that a value falls in a range, including both ends. `DEFAULT VALUES` inserts a row that takes each column's default. `to_timestamp` turns a count of seconds since 1970 into a timestamp, and `extract(epoch FROM ...)` turns a timestamp back into seconds. In the schema, `PRIMARY KEY` marks the column that identifies each row. `REFERENCES ... ON DELETE CASCADE` points a column at a row in another table, and deleting that row also deletes the rows that point at it. `CHECK` limits the values a column can hold, `NOT NULL` forbids an empty value, `DEFAULT` gives a value when none is written, `TEXT[]` is a list of text, and `TIMESTAMPTZ` is a date and time with its time zone. `sql.query(text)` runs one SQL statement written as text. `ORDER BY` sorts the rows, `COUNT(*)` counts them, `IN (...)` tests whether a value is one of the listed values, `now()` returns the current time, `EXTRACT(DOW FROM ...)` returns the day of the week as a number from 0 (Sunday) to 6, and `array_to_string` joins a list of text into one text value with a separator. `SELECT` reads columns from the rows of a table, `INSERT INTO ... VALUES` adds rows, `UPDATE ... SET` changes columns in the rows that match a `WHERE` condition, and `DELETE FROM` removes rows. `WHERE` keeps only the rows that meet a condition, `AS` gives a name to a column or result, and `AND` joins two conditions that must both hold. `CREATE TABLE IF NOT EXISTS` creates a table unless it is already there. The column types are `TEXT` for text, `INTEGER` and `SMALLINT` for whole numbers, `BOOLEAN` for true or false, `DATE` for a day, and `TIMESTAMP` for a date and time without a time zone.
 
 Most functions send one SQL statement through the driver and touch a single table. The `getSchedule` and `saveSchedule` functions touch two tables. `listSchedules` touches them through `getSchedule`, and `createSession` sends two statements: one clears expired sessions, and one inserts the new one.
 
@@ -2605,7 +2607,7 @@ export async function submitRequest(formData: FormData) {
 }
 ```
 
-The actions in `app/manager/actions.ts` follow the order that Part 7 describes. A redirect carries the result back to the page: a `?notice=` or `?error=` query, which the page reads and shows. For example, `decideRequest` loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.
+The actions in `app/manager/actions.ts` save the record first, then the week, then the request. A redirect carries the result back to the page: a `?notice=` or `?error=` query, which the page reads and shows. For example, `decideRequest` loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.
 
 `setShift` refuses only the changes that add a problem. It checks the week before the change and after it, collects the problem messages from each, and refuses the change if the after list has a message the before list lacks. A problem that was already there does not block an unrelated edit.
 

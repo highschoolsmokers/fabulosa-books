@@ -213,7 +213,7 @@ export async function submitRequest(formData: FormData) {
   await repo.saveRequest({ id: randomUUID(), employeeId, kind, from, to, note, status: 'pending' })
   redirect('/request?sent=1')
 }</code></pre>
-          <p>The actions in <code>app/manager/actions.ts</code> follow the order that Part 7 describes. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.</p>
+          <p>The actions in <code>app/manager/actions.ts</code> save the record first, then the week, then the request. A redirect carries the result back to the page: a <code>?notice=</code> or <code>?error=</code> query, which the page reads and shows. For example, <code>decideRequest</code> loads the request and stops if it is no longer pending. A rejection only changes the request. An approval records the absence, removes the affected shifts, and saves the week and the request, as Part 7 describes. Then it redirects with a notice.</p>
           <p><code>setShift</code> refuses only the changes that add a problem. It checks the week before the change and after it, collects the problem messages from each, and refuses the change if the after list has a message the before list lacks. A problem that was already there does not block an unrelated edit.</p>
           <div class="step">Create <code>app/manager/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/manager/actions.ts">'use server'

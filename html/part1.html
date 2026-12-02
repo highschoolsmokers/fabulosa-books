@@ -85,6 +85,7 @@
             <li><code>...</code> copies the items of a list or the fields of an object. <code>[...staff, newPerson]</code> is a new list with <code>newPerson</code> added at the end.</li>
             <li>Destructuring pulls named values out of an object. <code>const { weekStart } = params</code> takes the <code>weekStart</code> field.</li>
             <li><code>async</code> marks a function that waits for something slow, such as a database read, and <code>await</code> pauses inside it until the result arrives. A page is an <code>async</code> function because it waits for its data before it draws the screen.</li>
+            <li>A promise is a value that arrives later. It resolves, to the value the work produced, when its work finishes. <code>await</code> can also be used at the top level of a module file, outside any function, as the setup script does.</li>
             <li><code>Promise.all([a, b])</code> starts several waiting tasks at once and continues when all of them are done.</li>
             <li><code>.map(...)</code> runs a function on each item of a list and returns the results as a new list. In JSX, each item needs a <code>key</code>, a unique label that React uses to track it.</li>
             <li><code>cond &amp;&amp; &lt;p&gt;text&lt;/p&gt;</code> shows the markup only when <code>cond</code> is true.</li>
@@ -135,11 +136,12 @@
             <li><code>===</code> and <code>!==</code> check whether two values are equal or not equal, without converting one type to another. <code>%</code> gives the remainder after division, so <code>7 % 2</code> is 1.</li>
             <li><code>throw new Error('...')</code> stops the current code and passes an error to whatever called it, where a <code>catch</code> block can handle it. <code>let</code> declares a variable that can change, and <code>const</code> declares one that is set once.</li>
             <li><code>list.join(', ')</code> joins the items of a list into one text, with the separator between them. <code>text.replace(pattern, new)</code> replaces the parts of text that match a pattern. <code>/--.*$/gm</code> matches a double dash and the rest of its line, which is how a SQL comment looks.</li>
-            <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970. <code>randomUUID()</code>, from Node's <code>crypto</code> module, makes a random id that is practically unique.</li>
+            <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970, the Unix epoch. <code>randomUUID()</code>, from Node's <code>crypto</code> module, makes a random id that is practically unique.</li>
             <li><code>String(value)</code> turns a value into text, and <code>Number(text)</code> turns text into a number. <code>Number.isInteger(n)</code> checks that a number has no fraction part. <code>.trim()</code> removes spaces from the start and end of text.</li>
             <li><code>formData.getAll(name)</code> returns every value of a field that appears more than once, as a list.</li>
             <li><code>'\n'</code> inside quotes is a line break.</li>
             <li><code>new URL('./', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from Node's <code>url</code> module, turns that address into a file path on disk.</li>
+            <li><code>&lt;</code>, <code>&lt;=</code> and <code>&gt;=</code> compare text in dictionary order. Dates written as YYYY-MM-DD sort in date order this way, so <code>'2026-11-22' &lt; '2026-11-29'</code> is true.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
             <li><code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
             <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
