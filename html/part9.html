@@ -29,12 +29,13 @@
         <div class="section-content">
           <p>You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as <code>scope</code> in <code>&lt;th scope="col"&gt;</code>. These attributes appear in the code:</p>
           <ul>
-            <li><code>scope</code> names the header cell that a table cell belongs to.</li>
+            <li><code>scope</code> on a header cell says whether it labels a column (<code>col</code>) or a row (<code>row</code>).</li>
             <li><code>defaultValue</code> and <code>defaultChecked</code> set the starting value of an input.</li>
             <li><code>role="alert"</code> asks screen readers to announce the text.</li>
             <li><code>aria-label</code> gives an element a label for screen readers.</li>
             <li><code>colSpan</code> makes a table cell span several columns.</li>
           </ul>
+          <p>Forms use a few more: <code>required</code> means the field must have a value; <code>maxLength</code> is the longest text a field accepts; <code>min</code> and <code>max</code> are the smallest and largest values a number or date field accepts; <code>disabled</code> shows a control that the reader cannot change; <code>type</code> sets the kind of input, such as <code>date</code>, <code>number</code>, <code>checkbox</code> (a yes-or-no box) or <code>radio</code> (one choice from a group); and <code>fieldset</code> groups related fields under a <code>legend</code>, its caption.</p>
                   <p>Web and Next.js terms:</p>
           <ul>
             <li><strong>Page:</strong> a file named <code>page.tsx</code>. Its address comes from its folder, so <code>app/manager/week/[weekStart]/page.tsx</code> serves <code>/manager/week/2026-11-22</code>.</li>

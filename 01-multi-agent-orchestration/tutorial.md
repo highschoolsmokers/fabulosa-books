@@ -1584,7 +1584,7 @@ You'll define one storage interface with two versions: a memory version for deve
 
 The app reaches storage only through that interface. Each method returns a Promise, an object that holds a result the code gets later, so the code uses `await` to wait for it. The memory version keeps the data in Maps (built-in objects that store key-value pairs) and lists, seeded from Part 5, and resets when the server restarts. The Neon version stores the data in Postgres.
 
-The pages and actions call `getRepository` and never check which version they get. Tests use the memory version, so they never touch a database. The interface also stores sign-in sessions. A session is the period after a sign-in during which the server remembers that Alvin is signed in. The server keeps only a hash (a fixed-length fingerprint of a value) of each session token.
+The pages and actions call `getRepository` and never check which version they get. Tests use the memory version, so they never touch a database. The interface also stores sign-in sessions. A session is the period after a sign-in during which the server remembers that Alvin is signed in. The server keeps only a hash (a fixed-length fingerprint of a value) of each session token. Times in the code are counted in milliseconds since the epoch, which is midnight UTC on 1 January 1970.
 
 **Create `lib/db/repository.ts`**
 
@@ -1741,7 +1741,7 @@ Three of them carry the main work, and each touches two tables. `getSchedule` re
 
 Several details recur across the functions. The driver sends each value written inside a `sql` template, such as `${tokenHash}`, to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. A tagged template is a function name written directly before backticks, as in `` sql`SELECT ...` ``. The function receives the text and each value separately. The `neon()` function from the driver returns this `sql` function. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]
 
-`ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` (a decimal number) and `::int` (a whole number) are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so `${weekStart}::date + 7` is the date one week after the week starts.
+`ON CONFLICT DO UPDATE` inserts a row, or updates it when a row with the same key already exists, which is how saves work. `addSickCall` uses `ON CONFLICT DO NOTHING`, so it skips a duplicate. `::text`, `::date`, `::float8` (a number that can have a fractional part) and `::int` (a whole number) are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so `${weekStart}::date + 7` is the date one week after the week starts.
 
 `COALESCE` returns the first value that is not null (null means no value). The standing-rule key uses it to turn a missing shift list into `'all'`, which means the whole day.
 
@@ -2385,11 +2385,13 @@ Checkpoint: the summary includes `Test Files  5 passed (5)` and `Tests  39 passe
 
 You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`. These attributes appear in the code:
 
-- `scope` names the header cell that a table cell belongs to.
+- `scope` on a header cell says whether it labels a column (`col`) or a row (`row`).
 - `defaultValue` and `defaultChecked` set the starting value of an input.
 - `role="alert"` asks screen readers to announce the text.
 - `aria-label` gives an element a label for screen readers.
 - `colSpan` makes a table cell span several columns.
+
+Forms use a few more: `required` means the field must have a value; `maxLength` is the longest text a field accepts; `min` and `max` are the smallest and largest values a number or date field accepts; `disabled` shows a control that the reader cannot change; `type` sets the kind of input, such as `date`, `number`, `checkbox` (a yes-or-no box) or `radio` (one choice from a group); and `fieldset` groups related fields under a `legend`, its caption.
 
 Web and Next.js terms:
 
@@ -3892,7 +3894,7 @@ These gaps are the next work:
 - **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published.
 - **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
 - **Review calls.** The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.
-- **Tests.** The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday and Saturday hours in `lib/store.ts` have only the reading check in Part 4.
+- **Tests.** The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday hours in `lib/store.ts` have only the reading check in Part 4, and the Saturday hours have no check.
 
 ### Appendix: The syntax
 
