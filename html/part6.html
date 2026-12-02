@@ -37,7 +37,7 @@
       <div class="section">
         <h2>The fill</h2>
         <div class="section-content">
-          <p>You'll write the fill itself, as "How the fill places people" describes.</p>
+          <p>You'll write the fill itself, as the section "How the fill places people" describes.</p>
                     <div class="step">Create <code>lib/fill.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fill.ts">import { sameSlot, slotsForWeek } from './calendar'
 import { validateSchedule, type RuleContext } from './rules'
@@ -128,7 +128,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
   }
   return { assignments: placed, unfilled }
 }</code></pre>
-          <p><a href="part7.html">Part 7</a> explains how a sick report becomes a sick call, which opens the slot.</p>
+          <p>When the fill places someone in a slot that a sick call opened, the new assignment records the latest absence on that shift as its cover. <a href="part7.html">Part 7</a> explains how a sick report becomes a sick call, which opens the slot.</p>
         </div>
       </div>
       <div class="section">

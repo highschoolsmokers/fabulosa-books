@@ -391,7 +391,7 @@ git push -u origin main</code></pre>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
           </ol>
           <p>If the import creates a second project instead, keep the imported one, then run <code>vercel link</code> again in the project folder and choose that project, so the local folder points at it.</p>
-          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts Alvin's password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 under "Deploy the app" again against it.</p>
+          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts Alvin's password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 in the section "Deploy the app" again against it.</p>
         </div>
       </div>
 
@@ -575,7 +575,7 @@ git push -u origin main</code></pre>
             <li><code>strict</code> turns on the strictest type checks.</li>
             <li><code>noEmit</code> tells TypeScript to check the code without writing JavaScript files, because Next.js handles the build.</li>
             <li><code>module</code> sets the module format the code is written in, here <code>esnext</code>, which uses <code>import</code> statements.</li>
-            <li><code>moduleResolution</code> set to <code>bundler</code> tells TypeScript to find imports the way Next.js's bundler does.</li>
+            <li><code>moduleResolution</code> set to <code>bundler</code> tells TypeScript to find imports the way Next.js's bundler (the tool that combines the code files for the app) does.</li>
             <li><code>resolveJsonModule</code> lets code import <code>.json</code> files.</li>
             <li><code>isolatedModules</code> requires that each file can be compiled on its own.</li>
             <li><code>allowImportingTsExtensions</code> lets an import name a <code>.ts</code> file, which <code>noEmit</code> makes possible.</li>

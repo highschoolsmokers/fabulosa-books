@@ -34,7 +34,7 @@ The staff are the real crew, by first name. Their availability in the examples i
 
 ### A cat calendar on the wall
 
-The app replaces a cat calendar. Every week, Alvin wrote names on it by hand. To see a shift, staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
+You'll see what the app replaces. Every week, Alvin wrote names on it by hand. To see a shift, staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
 
 Writing the names in was the easy part. A paper calendar can't track limits, holidays, time off, and sick calls together, so Alvin had to keep in mind everything it could not show: who couldn't work Sundays, who had asked for a Wednesday off, who called in sick, who held keys, who was close to the weekly limit, and who had closed three Saturdays running.
 
@@ -140,7 +140,7 @@ Learn what each piece does before you write any of them.
 
 ### Dates, not weekdays
 
-The app stores dates as text, such as 2026-11-25, not as weekday names. Weekday names cannot tell two days with the same name apart, but full dates can. Every part from Part 4 on relies on this choice.
+Learn why the app stores dates as text, such as 2026-11-25, not as weekday names. Weekday names cannot tell two days with the same name apart, but full dates can. Every part from Part 4 on relies on this choice.
 
 Each slot belongs to a date. A holiday closes a particular date, and time off covers particular dates. A week is seven dates that start on a Sunday. A normal week has 21 slots, as Part 1 shows, and a holiday removes the slots it closes.
 
@@ -248,7 +248,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` makes Node treat the TypeScript files in `scripts/` as ES modules, which use `import` and `export`. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]
 
-Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json tells npm which Node.js versions the app supports: `>=` sets a minimum, `<` sets a maximum, and `||` joins two ranges. The `db:setup` script runs a file that Part 8 creates.
+Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json tells npm which Node.js versions the app supports: `>=` sets a minimum, `<` sets an exclusive maximum (so `<23` allows 22.x but not 23), and `||` joins alternative ranges. The `db:setup` script runs a file that Part 8 creates.
 
 The flag `--env-file-if-exists=.env.local` tells Node to load the settings in `.env.local`, and to skip the file if it is missing.
 
@@ -388,7 +388,7 @@ The gateway needs a token from Vercel, a long secret string that identifies you 
 npm install -g vercel
 ```
 
-The Vercel CLI is a program you run in a terminal. The `-g` flag, for global, installs the package for the whole computer rather than for this project, so `vercel` runs from any folder. Installing it can need write access to npm's global folder. If the install fails with a permissions error, follow npm's guide rather than running it with sudo (a command that runs with administrator rights).
+The Vercel command-line interface (CLI) is a program you run in a terminal. The `-g` flag, for global, installs the package for the whole computer rather than for this project, so `vercel` runs from any folder. Installing it can need write access to npm's global folder. If the install fails with a permissions error, follow npm's guide rather than running it with sudo (a command that runs with administrator rights).
 
 **Sign in to Vercel**
 
@@ -435,7 +435,7 @@ vercel env pull .env.local
 
 The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environments: Development for local work, Preview for builds of Git branches (a branch is a named line of commits), and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run `vercel env pull --help` to confirm the default before you rely on it.]
 
-The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull`, and then add back the lines in the steps "Add the password back" and "Add the database URL". [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
+The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull`, and then add back the lines in the steps "Add the password back" and "Add the database URL". [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header (extra details that come with each web request), so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
 **Add the password back**
 
@@ -797,7 +797,7 @@ Checkpoint: the summary ends with `Test Files 1 passed (1)` and `Tests 4 passed 
 
 ### Staff, limits, and standing rules
 
-You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.
+You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in the section "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.
 
 The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits and holidays belong to Alvin, who edits them on the Staff and Holidays pages in Part 9.
 
@@ -1225,7 +1225,7 @@ Because the same inputs always give the same week, the tests can check exact res
 
 ### The fill
 
-You'll write the fill itself, as "How the fill places people" describes.
+You'll write the fill itself, as the section "How the fill places people" describes.
 
 **Create `lib/fill.ts`**
 
@@ -1322,7 +1322,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
 }
 ```
 
-Part 7 explains how a sick report becomes a sick call, which opens the slot.
+When the fill places someone in a slot that a sick call opened, the new assignment records the latest absence on that shift as its cover. Part 7 explains how a sick report becomes a sick call, which opens the slot.
 
 ### Test the fill
 
@@ -1437,7 +1437,7 @@ Checkpoint: the summary ends with `Test Files 3 passed (3)` and `Tests 29 passed
 
 Learn the two kinds of request staff send, and the rule they share, before you write the approval code in `lib/requests.ts`. Alvin decides on each request.
 
-Time off covers a range of dates, which the code calls PTO (paid time off). A sick report applies to one date. Approving it records a sick call, which opens that person's slots for that date. Each request is pending until Alvin approves or rejects it on the requests page in Part 9.
+Time off covers a range of dates, which the code calls PTO (paid time off). A sick report applies to one date. Each request is pending until Alvin approves or rejects it on the requests page in Part 9.
 
 A request must fall within one week, from Sunday to Saturday, so each approval changes a single schedule. `submitRequest` enforces the rule, and Part 9 covers it.
 
@@ -2263,7 +2263,7 @@ console.log(`Staff: ${STAFF.length}. Standing rules: ${count === 0 ? STANDING.le
 
 ### Create the tables in Neon
 
-You'll run the table setup once against a new, empty database. Skip this if you use only the memory version. If you set `DATABASE_URL` in Part 3, run it. Before you deploy, Part 10 runs it against the production database too.
+You'll run the table setup once against a new, empty database. Skip this if you use only the memory version.
 
 Run the setup against the database you created in Part 3. It creates the tables, then loads the example staff, limits, standing rules, and 2026 holidays from Part 5. Part 10 loads the same data into production.
 
@@ -3351,7 +3351,7 @@ export default async function HolidaysPage({
 }
 ```
 
-Checkpoint: run `npm run typecheck`. It finishes without errors. Nothing has run in a browser yet; that comes in "Run the calendar".
+Checkpoint: run `npm run typecheck`. It finishes without errors. Nothing has run in a browser yet; that comes in the section "Run the calendar".
 
 ### Run the calendar
 
@@ -3841,7 +3841,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 
 If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
 
-Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 under "Deploy the app" again against it.
+Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 in the section "Deploy the app" again against it.
 
 ### What's left after launch
 
@@ -4008,7 +4008,7 @@ These keys appear in tsconfig.json, the file that Part 3 creates. Each entry say
 - `strict` turns on the strictest type checks.
 - `noEmit` tells TypeScript to check the code without writing JavaScript files, because Next.js handles the build.
 - `module` sets the module format the code is written in, here `esnext`, which uses `import` statements.
-- `moduleResolution` set to `bundler` tells TypeScript to find imports the way Next.js's bundler does.
+- `moduleResolution` set to `bundler` tells TypeScript to find imports the way Next.js's bundler (the tool that combines the code files for the app) does.
 - `resolveJsonModule` lets code import `.json` files.
 - `isolatedModules` requires that each file can be compiled on its own.
 - `allowImportingTsExtensions` lets an import name a `.ts` file, which `noEmit` makes possible.
