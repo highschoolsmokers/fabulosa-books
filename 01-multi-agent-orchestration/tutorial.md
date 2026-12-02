@@ -220,7 +220,7 @@ Checkpoint: both installs finish without errors, and the folder has a `node_modu
 
 **Set up package.json**
 
-Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here. A caret (`^`) before a version, such as `^7.0.177`, allows that version or any later one with the same first number, so that range accepts 7.1.0 but not 8.0.0.
+Replace the generated `package.json` with this file. Your generated versions may differ; keep the ranges shown here. The `engines` key in the file says which Node.js versions the app supports, and the notes after the file explain it. A caret (`^`) before a version, such as `^7.0.177`, allows that version or any later one with the same first number, so that range accepts 7.1.0 but not 8.0.0.
 
 <!-- source: package.json -->
 ```json
@@ -261,7 +261,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 
 `"type": "module"` makes Node treat the TypeScript files in `scripts/` as ES modules, which use `import` and `export`. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]
 
-Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json tells npm which Node.js versions the app supports: `>=` sets a minimum, `<` sets an exclusive maximum (so `<23` allows 22.x but not 23), and `||` joins alternative ranges. The `db:setup` script runs a file that Part 8 creates.
+Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json states which Node.js versions the app supports. npm treats it as advisory unless the engine-strict setting is on, so a mismatch does not stop an install. In its ranges, `>=` sets a minimum, `<` sets an exclusive maximum (so `<23` allows 22.x but not 23), and `||` joins alternative ranges. The `db:setup` script runs a file that Part 8 creates.
 
 The flag `--env-file-if-exists=.env.local` tells Node to load the settings in `.env.local`, and to skip the file if it is missing.
 
@@ -1454,7 +1454,7 @@ Checkpoint: the summary includes `Test Files  3 passed (3)` and `Tests  29 passe
 
 Learn the two kinds of request staff send, and the rule they share, before you write the approval code in `lib/requests.ts`. Alvin decides on each request.
 
-Time off covers a range of dates, which the code calls PTO (paid time off). A sick report applies to one date. Each request is pending until Alvin approves or rejects it on the requests page in Part 9.
+Time off covers a range of dates. The code calls this kind `pto`, short for paid time off, but the app does not record whether the time is paid. A sick report applies to one date. Each request is pending until Alvin approves or rejects it on the requests page in Part 9.
 
 A request must fall within one week, from Sunday to Saturday, so each approval changes a single schedule. `submitRequest` enforces the rule, and Part 9 covers it.
 
@@ -2383,15 +2383,15 @@ Checkpoint: the summary includes `Test Files  5 passed (5)` and `Tests  39 passe
 
 ### Shared pieces
 
-You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`. These attributes appear in the code:
+You'll write the pieces every page shares, so the pages look and behave alike. The calendar draws a week as a grid, and the layout sets the site header (the bar at the top of every page) and the styles. An attribute is a name and a value written inside a tag, such as `scope` in `<th scope="col">`. These names appear in the code:
 
 - `scope` on a header cell says whether it labels a column (`col`) or a row (`row`).
-- `defaultValue` and `defaultChecked` set the starting value of an input.
+- `defaultValue` and `defaultChecked` are React's names for an input's starting value and starting checked state, in place of the HTML `value` and `checked` attributes.
 - `role="alert"` asks screen readers to announce the text.
 - `aria-label` gives an element a label for screen readers.
-- `colSpan` makes a table cell span several columns.
+- `colSpan` is React's name for the HTML `colspan` attribute. It makes a table cell span several columns.
 
-Forms use a few more: `required` means the field must have a value; `maxLength` is the longest text a field accepts; `min` and `max` are the smallest and largest values a number or date field accepts; `disabled` shows a control that the reader cannot change; `type` sets the kind of input, such as `date`, `number`, `checkbox` (a yes-or-no box) or `radio` (one choice from a group); and `fieldset` groups related fields under a `legend`, its caption.
+Forms use a few more: `required` means the field must have a value; `maxLength` is the longest text a field accepts; `min` and `max` are the smallest and largest values a number or date field accepts; `disabled` shows a control that the visitor cannot change; `type` sets the kind of input, such as `date`, `number`, `checkbox` (a yes-or-no box) or `radio` (one choice from a group); and `fieldset` groups related fields under a `legend`, which is the caption for that group.
 
 Web and Next.js terms:
 
@@ -2403,9 +2403,9 @@ Web and Next.js terms:
 - `export const dynamic = 'force-dynamic'` renders (builds the HTML for) a page on each web request instead of reusing a saved copy.
 - In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them. `params` holds the bracketed parts of the address, and `searchParams` holds the URL query defined above.
 
-`Link` is a component that moves the reader to another page without reloading the whole page. `notFound()` stops rendering the page and shows the not-found page instead.
+`Link` is a component that moves the visitor to another page without reloading the whole page. `notFound()` stops rendering the page and shows the not-found page instead.
 
-A form sends its fields to its action as `FormData`. Each input's `name` becomes a key, and `formData.get(name)` reads that field's value. A hidden input is a field the reader does not see. The page uses one to send a value, such as the week, along with the form.
+A form sends its fields to its action as `FormData`. Each input's `name` becomes a key, and `formData.get(name)` reads that field's value. A hidden input is a field the visitor does not see. The page uses one to send a value, such as the week, along with the form.
 
 A file ending in `.tsx` is TypeScript with JSX. Attributes pass values to a component, such as `date="2026-11-25"`. The component receives them as one object of values, called props. `ReactNode` is the type of anything React can display, such as text or JSX. The section "Appendix: The syntax" at the end of Part 10 defines the other symbols on these pages. A folder name in brackets matches any value in that part of the address, and the page reads that value as the `weekStart` field of `params`, which it awaits first.
 
@@ -3142,7 +3142,7 @@ You'll write the pages where Alvin decides requests, which arrive all week, and 
 
 The requests page lets Alvin approve or reject each request. The staff and holidays pages edit the limits, the standing rules, and the holiday list. Approval keeps the week's status: a published week stays published, with the slots open until Alvin fills them. Staff see those slots as Open on the public page as soon as the approval save completes.
 
-This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to `decideRequest`.
+This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to `decideRequest`. A button with a name and a value sends that pair with the form only when it is the button pressed, so the Approve button sends `decision=approve` and the Reject button sends `decision=reject`. `decideRequest` reads that pair with `formData.get('decision')` to choose what to do.
 
 **Create `app/manager/requests/page.tsx`**
 
@@ -3880,7 +3880,7 @@ These gaps are the next work:
 - **Approval writes.** Part 7 describes the three saves an approval makes. Wrapping them in one transaction would close the gap.
 - **Undo.** An approval can't be reversed in the app. To put a person back, back up the `sick_calls` or `time_off` row, delete it in the Neon console, and then set the slot on the week page. The request stays approved, so write down the change.
 - **Records pages.** No page lists the approved time off or sick calls. The requests page shows only pending requests.
-- **Staff list.** The pages can't add, rename, or remove staff. Changes go through the Neon console.
+- **Staff list.** The pages can't add, rename, or remove staff. Changes go through the Neon console. Removing a person also deletes their time off and standing rules, but the database refuses to delete a person who still has sick calls, requests, or assignments, so delete those rows first.
 - **Hard-coded hours.** The opening and mid starts, and the closing hours by day, are fixed in `lib/store.ts`. Changing the store's hours means editing that file.
 - **Holiday hours.** A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a hypothetical Christmas Eve that closes at four.
 - **An audit log.** The records show what was approved. They don't show who changed a shift, or when.
@@ -3894,7 +3894,7 @@ These gaps are the next work:
 - **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published.
 - **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
 - **Review calls.** The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.
-- **Tests.** The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday hours in `lib/store.ts` have only the reading check in Part 4, and the Saturday hours have no check.
+- **Tests.** The tests cover the rules, fill, requests, the date helpers in `lib/dates.ts` (all but `storeToday`), the memory version, and the model parts. No test imports `lib/auth.ts`, `lib/db/neon.ts`, `lib/db/index.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday hours in `lib/store.ts` have only the reading check in Part 4, and the Saturday hours have no check.
 
 ### Appendix: The syntax
 
@@ -3924,7 +3924,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `===` and `!==` check whether two values are equal or not equal, without converting one type to another.
 - `=>` is a short way to write a function. `(day) => day + 1` takes a day and returns the next one.
 - A `?` after a field name in a type, as in `name?: string`, means the field may be missing.
-- `?.` reads a field only if the value before it exists, so `ctx?.staff` is `undefined` rather than an error when `ctx` is missing. `??` uses the value on its right when the value on its left is missing.
+- `?.` reads a field only if the value before it exists, so `ctx?.staff` is `undefined`, JavaScript's word for a value that is not there, rather than an error when `ctx` is missing. `??` uses the value on its right when the value on its left is missing.
 - `??=` assigns a value only when the variable is currently missing.
 - `a.localeCompare(b)` compares two pieces of text in dictionary order and returns a negative, zero or positive number. A sort function returns one of those numbers for each pair, which sets their order.
 - Array destructuring, `const [first, second] = list`, takes items from a list by position.
@@ -4006,11 +4006,12 @@ Part 8's SQL uses these keywords:
 | `extract(epoch FROM ...)` | Turns a timestamp back into seconds. |
 | `IN (...)` | Tests whether a value is one of the listed values. |
 | `INSERT INTO ... VALUES` | Adds rows. |
-| `NOT NULL` | Forbids an empty value. |
+| `NOT NULL` | Forbids a missing value, which the database calls NULL. An empty text value or an empty list still counts as a value. |
 | `now()` | Returns the current time. |
 | `ON CONFLICT ... DO UPDATE SET` | In an insert, changes the columns of the row that already exists. |
 | `ORDER BY` | Sorts the rows. |
 | `PRIMARY KEY` | Marks the column or columns that identify each row. |
+| `REFERENCES` | Points a column at a row in another table. The database refuses to delete that row while a row still points at it. |
 | `REFERENCES ... ON DELETE CASCADE` | Points a column at a row in another table, and deleting that row also deletes the rows that point at it. |
 | `SELECT` | Reads columns from the rows of a table. |
 | `sql.query(text)` | A method on the Neon client, not SQL. It runs one SQL statement written as text. |

@@ -413,7 +413,7 @@ git push -u origin main</code></pre>
             <li><strong>Approval writes.</strong> <a href="part7.html">Part 7</a> describes the three saves an approval makes. Wrapping them in one transaction would close the gap.</li>
             <li><strong>Undo.</strong> An approval can't be reversed in the app. To put a person back, back up the <code>sick_calls</code> or <code>time_off</code> row, delete it in the Neon console, and then set the slot on the week page. The request stays approved, so write down the change.</li>
             <li><strong>Records pages.</strong> No page lists the approved time off or sick calls. The requests page shows only pending requests.</li>
-            <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff. Changes go through the Neon console.</li>
+            <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff. Changes go through the Neon console. Removing a person also deletes their time off and standing rules, but the database refuses to delete a person who still has sick calls, requests, or assignments, so delete those rows first.</li>
             <li><strong>Hard-coded hours.</strong> The opening and mid starts, and the closing hours by day, are fixed in <code>lib/store.ts</code>. Changing the store's hours means editing that file.</li>
             <li><strong>Holiday hours.</strong> A holiday keeps or drops whole shifts. It can't change a shift's hours, such as a hypothetical Christmas Eve that closes at four.</li>
             <li><strong>An audit log.</strong> The records show what was approved. They don't show who changed a shift, or when.</li>
@@ -427,7 +427,7 @@ git push -u origin main</code></pre>
             <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published.</li>
             <li><strong>Rest across weeks.</strong> Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.</li>
             <li><strong>Review calls.</strong> The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.</li>
-            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday hours in <code>lib/store.ts</code> have only the reading check in <a href="part4.html">Part 4</a>, and the Saturday hours have no check.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, the date helpers in <code>lib/dates.ts</code> (all but <code>storeToday</code>), the memory version, and the model parts. No test imports <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, <code>lib/db/index.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday hours in <code>lib/store.ts</code> have only the reading check in <a href="part4.html">Part 4</a>, and the Saturday hours have no check.</li>
           </ul>
         </div>
       </div>
@@ -460,7 +460,7 @@ git push -u origin main</code></pre>
             <li><code>===</code> and <code>!==</code> check whether two values are equal or not equal, without converting one type to another.</li>
             <li><code>=&gt;</code> is a short way to write a function. <code>(day) =&gt; day + 1</code> takes a day and returns the next one.</li>
             <li>A <code>?</code> after a field name in a type, as in <code>name?: string</code>, means the field may be missing.</li>
-            <li><code>?.</code> reads a field only if the value before it exists, so <code>ctx?.staff</code> is <code>undefined</code> rather than an error when <code>ctx</code> is missing. <code>??</code> uses the value on its right when the value on its left is missing.</li>
+            <li><code>?.</code> reads a field only if the value before it exists, so <code>ctx?.staff</code> is <code>undefined</code>, JavaScript's word for a value that is not there, rather than an error when <code>ctx</code> is missing. <code>??</code> uses the value on its right when the value on its left is missing.</li>
             <li><code>??=</code> assigns a value only when the variable is currently missing.</li>
             <li><code>a.localeCompare(b)</code> compares two pieces of text in dictionary order and returns a negative, zero or positive number. A sort function returns one of those numbers for each pair, which sets their order.</li>
             <li>Array destructuring, <code>const [first, second] = list</code>, takes items from a list by position.</li>
@@ -549,11 +549,12 @@ git push -u origin main</code></pre>
               <tr><td><code>extract(epoch FROM ...)</code></td><td>Turns a timestamp back into seconds.</td></tr>
               <tr><td><code>IN (...)</code></td><td>Tests whether a value is one of the listed values.</td></tr>
               <tr><td><code>INSERT INTO ... VALUES</code></td><td>Adds rows.</td></tr>
-              <tr><td><code>NOT NULL</code></td><td>Forbids an empty value.</td></tr>
+              <tr><td><code>NOT NULL</code></td><td>Forbids a missing value, which the database calls NULL. An empty text value or an empty list still counts as a value.</td></tr>
               <tr><td><code>now()</code></td><td>Returns the current time.</td></tr>
               <tr><td><code>ON CONFLICT ... DO UPDATE SET</code></td><td>In an insert, changes the columns of the row that already exists.</td></tr>
               <tr><td><code>ORDER BY</code></td><td>Sorts the rows.</td></tr>
               <tr><td><code>PRIMARY KEY</code></td><td>Marks the column or columns that identify each row.</td></tr>
+              <tr><td><code>REFERENCES</code></td><td>Points a column at a row in another table. The database refuses to delete that row while a row still points at it.</td></tr>
               <tr><td><code>REFERENCES ... ON DELETE CASCADE</code></td><td>Points a column at a row in another table, and deleting that row also deletes the rows that point at it.</td></tr>
               <tr><td><code>SELECT</code></td><td>Reads columns from the rows of a table.</td></tr>
               <tr><td><code>sql.query(text)</code></td><td>A method on the Neon client, not SQL. It runs one SQL statement written as text.</td></tr>
