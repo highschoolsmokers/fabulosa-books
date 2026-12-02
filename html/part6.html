@@ -27,7 +27,7 @@
       <div class="section">
         <h2>How the fill places people</h2>
         <div class="section-content">
-          <p>Learn how the fill works before you write it. The fill is the app's main job: it puts one person in every open slot without breaking a rule. The code follows the steps below.</p>
+          <p>Learn how the fill works before you write it. The fill is the app's main job: it puts one person in every open slot without breaking a rule. The code follows the steps in this part.</p>
           <p>The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it tries the least-loaded person first, then the person with the fewest closings, then by name.</p>
           <p>Every try goes through <code>validateSchedule</code> with <code>complete: false</code>, so the fill asks the same rules the checker uses, as Part 2 describes. A candidate is judged only by the problems it adds, so a problem the week already has elsewhere doesn't rule everyone out. A problem is identified by its message text. Suppose Alvin already has six shifts, and the fill tries a seventh shift for Alvin. The message changes from "Alvin has 6 shifts; the limit is 5." to "Alvin has 7 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.</p>
           <p>When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.</p>
@@ -38,8 +38,7 @@
         <h2>The fill</h2>
         <div class="section-content">
           <p>You'll write the fill itself, following the steps in this part. The step limit means a hard week can't run forever.</p>
-          <p>The fill is a depth-first search with backtracking. The slot with the fewest candidates is tried first. When a placement breaks a rule, the search takes it back and tries the next candidate. The search stops after SEARCH_LIMIT steps, and any slot it has not filled is reported as unfilled.</p>
-          <div class="step">Create <code>lib/fill.ts</code></div>
+                    <div class="step">Create <code>lib/fill.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fill.ts">import { sameSlot, slotsForWeek } from './calendar'
 import { validateSchedule, type RuleContext } from './rules'
 import { SHIFT_TYPES } from './store'

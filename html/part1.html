@@ -121,6 +121,17 @@
             <li><code>new</code> creates an object from a class, as in <code>new Map()</code> or <code>new ToolLoopAgent({ ... })</code>.</li>
             <li><code>JSON.stringify(value)</code> turns a value into JSON text.</li>
             <li><code>import.meta.url</code> is the address of the current file. In <code>/gm</code>, <code>g</code> finds every match and <code>m</code> makes <code>^</code> and <code>$</code> match at each line break. <code>.filter(Boolean)</code> keeps only the values that are not empty, zero or false.</li>
+            <li><code>Intl.DateTimeFormat</code> is a built-in tool that formats dates for a locale, such as the year-month-day order used here.</li>
+            <li><code>text.split(',')</code> cuts text into a list at each separator. <code>.slice(0, 10)</code> returns the part of a list or text from position 0 up to, but not including, 10. <code>.map(Number)</code> turns each item of a list into a number.</li>
+            <li><code>/pattern/.test(text)</code> returns true when the text matches the pattern.</li>
+            <li><code>.some(test)</code> checks whether at least one item passes a test. <code>.push(item)</code> adds an item to the end of a list.</li>
+            <li><code>for (const item of list)</code> runs the loop body once for each item. <code>continue</code> skips the rest of the body and moves to the next item.</li>
+            <li><code>!x</code> means not. It is true when <code>x</code> is empty, zero, false or missing, and it reverses the condition it is placed in front of.</li>
+            <li><code>.indexOf(item)</code> returns the position of an item in a list, or -1 when the list doesn't hold it. <code>.pop()</code> removes the last item from a list and returns it.</li>
+            <li><code>set.has(item)</code> checks whether a Set holds an item.</li>
+            <li>A function that calls itself, such as <code>search(i + 1)</code> inside <code>search</code>, is a recursive call. Each call handles one step and hands the next step to another call of itself.</li>
+            <li><code>Request['status']</code> is the type of one field of a type, here the status field of a request. <code>A &amp; B</code> is an intersection: a type that has the fields of both A and B.</li>
+            <li><code>readFile(path, 'utf8')</code> reads a file's text. <code>process.exit(code)</code> stops the program, where 0 means success and any other number means failure.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
             <li><code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
             <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
