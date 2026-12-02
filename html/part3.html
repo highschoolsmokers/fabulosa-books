@@ -27,28 +27,28 @@
       <div class="section">
         <h2>Check the prerequisites</h2>
         <div class="section-content">
-          <p>Before you install anything, check that your computer is ready. Catching a wrong Node.js version now saves a confusing error later.</p>
+          <p>Before you install anything, check that your computer is ready.</p>
           <p>Check your version with <code>node --version</code>. If it doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.</p>
           <p>The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that Part 1 lists.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
-          <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later. The tutorial was checked only with v26.13.1.</p>
+          <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later.</p>
         </div>
       </div>
       <div class="section">
         <h2>Create the project</h2>
         <div class="section-content">
-          <p>You'll create the project folder and install the libraries the app uses. A library is code someone else wrote, such as Next.js. npm, the Node.js package manager, records each one in <code>package.json</code> as it installs it.</p>
+          <p>You'll create the project folder and install the libraries the app uses. A library is code someone else wrote, such as Next.js. npm, the Node.js package manager, installs each library as a package and records it in <code>package.json</code>.</p>
           <p>Throughout the tutorial, run each command as it appears. To add a file, create it in your editor at the path in its step heading, such as <code>lib/rules.ts</code>, and paste in the code. Let your editor create any folder the path needs.</p>
           <div class="step">Create the project folder</div>
 <pre><code class="language-bash">mkdir fabulosa-scheduler
 cd fabulosa-scheduler
 npm init -y</code></pre>
           <p>The <code>npm init -y</code> line creates a <code>package.json</code> file with default values. The <code>-y</code> flag accepts the default answer to each setup question, so npm doesn't stop to ask.</p>
-          <div class="step">Install the dependencies</div>
+          <div class="step">Install the packages</div>
 <pre><code class="language-bash">npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
-          <p>The <code>-D</code> flag saves the packages after it as development dependencies: tools for building and testing the app, which the running app doesn't need.</p>
+          <p>The <code>-D</code> flag saves the packages after it as development packages: tools for building and testing the app, which the running app doesn't need.</p>
           <p><code>ai</code> calls the model for you and returns its answer, which is what each model call in the app needs. [ASSUMPTION: from the AI SDK documentation at the time of writing; check it before you rely on it.] <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types. <code>zod</code> checks that data has the shape the code expects, such as a model's answer. <code>@neondatabase/serverless</code> connects the app to Neon, <code>react-dom</code> draws React components on the page, and each <code>@types/*</code> package gives TypeScript the types for a library written in JavaScript, such as <code>@types/react</code> for React.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
@@ -99,7 +99,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
       <div class="section">
         <h2>Configure TypeScript, Next.js, and Vitest</h2>
         <div class="section-content">
-          <p>You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. After the file, the list below defines each key in tsconfig.json.</p>
+          <p>You'll write the settings files that tell TypeScript, Next.js, and Vitest how to read the project. You won't change them later. The appendix at the end of Part 10 defines each key in tsconfig.json.</p>
           <div class="step">Create tsconfig.json</div>
 <pre><code class="language-json" data-source="tsconfig.json">{
   "compilerOptions": {
@@ -144,27 +144,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
   ]
 }</code></pre>
           <p>With the <code>@/*</code> path, any file can import <code>@/lib/rules</code>. Next.js adds some of these settings itself the first time it builds. [ASSUMPTION: from the Next.js documentation at the time of writing.] The tsconfig.json file already includes them.</p>
-          <p>Several keys in the file are new to you:</p>
-          <ul>
-            <li><code>target</code> sets the JavaScript version that TypeScript checks against, here <code>ES2023</code>.</li>
-            <li><code>lib</code> lists the built-in libraries the code may use: the browser's page objects (<code>dom</code>), the browser lists that a <code>for...of</code> loop can read (<code>dom.iterable</code>), and the <code>ES2023</code> JavaScript features.</li>
-            <li><code>strict</code> turns on the strictest type checks.</li>
-            <li><code>noEmit</code> tells TypeScript to check the code without writing JavaScript files, because Next.js handles the build.</li>
-            <li><code>module</code> sets the module format the code is written in, here <code>esnext</code>, which uses <code>import</code> statements.</li>
-            <li><code>moduleResolution</code> set to <code>bundler</code> tells TypeScript to find imports the way Next.js's bundler does.</li>
-            <li><code>resolveJsonModule</code> lets code import <code>.json</code> files.</li>
-            <li><code>isolatedModules</code> requires that each file can be compiled on its own.</li>
-            <li><code>allowImportingTsExtensions</code> lets an import name a <code>.ts</code> file, which <code>noEmit</code> makes possible.</li>
-            <li><code>jsx</code> sets how JSX is read: <code>react-jsx</code> lets components skip importing React.</li>
-            <li><code>incremental</code> saves progress so later checks run faster.</li>
-            <li><code>skipLibCheck</code> skips checking the type files of installed libraries.</li>
-            <li><code>paths</code> maps <code>@/*</code> to the project folder, so <code>@/lib/store</code> reads <code>lib/store.ts</code>.</li>
-            <li><code>allowJs</code> lets TypeScript check JavaScript files too.</li>
-            <li><code>esModuleInterop</code> lets default imports work with older libraries.</li>
-            <li><code>include</code> lists the files TypeScript checks: every <code>.ts</code> and <code>.tsx</code> file, plus <code>next-env.d.ts</code> and the type files in <code>.next/types</code> and <code>.next/dev/types</code> that Next.js writes when it runs.</li>
-            <li><code>exclude</code> lists <code>node_modules</code>, the folder of installed packages.</li>
-            <li><code>plugins</code> adds Next.js help to the editor.</li>
-          </ul>
+          
           <div class="step">Create next.config.ts</div>
 <pre><code class="language-ts" data-source="next.config.ts">import type { NextConfig } from 'next'
 
@@ -206,9 +186,9 @@ next-env.d.ts
         </div>
       </div>
       <div class="section">
-        <h2>Optional: Vercel, the AI Gateway, and Neon</h2>
+        <h2>Optional: Vercel and the AI Gateway</h2>
         <div class="section-content">
-          <p>You'll connect the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart. Skip these steps to run the calendar with the memory version and no model calls.</p>
+          <p>You'll connect the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart. Skip these steps to run the calendar with the memory version and no model calls. [ASSUMPTION: the Vercel and Neon dashboard and console names and labels in these steps are from their documentation at the time of writing; check them on screen.]</p>
           <p>The gateway needs a token from Vercel, a long secret string that identifies you to the service, and the app doesn't need a provider key in your code. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
           <div class="step">Install the Vercel CLI, a program you run in a terminal</div>
 <pre><code class="language-bash">npm install -g vercel</code></pre>
@@ -220,16 +200,21 @@ next-env.d.ts
           <p>Add a card before you call a model. Without one, model calls fail with HTTP 403 (the server refused the request) and the error type <code>customer_verification_required</code>. [ASSUMPTION: the error type is reported on Vercel's community forum, not confirmed in its documentation.] <a href="https://vercel.com/docs/ai-gateway/faq">Vercel's AI Gateway FAQ</a> says a team must add a valid payment method before it can use free credits. [ASSUMPTION: from Vercel's AI Gateway FAQ at the time of writing; check it before you rely on it.]</p>
           <p>Some teams report the error after adding a card. [ASSUMPTION: reported by some teams; not confirmed by Vercel.] If it persists, try another card, then contact Vercel support.</p>
           <ol>
-            <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page. [ASSUMPTION: the page name is from the Vercel dashboard at the time of writing.]</li>
+            <li>In the Vercel dashboard, open your team's <strong>AI Gateway</strong> page.</li>
             <li>Add a card.</li>
           </ol>
           <p>With a card on file, the gateway's free credit is available. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.] <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]</p>
-          <div class="step">Create a Neon database</div>
+          </div>
+</div>
+<div class="section">
+<h2>Optional: Neon and the environment file</h2>
+<div class="section-content">
+<div class="step">Create a Neon database</div>
           <ol>
             <li>In the Neon console, create a project.</li>
             <li>Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
-            <li>Open the project's Connect dialog and leave connection pooling on. [ASSUMPTION: the dialog and its label are from Neon's console at the time of writing; check them there.] Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]</li>
-            <li>Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file. [ASSUMPTION: from Neon's console at the time of writing.]</li>
+            <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]</li>
+            <li>Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.</li>
           </ol>
           <p>Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added <code>DATABASE_</code> variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>
           <div class="step">Back up the environment file</div>
@@ -238,8 +223,8 @@ next-env.d.ts
           <div class="step">Pull the environment</div>
           <p>Run the pull from the project folder:</p>
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
-          <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. It reads the Development environment by default. Run <code>vercel env pull --help</code> to confirm the default before you rely on it.</p>
-          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, the token may have expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps titled Add the password back and Add the database URL. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, the default environment of the pull, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
+          <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. It reads the Development environment by default. [ASSUMPTION: from the Vercel CLI at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
+          <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps titled Add the password back and Add the database URL. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
           <p>If you need an earlier value, copy it from <code>~/env-local-backup.txt</code>. Without <code>DATABASE_URL</code>, the app uses the memory version, so your saved schedules seem to disappear.</p>
           <div class="step">Add the password back</div>
           <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, add this line, with the password you chose:</p>

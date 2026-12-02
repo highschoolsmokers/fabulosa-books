@@ -35,7 +35,7 @@
         <h2>Dates as strings</h2>
         <div class="section-content">
           <p>Learn the app's one date rule before you write the helpers: a date is plain text like 2026-11-25, as Part 2 explains, and date arithmetic happens in UTC, the standard time zone with no daylight saving changes. The rule keeps dates right near midnight and across time zones.</p>
-          <p>Don't call <code>toISOString()</code> on a date made from local time. <code>toISOString()</code> returns the date in UTC, and at 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with <code>Date.UTC</code>. The <code>toUTC</code> helper in Date helpers builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
+          <p>Don't call <code>toISOString()</code> on a date made from local time. <code>toISOString()</code> returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with <code>Date.UTC</code>. The <code>toUTC</code> helper in Date helpers builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
           <p>Date objects have UTC methods. <code>getUTCDate()</code> reads the day of the month in UTC, <code>setUTCDate(day)</code> sets it, and <code>getUTCDay()</code> returns the weekday as a number from 0 (Sunday) to 6. The helpers in Date helpers use them. JavaScript counts months from 0, so November is month 10. In the helper below, <code>m - 1</code> turns the month of <code>2026-11-25</code> into that count.</p>
           <p>"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. <code>storeToday</code> formats the date with the <code>en-CA</code> locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.</p>
         </div>
@@ -116,7 +116,7 @@ export interface Request {
   note?: string
   status: 'pending' | 'approved' | 'rejected'
 }</code></pre>
-          <p>An <strong>assignment</strong> is a <strong>slot</strong>, as Part 1 defines it, with a person in it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and Alvin approves or rejects it.</p>
+          <p>An <strong>assignment</strong> is a <strong>slot</strong>, as Part 1 defines it, with a person in it. A <strong>schedule</strong> is one week's saved assignments and status, and the <strong>calendar</strong> is the grid that shows it. Standing rules repeat every week. Time off, sick calls, and holidays are dated records. A request is what staff send, and Alvin approves or rejects it.</p>
           <p>The code says <em>employee</em>. The prose says <em>staff</em>. Each person has a short id such as <code>"alvin"</code>, and the schedule refers to people by that id.</p>
         </div>
       </div>
@@ -309,7 +309,7 @@ describe('slots', () =&gt; {
 })</code></pre>
 <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: the summary ends with <code>Test Files  1 passed (1)</code> and <code>Tests  4 passed (4)</code>.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files&nbsp; 1 passed (1)</code> and <code>Tests&nbsp; 4 passed (4)</code>.</p>
         </div>
       </div>
 

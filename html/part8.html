@@ -27,9 +27,9 @@
       <div class="section">
         <h2>One interface, two versions</h2>
         <div class="section-content">
-          <p>You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as Part 4 defines it, names what an object must have. Here that means functions with their types and no code. Repository is the interface for storage. It is not the Git repository that Part 10 uses.</p>
-          <p>The app reaches storage only through that interface. Each method returns a Promise, as Part 1 defines it, so the code uses <code>await</code>. The memory version keeps the data in Maps and lists, seeded from Part 5, and resets when the server restarts. Part 1's syntax list defines Map. The Neon version stores the data in Postgres.</p>
-          <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>, so the pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until <code>DATABASE_URL</code> is set.</p>
+          <p>You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface, as Part 4 defines it, names what an object must have. Here that means functions with their types and no code. <code>Repository</code> is the interface for storage. It is not the Git repository that Part 10 uses.</p>
+          <p>The app reaches storage only through that interface. Each method returns a Promise, as the syntax appendix defines it, so the code uses <code>await</code>. The memory version keeps the data in Maps and lists, seeded from Part 5, and resets when the server restarts. The syntax appendix defines Map. The Neon version stores the data in Postgres.</p>
+          <p>The pages and actions call <code>getRepository</code> and never check which version they get. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until <code>DATABASE_URL</code> is set.</p>
           <div class="step">Create <code>lib/db/repository.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/repository.ts">import type { Day, Employee, Holiday, Request, Schedule, ShiftType, SickCall, StandingRule, TimeOff } from '../types'
 
@@ -176,50 +176,13 @@ export function createMemoryRepository(seed: Partial&lt;Seed&gt; = {}): Reposito
         <h2>The Neon version</h2>
         <div class="section-content">
           <p>You'll write the Neon version, which the deployed app uses. It keeps data in a Postgres database. Each function sends SQL, the language that databases understand, to the database.</p>
-          <p>The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and a function that saves or adds a row. Requests have a get, a save and a list.</p>
+          <p>The functions fall into groups. Staff, standing rules, holidays, time off and sick calls each have a list function and functions that save, add, remove, or delete rows. Requests have a get, a save and a list.</p>
           <p>Three of them carry the main work. <code>getSchedule</code> reads one week's assignments. <code>saveSchedule</code> rewrites that week in one transaction, as Part 2 describes. [ASSUMPTION: from the Neon serverless driver documentation at the time of writing.] <code>listSchedules</code> runs one SQL query for the list of weeks in a date range, then two SQL queries for each week through <code>getSchedule</code>.</p>
           <p>Several details recur across the functions. A value written inside a <code>sql</code> template, such as <code>${tokenHash}</code>, is sent to the database as a separate parameter, not pasted into the SQL text, which keeps user input out of the SQL query. [ASSUMPTION: from the Neon serverless driver's documentation at the time of writing.]</p>
           <p><code>ON CONFLICT DO UPDATE</code> inserts a row, or updates it when a row with the same key already exists, which is how saves work. <code>addSickCall</code> uses <code>ON CONFLICT DO NOTHING</code>, so it skips a duplicate. <code>::text</code>, <code>::date</code>, <code>::float8</code> and <code>::int</code> are casts that convert a value to the named type. Adding a number to a date moves it that many days later, so <code>${weekStart}::date + 7</code> is the date one week after the week starts.</p>
           <p><code>COALESCE</code> returns the first value that is not null. The standing-rule key uses it to turn a missing shift list into <code>'all'</code>, which means the whole day.</p>
           
-          <p>The SQL in this part uses these keywords:</p>
-          <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Keyword</th><th>What it does</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><code>EXCLUDED</code></td><td>In an <code>ON CONFLICT</code> clause, the row that the insert tried to write.</td></tr>
-              <tr><td><code>BETWEEN a AND b</code></td><td>Tests that a value falls in a range, including both ends.</td></tr>
-              <tr><td><code>DEFAULT VALUES</code></td><td>Inserts a row that takes each column's default.</td></tr>
-              <tr><td><code>to_timestamp</code></td><td>Turns a count of seconds since 1970 into a timestamp.</td></tr>
-              <tr><td><code>extract(epoch FROM ...)</code></td><td>Turns a timestamp back into seconds.</td></tr>
-              <tr><td><code>PRIMARY KEY</code></td><td>Marks the column or columns that identify each row.</td></tr>
-              <tr><td><code>REFERENCES ... ON DELETE CASCADE</code></td><td>Points a column at a row in another table, and deleting that row also deletes the rows that point at it.</td></tr>
-              <tr><td><code>CHECK</code></td><td>Limits the values a column can hold.</td></tr>
-              <tr><td><code>NOT NULL</code></td><td>Forbids an empty value.</td></tr>
-              <tr><td><code>DEFAULT</code></td><td>Gives a value when none is written.</td></tr>
-              <tr><td><code>TEXT[]</code></td><td>A list of text.</td></tr>
-              <tr><td><code>TIMESTAMPTZ</code></td><td>A date and time with its time zone.</td></tr>
-              <tr><td><code>sql.query(text)</code></td><td>A method on the Neon client, not SQL. It runs one SQL statement written as text.</td></tr>
-              <tr><td><code>ORDER BY</code></td><td>Sorts the rows.</td></tr>
-              <tr><td><code>COUNT(*)</code></td><td>Counts the rows.</td></tr>
-              <tr><td><code>IN (...)</code></td><td>Tests whether a value is one of the listed values.</td></tr>
-              <tr><td><code>now()</code></td><td>Returns the current time.</td></tr>
-              <tr><td><code>EXTRACT(DOW FROM ...)</code></td><td>Returns the day of the week as a number from 0 (Sunday) to 6.</td></tr>
-              <tr><td><code>array_to_string</code></td><td>Joins a list of text into one text value with a separator.</td></tr>
-              <tr><td><code>SELECT</code></td><td>Reads columns from the rows of a table.</td></tr>
-              <tr><td><code>INSERT INTO ... VALUES</code></td><td>Adds rows.</td></tr>
-              <tr><td><code>ON CONFLICT ... DO UPDATE SET</code></td><td>In an insert, changes the columns of the row that already exists.</td></tr>
-              <tr><td><code>DELETE FROM</code></td><td>Removes rows.</td></tr>
-              <tr><td><code>WHERE</code></td><td>Keeps only the rows that meet a condition.</td></tr>
-              <tr><td><code>AS</code></td><td>Gives a name to a column or result.</td></tr>
-              <tr><td><code>AND</code></td><td>Joins two conditions that must both hold.</td></tr>
-              <tr><td><code>CREATE TABLE IF NOT EXISTS</code></td><td>Creates a table unless it is already there.</td></tr>
-              <tr><td><code>TEXT</code>, <code>INTEGER</code>, <code>SMALLINT</code>, <code>BOOLEAN</code>, <code>DATE</code>, <code>TIMESTAMP</code></td><td>Column types: text, whole numbers, true or false, a day, and a date and time without a time zone.</td></tr>
-            </tbody>
-          </table>
-          </div>
+          <p>Part 8's SQL uses the keywords in the SQL keywords appendix at the end of Part 10.</p>
           <p>Most functions send one SQL statement through the driver and touch a single table. The <code>getSchedule</code> and <code>saveSchedule</code> functions touch two tables. <code>listSchedules</code> touches them through <code>getSchedule</code>, and <code>createSession</code> sends two statements: one clears expired sessions, and one inserts the new one.</p>
           <div class="step">Create <code>lib/db/neon.ts</code></div>
 <pre><code class="language-ts" data-source="lib/db/neon.ts">import { randomUUID } from 'node:crypto'
@@ -604,7 +567,7 @@ export async function loadContext(repo: Repository, weekStart: string): Promise&
 export async function loadSchedule(repo: Repository, weekStart: string): Promise&lt;Schedule&gt; {
   return (await repo.getSchedule(weekStart)) ?? { weekStart, status: 'draft', assignments: [] }
 }</code></pre>
-          <p><code>loadContext</code> gathers everything the rules need for a week in one call. <code>loadSchedule</code> sets the status for a week nobody has saved: <code>draft</code>, so staff don't see it as published.</p>
+          <p><code>loadSchedule</code> sets the status for a week nobody has saved: <code>draft</code>, so staff don't see it as published.</p>
         </div>
       </div>
       <div class="section">
@@ -799,7 +762,7 @@ describe('repository', () =&gt; {
 })</code></pre>
 <p>Run the tests:</p>
 <pre><code class="language-bash">npm test</code></pre>
-          <p>Checkpoint: the summary ends with <code>Test Files  5 passed (5)</code> and <code>Tests  39 passed (39)</code>. Every test so far runs without a database.</p>
+          <p>Checkpoint: the summary ends with <code>Test Files&nbsp; 5 passed (5)</code> and <code>Tests&nbsp; 39 passed (39)</code>. Every test so far runs without a database.</p>
         </div>
       </div>
 
