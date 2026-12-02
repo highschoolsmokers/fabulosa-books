@@ -115,7 +115,6 @@ export interface Request {
         <div class="section-content">
           <p>You'll write the store hours in code. They set each shift's times, which the calendar and the announcement that <a href="part10.html">Part 10</a> drafts show. The opening and mid starts are the same every day, and only the closing shift's times change by day.</p>
           <p>The file <code>lib/store.ts</code> holds the store's hours. Here "store" means the bookstore, not the storage layer that <a href="part8.html">Part 8</a> builds.</p>
-          <p>A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.</p>
 <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 
@@ -232,6 +231,7 @@ export function weekDates(weekStart: string): string[] {
       <div class="section">
         <h2>Slots for a week</h2>
         <div class="section-content">
+          <p>A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.</p>
           <p>You'll write the function that lists a week's 21 slots and removes any that a holiday closes. In <a href="part6.html">Part 6</a>, the fill puts one person in each slot.</p>
           <div class="step">Create <code>lib/calendar.ts</code></div>
 <pre><code class="language-ts" data-source="lib/calendar.ts">import { dayOfWeek, weekDates } from './dates'
@@ -263,7 +263,7 @@ export function slotLabel(slot: Slot): string {
         <h2>Test the dates and slots</h2>
         <div class="section-content">
           <p>You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.</p>
-          <p>The tests use Vitest, a test runner. <code>describe</code> groups related tests under a name, and <code>it</code> defines one test. <code>expect(value)</code> starts a check. The method after it, such as <code>.toBe(x)</code>, is called a matcher. The tests in this part use these three:</p>
+          <p>The tests use Vitest. <code>describe</code> groups related tests under a name, and <code>it</code> defines one test. <code>expect(value)</code> starts a check. The method after it, such as <code>.toBe(x)</code>, is called a matcher. The tests in this part use these three:</p>
           <ul>
             <li><code>.toBe(x)</code> checks that the value equals <code>x</code>.</li>
             <li><code>.toEqual(x)</code> checks that two objects hold the same contents.</li>

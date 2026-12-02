@@ -28,7 +28,6 @@
         <h2>The fairness reviewer</h2>
         <div class="section-content">
           <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
-          <p>The reviewer uses <code>ToolLoopAgent</code> from the <code>ai</code> package that <a href="part3.html">Part 3</a> installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables <a href="part8.html">Part 8</a> describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
           <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. <a href="part2.html">Part 2</a> explains why a model reviews fairness.</p>
           <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the published weeks among the four before. The model reads only those counts, never the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
@@ -73,6 +72,7 @@ export function fairnessStats(current: Assignment[], history: Assignment[], staf
           <pre><code class="language-ts" data-source="lib/models.ts">// Model ids go through the Vercel AI Gateway. Both model jobs here are narrow and run on
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'</code></pre>
+          <p>The reviewer uses <code>ToolLoopAgent</code> from the <code>ai</code> package that <a href="part3.html">Part 3</a> installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables <a href="part8.html">Part 8</a> describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
 <div class="step">Create <code>lib/agents/reviewer.ts</code></div>
           <pre><code class="language-ts" data-source="lib/agents/reviewer.ts">import { Output, ToolLoopAgent, type LanguageModel } from 'ai'
 import { z } from 'zod'
@@ -339,7 +339,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in <a href="part3.html">Part 3</a>. The token expires after twelve hours, so if you pulled the environment more than twelve hours ago, refresh the token first, as <a href="part3.html">Part 3</a> describes. The rest of Part 10 still works. If the app isn't still running from <a href="part9.html">Part 9</a>, start it with this command.</p>
+          <p>The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in <a href="part3.html">Part 3</a>. If you pulled the environment more than twelve hours ago, refresh the token first, as <a href="part3.html">Part 3</a> describes. The rest of Part 10 still works. If the app isn't still running from <a href="part9.html">Part 9</a>, start it with this command.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open the week page at <code>/manager/week/2026-11-22</code>, fill the week if you have not yet, then choose <strong>Review fairness and draft the announcement</strong>.</p>
           <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.</p>
@@ -359,10 +359,10 @@ npm run build</code></pre>
         </div>
       </div>
       <div class="section">
-        <h2>Deploy to Vercel</h2>
+        <h2>Optional: Deploy to Vercel</h2>
         <div class="section-content">
           <p>You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.</p>
-          <p>Before you start, you need a GitHub account, the optional Vercel and Neon steps from <a href="part3.html">Part 3</a>, and the section "Create the tables in Neon" from <a href="part8.html">Part 8</a>. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from <a href="part5.html">Part 5</a>. Alvin can change those limits and holidays later, as <a href="part9.html">Part 9</a> describes. The staff list comes from <code>lib/seed.ts</code> at setup, and the section "What's left after launch" explains how to change it later.</p>
+          <p>Before you start, you need a GitHub account, the optional Vercel and Neon steps from <a href="part3.html">Part 3</a>, and the table setup script from the section "Write the table setup script" in <a href="part8.html">Part 8</a>, which step 4 below runs. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from <a href="part5.html">Part 5</a>. Alvin can change those limits and holidays later, as <a href="part9.html">Part 9</a> describes. The staff list comes from <code>lib/seed.ts</code> at setup, and the section "What's left after launch" explains how to change it later.</p>
           <div class="step">Put the app on GitHub</div>
           <p>A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <ol>
@@ -391,7 +391,7 @@ git push -u origin main</code></pre>
             <li>Open Deployments, open the menu on the latest Production build, and choose Redeploy. Variables reach a deployment only when it's built, so redeploy after you change them. [ASSUMPTION: from Vercel's documentation at the time of writing.]</li>
           </ol>
           <p>If the import creates a second project instead, keep the imported one, then run <code>vercel link</code> again in the project folder and choose that project, so the local folder points at it.</p>
-          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts Alvin's password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 in the section "Deploy the app" again against it.</p>
+          <p>Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that <code>/login</code> accepts Alvin's password. If the runtime logs show <code>relation "schedules" does not exist</code>, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 of "Deploy the app" again against it.</p>
         </div>
       </div>
 
@@ -424,7 +424,7 @@ git push -u origin main</code></pre>
             <li><strong>Message matching.</strong> The fill and <code>setShift</code> compare problems by their message text, as <a href="part6.html">Part 6</a> explains. A second problem whose message matches one already on the week isn't seen as new, so the fill and <code>setShift</code> can let it through.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered slot by hand clears its "covering" label. Only the fill records covers.</li>
             <li><strong>Time-off covers.</strong> <a href="part6.html">Part 6</a> explains how the fill marks a cover. The fill labels only sick-call covers, so a time-off cover needs a label added.</li>
-            <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published, so the open slot shows to the public.</li>
+            <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published.</li>
             <li><strong>Rest across weeks.</strong> Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.</li>
             <li><strong>Review calls.</strong> The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.</li>
             <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday and Saturday hours in <code>lib/store.ts</code> have only the reading check in <a href="part4.html">Part 4</a>.</li>
@@ -491,7 +491,7 @@ git push -u origin main</code></pre>
             <li><code>Number.isInteger(n)</code> checks that a number has no fraction part.</li>
             <li><code>Object.entries(object)</code> returns each key and value of an object as a pair.</li>
             <li><code>process.env</code> holds the settings the host provides, such as <code>DATABASE_URL</code>. <code>NODE_ENV</code> is one of them, and says whether the app runs in production.</li>
-            <li>A promise is a value that arrives later. It resolves to the value the work produced. <code>await</code> can also be used at the top level of a file, outside any function, as the setup script does.</li>
+            <li>A promise is the object that <a href="part8.html">Part 8</a> describes; it resolves to the value the work produced. <code>await</code> can also be used at the top level of a file, outside any function, as the setup script does.</li>
             <li><code>Promise.all([a, b])</code> starts several waiting tasks at once and continues when all of them are done.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
             <li><code>randomUUID()</code>, from Node's <code>crypto</code> module (a set of built-in functions that comes with Node), makes a random id that is practically unique.</li>

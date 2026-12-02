@@ -48,7 +48,7 @@ The tutorial uses one language, JavaScript, and four tools that work with it: No
 
 **TypeScript** is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. TypeScript checks the types before the app runs, so it can flag a mistake such as passing text where a number belongs. The app's files end in `.ts` or `.tsx`.
 
-**React** is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.
+**React** is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. HTML is the markup language (tags in angle brackets) that tells a browser what each part of a page is. When the data changes, React updates the screen to match.
 
 **Next.js** is a framework built on React. A framework is a set of ready-made parts and rules that an app is built from. Next.js handles the parts an app needs around the screens: an address for each page, server actions (functions that run on the server when a form submits), and the build that turns the code into a running app.
 
@@ -146,7 +146,7 @@ Each slot belongs to a date. A holiday closes a particular date, and time off co
 
 ### Changes after a week is published
 
-Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place.
+Learn how a published week changes when staff call in sick or take time off. Approving a sick report or time off opens the affected slots, and Alvin covers each one. Part 7 builds the approval, and Part 9 builds the action that runs it. The Neon version (Part 8) writes a week in one transaction (a group of writes that all succeed or none do), so a failed save leaves the old week in place. An approval makes three separate saves; Part 7 explains the gap.
 
 ### No chat
 
@@ -575,8 +575,6 @@ You'll write the store hours in code. They set each shift's times, which the cal
 
 The file `lib/store.ts` holds the store's hours. Here "store" means the bookstore, not the storage layer that Part 8 builds.
 
-A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.
-
 **Create `lib/store.ts`**
 
 <!-- source: lib/store.ts -->
@@ -704,6 +702,8 @@ export function weekDates(weekStart: string): string[] {
 
 ### Slots for a week
 
+A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.
+
 You'll write the function that lists a week's 21 slots and removes any that a holiday closes. In Part 6, the fill puts one person in each slot.
 
 **Create `lib/calendar.ts`**
@@ -740,7 +740,7 @@ export function slotLabel(slot: Slot): string {
 
 You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.
 
-The tests use Vitest, a test runner. `describe` groups related tests under a name, and `it` defines one test. `expect(value)` starts a check. The method after it, such as `.toBe(x)`, is called a matcher. The tests in this part use these three:
+The tests use Vitest. `describe` groups related tests under a name, and `it` defines one test. `expect(value)` starts a check. The method after it, such as `.toBe(x)`, is called a matcher. The tests in this part use these three:
 
 - `.toBe(x)` checks that the value equals `x`.
 - `.toEqual(x)` checks that two objects hold the same contents.
@@ -1217,7 +1217,7 @@ Learn how the fill works before you write it. The fill is the app's main job: it
 
 The fill places one person on one slot at a time. Before the search it sorts the open slots once, so the slots with the fewest legal candidates come first. For each slot, it ranks the candidates by fewest shifts this week, then fewest closings, then name, and tries them in that order.
 
-Every try goes through `validateSchedule` with `complete: false`, so the fill asks the same rules the checker uses, as Part 2 describes. Judging a candidate by every problem would let a problem the week already has elsewhere rule everyone out, so the fill counts only the problems a placement adds. The fill identifies each problem by its message text. Suppose Alvin already has five shifts, which is his limit, and the fill tries a sixth. Before the try, the week has no problem for Alvin. After it, the message is "Alvin has 6 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
+Every try goes through `validateSchedule` with `complete: false` (which allows empty slots), so the fill asks the same rules the checker uses, as Part 2 describes. Judging a candidate by every problem would let a problem the week already has elsewhere rule everyone out, so the fill counts only the problems a placement adds. The fill identifies each problem by its message text. Suppose Alvin already has five shifts, which is his limit, and the fill tries a sixth. Before the try, the week has no problem for Alvin. After it, the message is "Alvin has 6 shifts; the limit is 5.", so the fill counts a new problem and does not place Alvin there.
 
 This is a depth-first search: it follows one chain of choices as far as it can. When a slot has no candidate, the search backtracks (it undoes an earlier choice) and tries another person for an earlier slot. If the search finds no full week, because it runs out of choices or reaches 5,000 steps, it makes one greedy pass, placing each open slot with the first legal candidate, and reports any slot it can't place as unfilled.
 
@@ -3115,7 +3115,7 @@ export default async function WeekPage({
 }
 ```
 
-Choosing "Open" clears the slot. The page shows the number of open slots and the number of problems that block publishing. A refused publish names the first three.
+Choosing Open and then Set clears the slot. The page shows the number of open slots and the number of problems that block publishing. A refused publish names the first three.
 
 ### Requests, staff, and holidays
 
@@ -3398,8 +3398,6 @@ Checkpoint: the week page shows no open slots and the week is published.
 
 You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.
 
-The reviewer uses `ToolLoopAgent` from the `ai` package that Part 3 installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
-
 A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Part 2 explains why a model reviews fairness.
 
 `fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the published weeks among the four before. The model reads only those counts, never the schedule itself.
@@ -3456,6 +3454,8 @@ The model id is the string the AI Gateway uses to pick a model. [ASSUMPTION: fro
 // every review, so they use the smaller model.
 export const SPECIALIST_MODEL = 'anthropic/claude-haiku-5.5'
 ```
+
+The reviewer uses `ToolLoopAgent` from the `ai` package that Part 3 installs, which the AI SDK calls an agent: a model that runs in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
 
 **Create `lib/agents/reviewer.ts`**
 
@@ -3759,7 +3759,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ weekSta
 }
 ```
 
-The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. The token expires after twelve hours, so if you pulled the environment more than twelve hours ago, refresh the token first, as Part 3 describes. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.
+The page needs the AI Gateway from the section "Optional: Vercel and the AI Gateway" in Part 3. If you pulled the environment more than twelve hours ago, refresh the token first, as Part 3 describes. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.
 
 ```bash
 npm run dev
@@ -3788,11 +3788,11 @@ Test Files  7 passed (7)
 
 Checkpoint: all three commands finish without errors.
 
-### Deploy to Vercel
+### Optional: Deploy to Vercel
 
 You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.
 
-Before you start, you need a GitHub account, the optional Vercel and Neon steps from Part 3, and the section "Create the tables in Neon" from Part 8. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. Alvin can change those limits and holidays later, as Part 9 describes. The staff list comes from `lib/seed.ts` at setup, and the section "What's left after launch" explains how to change it later.
+Before you start, you need a GitHub account, the optional Vercel and Neon steps from Part 3, and the table setup script from the section "Write the table setup script" in Part 8, which step 4 below runs. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. Alvin can change those limits and holidays later, as Part 9 describes. The staff list comes from `lib/seed.ts` at setup, and the section "What's left after launch" explains how to change it later.
 
 **Put the app on GitHub**
 
@@ -3841,7 +3841,7 @@ The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in meth
 
 If the import creates a second project instead, keep the imported one, then run `vercel link` again in the project folder and choose that project, so the local folder points at it.
 
-Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 in the section "Deploy the app" again against it.
+Checkpoint: open the latest Production build from the Deployments page, then check that its home page answers and that `/login` accepts Alvin's password. If the runtime logs show `relation "schedules" does not exist`, the database has no tables yet. [ASSUMPTION: the runtime logs page is named as in Vercel's dashboard at the time of writing.] Run step 4 of "Deploy the app" again against it.
 
 ### What's left after launch
 
@@ -3872,7 +3872,7 @@ These gaps are the next work:
 - **Message matching.** The fill and `setShift` compare problems by their message text, as Part 6 explains. A second problem whose message matches one already on the week isn't seen as new, so the fill and `setShift` can let it through.
 - **Hand-set covers.** Setting a covered slot by hand clears its "covering" label. Only the fill records covers.
 - **Time-off covers.** Part 6 explains how the fill marks a cover. The fill labels only sick-call covers, so a time-off cover needs a label added.
-- **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published, so the open slot shows to the public.
+- **Unchecked saves.** Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published.
 - **Rest across weeks.** Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.
 - **Review calls.** The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.
 - **Tests.** The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests `lib/auth.ts`, `lib/db/neon.ts`, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. The Friday and Saturday hours in `lib/store.ts` have only the reading check in Part 4.
@@ -3936,7 +3936,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Us
 - `Number.isInteger(n)` checks that a number has no fraction part.
 - `Object.entries(object)` returns each key and value of an object as a pair.
 - `process.env` holds the settings the host provides, such as `DATABASE_URL`. `NODE_ENV` is one of them, and says whether the app runs in production.
-- A promise is a value that arrives later. It resolves to the value the work produced. `await` can also be used at the top level of a file, outside any function, as the setup script does.
+- A promise is the object that Part 8 describes; it resolves to the value the work produced. `await` can also be used at the top level of a file, outside any function, as the setup script does.
 - `Promise.all([a, b])` starts several waiting tasks at once and continues when all of them are done.
 - `Promise<void>` is a promise that finishes without a value, for a function that saves data and returns nothing.
 - `randomUUID()`, from Node's `crypto` module (a set of built-in functions that comes with Node), makes a random id that is practically unique.
