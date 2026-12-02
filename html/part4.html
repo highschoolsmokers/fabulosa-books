@@ -27,22 +27,22 @@
       <div class="section">
         <h2>Hours and holidays</h2>
         <div class="section-content">
-          <p>The shift list and the holidays decide which slots exist in a week, and every schedule is built from those slots. You'll code the hours in <code>lib/store.ts</code>, in the Store hours section below.</p>
-          <p>The store's hours and shifts are the ones Part 1 set out. A holiday can close a date, or drop a shift on it. A holiday is data: a closed date or a dropped shift changes which slots exist for that week.</p>
+          <p>You'll turn the store's hours and holidays into the slots that every schedule is built from. The hours go in <code>lib/store.ts</code>, in the Store hours section below.</p>
+          <p>The store's hours and shifts are the ones Part 1 sets out. A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.</p>
         </div>
       </div>
       <div class="section">
         <h2>Dates as strings</h2>
         <div class="section-content">
-          <p>Dates are easy to get wrong in a scheduler, especially near midnight and across time zones. The app avoids that with one rule: a date is plain text like 2026-11-25, and date arithmetic happens in UTC.</p>
-          <p>Don't call <code>toISOString()</code> on a date made from local time. Call it only on a date made with <code>Date.UTC</code>, as the helper in Date helpers does. <code>toISOString()</code> returns the date in UTC. At 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. The code avoids this. The <code>toUTC</code> helper builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
+          <p>Learn the app's one date rule before you write the helpers: a date is plain text like 2026-11-25, as Part 2 explains, and date arithmetic happens in UTC. The rule keeps dates right near midnight and across time zones.</p>
+          <p>Don't call <code>toISOString()</code> on a date made from local time. <code>toISOString()</code> returns the date in UTC, and at 5 p.m. on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with <code>Date.UTC</code>. The <code>toUTC</code> helper in Date helpers builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
           <p>"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC.</p>
         </div>
       </div>
       <div class="section">
         <h2>Types</h2>
         <div class="section-content">
-          <p>The app needs names for its data before the rules can be written: a shift, a slot, an assignment, and so on. You'll define those names in one file, and TypeScript checks that every part uses them the same way.</p>
+          <p>You'll name the app's data in one file: a shift, a slot, an assignment, and the rest. The rules need these names, and TypeScript checks that every file uses them the same way.</p>
           <div class="step">Create <code>lib/types.ts</code></div>
 <pre><code class="language-ts" data-source="lib/types.ts">// The shared shapes. A date is a YYYY-MM-DD string; a week starts on a Sunday.
 export type Day = 0 | 1 | 2 | 3 | 4 | 5 | 6 // 0 = Sunday
@@ -122,7 +122,7 @@ export interface Request {
       <div class="section">
         <h2>Store hours</h2>
         <div class="section-content">
-          <p>You'll write the store hours in code. The hours set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. Then run the tests at the end of this part, which check the week's dates and slot counts, not the hours.</p>
+          <p>You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests at the end of this part check the week's dates and slot counts, not the hours.</p>
           <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'
 
@@ -236,7 +236,7 @@ export function weekDates(weekStart: string): string[] {
       <div class="section">
         <h2>Slots for a week</h2>
         <div class="section-content">
-          <p>A slot is one shift on one date, and a week has 21 of them. You'll write the function that lists a week's slots and removes any that a holiday closes. In Part 6, the fill puts one person in each slot.</p>
+          <p>You'll write the function that lists a week's 21 slots and removes any that a holiday closes. In Part 6, the fill puts one person in each slot.</p>
           <div class="step">Create <code>lib/calendar.ts</code></div>
 <pre><code class="language-ts" data-source="lib/calendar.ts">import { dayOfWeek, weekDates } from './dates'
 import { DAY_NAMES, SHIFT_TYPES } from './store'
@@ -266,7 +266,7 @@ export function slotLabel(slot: Slot): string {
       <div class="section">
         <h2>Test the dates and slots</h2>
         <div class="section-content">
-          <p>A test is a short program that runs the code with a known input and checks the output. You'll write the first tests, for the date helpers and the slot list. When they pass, the foundation works, and you can build on it.</p>
+          <p>You'll write the first tests, for the date helpers and the slot list. A test is a short program that runs the code with a known input and checks the output. When these tests pass, you can build on the dates and slots.</p>
           <div class="step">Create <code>tests/dates.test.ts</code></div>
 <pre><code class="language-ts" data-source="tests/dates.test.ts">import { describe, expect, it } from 'vitest'
 import { slotsForWeek, shiftsOn } from '@/lib/calendar'
