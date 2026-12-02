@@ -64,6 +64,17 @@
         </div>
       </div>
       <div class="section">
+        <h2>The tools</h2>
+        <div class="section-content">
+          <p>The tutorial is built on five tools. Each one is defined here, and later parts use the names without defining them again.</p>
+          <p><strong>JavaScript</strong> is the programming language of the web. On the front end, it runs in the browser and changes what the reader sees and clicks. On the back end, it runs on a server, where it reads and writes data and handles requests the browser cannot handle itself.</p>
+          <p><strong>Node.js</strong> is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.</p>
+          <p><strong>TypeScript</strong> is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. The tools check the types before the app runs, so a mistake such as passing text where a number belongs is caught early. The app's files end in <code>.ts</code> or <code>.tsx</code>.</p>
+          <p><strong>React</strong> is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.</p>
+          <p><strong>Next.js</strong> is a framework built on React. It handles the parts an app needs around the screens: an address for each page, server code that runs when a form submits, and the build that turns the code into a running app.</p>
+        </div>
+      </div>
+      <div class="section">
         <h2>Hours and shifts</h2>
         <div class="section-content">
           <p>Use this table as your reference for the store's hours in Part 4. Each day has three six-hour shifts. A slot is one shift on one date, so a week has 21 slots.</p>
@@ -110,7 +121,7 @@
       <div class="section">
         <h2>What you need</h2>
         <div class="section-content">
-          <p>Check this list before you start, so you don't stop partway through. This tutorial is for people with little to no app development experience and some familiarity with coding languages. To run the app on your own computer, you need only Node.js and a password line in a settings file.</p>
+          <p>Check this list before you start, so you don't stop partway through. This tutorial is for people with little to no app development experience, some familiarity with coding languages, and some familiarity with React. To run the app on your own computer, you need only Node.js and a password line in a settings file.</p>
           <ul>
             <li>Node.js 22.18 or later in the 22 line, or Node.js 24 or later.</li>
             <li>A code editor, such as VS Code.</li>
@@ -120,7 +131,7 @@
             <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
             <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
-            <li>Some familiarity with a coding language, such as JavaScript or TypeScript. Next.js may be new to you. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
+            <li>Some familiarity with JavaScript and React. Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
           </ul>
         </div>
       </div>
