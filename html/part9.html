@@ -38,10 +38,10 @@
                   <p>Next.js terms:</p>
           <ul>
             <li><strong>Page:</strong> a file named <code>page.tsx</code>. The examples below show its address.</li>
-            <li><strong>Server action:</strong> a file that starts with <code>'use server'</code> exports server actions, functions that run on the server. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
+            <li><strong>'use server':</strong> at the top of a file, it makes the file's exported functions server actions, which Part 1 defines. A function passed to a form's <code>action</code> attribute runs when the form submits.</li>
                         <li><strong>URL:</strong> the address of a page, such as <code>/manager/week/2026-11-22</code>.</li>
             <li><strong>URL query:</strong> the text after the <code>?</code> in an address. In a URL query, <code>+</code> stands for a space and <code>%2C</code> is an encoded comma, so <code>Choose+a+person%2C+a+day</code> reads as "Choose a person, a day".</li>
-            <li><strong>Redirect:</strong> an action that ends with <code>redirect</code> sends the browser to another page. A <code>?error=</code> URL query shows a message on the page it lands on.</li>
+            <li><strong>Redirect:</strong> the page change that a <code>redirect()</code> call starts, as Part 8 describes. A <code>?error=</code> URL query shows a message on the page it lands on.</li>
             <li><code>export const dynamic = 'force-dynamic'</code> renders a page on each request instead of reusing a saved copy.</li>
             <li>In Next.js 16, <code>params</code> and <code>searchParams</code> arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]</li>
           </ul>
@@ -114,7 +114,7 @@ export function Calendar({ weekStart, assignments, staff, holidays, renderCell }
     &lt;/div&gt;
   )
 }</code></pre>
-          <p>The grid takes an optional <code>renderCell</code> function.</p>
+          <p>The grid takes an optional <code>renderCell</code> function, which lets the editable week page and the read-only pages share one grid.</p>
           <p>The layout wraps every page with the same header. Next.js renders it around each page, so each page writes only its own content.</p>
           <p>The layout takes <code>children</code>, the page's content, as a prop. <code>metadata</code> and <code>viewport</code> are named exports (values a file makes available under their own names) that Next.js reads to set the page title and the screen settings.</p>
           <div class="step">Create <code>app/layout.tsx</code></div>
@@ -176,9 +176,9 @@ td select { max-width: 100%; }</code></pre>
       <div class="section">
         <h2>The actions</h2>
         <div class="section-content">
-          <p>You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks. Each of Alvin's actions calls <code>requireManager</code> first, changes the data, and then redirects to a page with a message.</p>
+          <p>You'll write the actions that the forms post to. They are the only way a form changes the data, so each one carries its checks.</p>
           <p>Through these actions, Alvin fills the week, sets a slot, publishes, approves requests, and edits the staff and holiday lists.</p>
-          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action has its own check, which Part 2 describes: it refuses a holiday that would close a slot someone still holds.</p>
+          <p>The shift and publish actions check the rules before they save. Publishing refuses a week while any slot is open or any rule is broken. The holiday action runs the check that Part 2 describes.</p>
           <p>The public actions are <code>login</code>, <code>logout</code>, and <code>submitRequest</code>. Login checks the password. A request is checked for a real person, valid dates, the one-week rule, and an identical pending request.</p>
           <div class="step">Create <code>app/actions.ts</code></div>
 <pre><code class="language-ts" data-source="app/actions.ts">'use server'
@@ -576,7 +576,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <h2>Alvin's pages</h2>
         <div class="section-content">
           <p>You'll write two of Alvin's pages, where the schedule gets made: Alvin's home page, which links to the rest, and the week page.</p>
-          <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page is the calendar that matters most: it fills the open slots, sets any slot, and publishes. The review link on that page leads to the review that Part 10 builds, so until then it shows a not-found page.</p>
+          <p>Alvin's home links to this week, next week, the requests waiting for review, the staff and standing rules, and the holidays. The week page matters most: it fills the open slots, sets any slot, and publishes. The review link on that page leads to the review that Part 10 builds, so until then it shows a not-found page.</p>
           <p>The home page shows any error from the URL.</p>
           <div class="step">Create <code>app/manager/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/page.tsx">import Link from 'next/link'
@@ -715,7 +715,7 @@ export default async function WeekPage({
       <div class="section">
         <h2>Requests, staff, and holidays</h2>
         <div class="section-content">
-          <p>You'll write the pages where Alvin decides requests, which arrive all week, and keeps limits and holidays current. Each change goes through an action from The actions section.</p>
+          <p>You'll write the pages where Alvin decides requests, which arrive all week, and keeps limits and holidays current. Each change goes through an action from the section titled "The actions".</p>
           <p>The requests page lets Alvin approve or reject each request. The staff and holidays pages edit the limits, the standing rules, and the holiday list. Approval keeps the week's status: a published week stays published, with the slots open until Alvin fills them. Staff see those slots as Open on the public page as soon as the approval save completes.</p>
           <p>This page lists the pending requests. Each one has Approve and Reject buttons, and each button posts to <code>decideRequest</code>.</p>
           <div class="step">Create <code>app/manager/requests/page.tsx</code></div>
@@ -927,7 +927,7 @@ export default async function HolidaysPage({
     &lt;/&gt;
   )
 }</code></pre>
-          <p>Checkpoint: run <code>npm run typecheck</code>. It finishes without errors. Nothing has run in a browser yet; that comes in Run the calendar.</p>
+          <p>Checkpoint: run <code>npm run typecheck</code>. It finishes without errors. Nothing has run in a browser yet; that comes in "Run the calendar".</p>
         </div>
       </div>
       <div class="section">

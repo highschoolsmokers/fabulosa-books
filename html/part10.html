@@ -30,7 +30,7 @@
           <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
           <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
           <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Fairness takes judgment, so a model reviews it, as Part 2 explains.</p>
-          <p>The code counts first. <code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
+          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fairness.ts">import { dayOfWeek } from './dates'
 import type { Assignment, Employee } from './types'
@@ -362,7 +362,7 @@ npm run build</code></pre>
         <h2>What's left before launch</h2>
         <div class="section-content">
           <p>Read what the app doesn't do yet before you rely on it for real schedules.</p>
-          <p>The app is a working core, not a finished product. These gaps are the next work:</p>
+          <p>These gaps are the next work:</p>
           <ul>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.</li>
             <li><strong>Public pages.</strong> Anyone who has the address of a published week can read it, and the pages have no sign-in.</li>
@@ -390,7 +390,7 @@ npm run build</code></pre>
             <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Setting a slot to Open on a published week keeps the week published, so the open slot shows to the public.</li>
             <li><strong>Rest across weeks.</strong> Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.</li>
             <li><strong>Review calls.</strong> The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.</li>
-            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so only a reader's check covers <code>lib/store.ts</code>.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory version, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so only a reader's check covers <code>lib/store.ts</code>.</li>
           </ul>
         </div>
       </div>
@@ -398,7 +398,7 @@ npm run build</code></pre>
         <h2>Deploy to Vercel</h2>
         <div class="section-content">
           <p>You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.</p>
-          <p>Before you start, you need a GitHub account and the optional Vercel and Neon steps from Part 3. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from <code>lib/seed.ts</code> at setup, and What's left explains how to change it later.</p>
+          <p>Before you start, you need a GitHub account and the optional Vercel and Neon steps from Part 3. In this project, each push to main builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from <code>lib/seed.ts</code> at setup, and What's left explains how to change it later.</p>
           <div class="step">Put the app on GitHub</div>
           <p>A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <ol>
@@ -435,7 +435,7 @@ git push -u origin main</code></pre>
         <div class="section-content">
           <p>This appendix defines each symbol that the code uses beyond plain JavaScript. The entries are in alphabetical order, so use it as a lookup when a code block shows a symbol you don't know.</p>
           <ul>
-            <li><code>!x</code> means not. It is true when <code>x</code> is empty, zero, false or missing, and it reverses the condition it is placed in front of.</li>
+            <li><code>!x</code> means not. It is true when <code>x</code> is empty text, zero, false, or missing, and it reverses the condition it is placed in front of.</li>
             <li><code>%</code> gives the remainder after division, so <code>7 % 2</code> is 1.</li>
             <li><code>'\n'</code> inside quotes is a line break.</li>
             <li><code>...</code> copies the items of a list or the fields of an object. <code>[...staff, newPerson]</code> is a new list with <code>newPerson</code> added at the end.</li>
@@ -513,10 +513,11 @@ git push -u origin main</code></pre>
             <li><code>type</code> gives a name to a type, as in <code>type Day = 0 | 1</code>. <code>import type</code> brings in a type only, and TypeScript removes it when the code runs.</li>
             <li>A type predicate, such as <code>(s): s is ShiftType =&gt;</code>, is a function that returns true when its input has that type, so TypeScript knows the type after the check.</li>
             <li><code>Type[]</code> is a list of values of that type. <code>Assignment[]</code> is a list of assignments, and <code>string[][]</code> is a list of lists of text.</li>
+            <li><code>x || y</code> gives <code>y</code> when <code>x</code> is zero or empty, so the second comparison breaks ties.</li>
             <li><code>x++</code> adds one to <code>x</code> after its value is used, and <code>x--</code> subtracts one. <code>turns[i++]</code> reads <code>turns[i]</code>, then adds one to <code>i</code>.</li>
             <li><code>z.array(item)</code> describes a list of items, and <code>z.string()</code> describes text.</li>
             <li><code>z.object({ ... })</code> describes the fields of an object, <code>z.enum([...])</code> accepts only the listed words, and <code>.describe('...')</code> attaches a note to a field.</li>
-            <li>In <code>x || y</code>, <code>y</code> is used when <code>x</code> is zero or empty, so the second comparison breaks ties.</li>
+            
           </ul>
         </div>
       </div>
@@ -541,7 +542,7 @@ git push -u origin main</code></pre>
               <tr><td><code>NOT NULL</code></td><td>Forbids an empty value.</td></tr>
               <tr><td><code>DEFAULT</code></td><td>Gives a value when none is written.</td></tr>
               <tr><td><code>TEXT[]</code></td><td>A list of text.</td></tr>
-              <tr><td><code>TIMESTAMPTZ</code></td><td>A date and time with its time zone.</td></tr>
+              <tr><td><code>TIMESTAMPTZ</code></td><td>A moment in time, stored as UTC.</td></tr>
               <tr><td><code>sql.query(text)</code></td><td>A method on the Neon client, not SQL. It runs one SQL statement written as text.</td></tr>
               <tr><td><code>ORDER BY</code></td><td>Sorts the rows.</td></tr>
               <tr><td><code>COUNT(*)</code></td><td>Counts the rows.</td></tr>
@@ -581,7 +582,7 @@ git push -u origin main</code></pre>
             <li><code>incremental</code> saves progress so later checks run faster.</li>
             <li><code>skipLibCheck</code> skips checking the type files of installed libraries.</li>
             <li><code>paths</code> maps <code>@/*</code> to the project folder, so <code>@/lib/store</code> reads <code>lib/store.ts</code>.</li>
-            <li><code>allowJs</code> lets TypeScript check JavaScript files too.</li>
+            <li><code>allowJs</code> lets the project include JavaScript files.</li>
             <li><code>esModuleInterop</code> lets default imports work with older libraries.</li>
             <li><code>include</code> lists the files TypeScript checks: every <code>.ts</code> and <code>.tsx</code> file, plus <code>next-env.d.ts</code> and the type files in <code>.next/types</code> and <code>.next/dev/types</code> that Next.js writes when it runs.</li>
             <li><code>exclude</code> lists <code>node_modules</code>, the folder of installed packages.</li>

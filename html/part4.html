@@ -27,7 +27,7 @@
       <div class="section">
         <h2>Hours and holidays</h2>
         <div class="section-content">
-          <p>You'll turn the store's hours and holidays into the slots that every schedule is built from. </p>
+          <p>You'll turn the store's hours and holidays into the slots that every schedule is built from.</p>
           <p>The store's hours and shifts are the ones Part 1 sets out. A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.</p>
         </div>
       </div>
@@ -35,8 +35,8 @@
         <h2>Dates as strings</h2>
         <div class="section-content">
           <p>Learn the app's one date rule before you write the helpers: a date is plain text like 2026-11-25, as Part 2 explains, and date arithmetic happens in UTC, the standard time zone with no daylight saving changes. The rule keeps dates right near midnight and across time zones.</p>
-          <p>Don't call <code>toISOString()</code> on a date made from local time. <code>toISOString()</code> returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with <code>Date.UTC</code>. The <code>toUTC</code> helper in Date helpers builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
-          <p>Date objects have UTC methods. <code>getUTCDate()</code> reads the day of the month in UTC, <code>setUTCDate(day)</code> sets it, and <code>getUTCDay()</code> returns the weekday as a number from 0 (Sunday) to 6. The helpers in Date helpers use them. JavaScript counts months from 0, so November is month 10. In the helper below, <code>m - 1</code> turns the month of <code>2026-11-25</code> into that count.</p>
+          <p>Don't call <code>toISOString()</code> on a date made from local time. <code>toISOString()</code> returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with <code>Date.UTC</code>. The <code>toUTC</code> helper in "Date helpers" builds each date with <code>Date.UTC</code>, which is midnight UTC on that calendar day, and <code>fromUTC</code> reads it back with <code>toISOString()</code>, which gives the same calendar date.</p>
+          <p>Date objects have UTC methods, which are functions attached to an object and called with a dot. <code>getUTCDate()</code> reads the day of the month in UTC, <code>setUTCDate(day)</code> sets it, and <code>getUTCDay()</code> returns the weekday as a number from 0 (Sunday) to 6. The helpers in Date helpers use them. JavaScript counts months from 0, so November is month 10. In the helper below, <code>m - 1</code> turns the month of <code>2026-11-25</code> into that count.</p>
           <p>"Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. <code>storeToday</code> formats the date with the <code>en-CA</code> locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.</p>
         </div>
       </div>
@@ -123,7 +123,7 @@ export interface Request {
       <div class="section">
         <h2>Store hours</h2>
         <div class="section-content">
-          <p>You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests in Test the dates and slots check the week's dates and slot counts, not the hours.</p>
+          <p>You'll write the store hours in code. They set each shift's times, which the calendar and the staff note show. The opening and mid starts are the same every day, and only the closing hour changes by day. The tests in "Test the dates and slots" check the week's dates and slot counts, not the hours.</p>
           <p>The file <code>lib/store.ts</code> holds the store's hours. Here "store" means the bookstore, not the storage layer that Part 8 builds.</p>
           <div class="step">Create <code>lib/store.ts</code></div>
 <pre><code class="language-ts" data-source="lib/store.ts">import type { Day, ShiftType } from './types'

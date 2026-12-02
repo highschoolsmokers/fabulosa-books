@@ -78,7 +78,7 @@ export const HOLIDAYS: Holiday[] = [
             <li><strong>One shift a day.</strong> No one has two shifts on one date.</li>
             <li><strong>Rest.</strong> A person who closes can't open the next morning, including a Sunday after the week before.</li>
           </ul>
-          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When a slot change is refused, the page shows its first problem. The fill compares the message text to see which problems a placement adds. The model never sees the rules.</p>
+          <p>Each message is a sentence that names the person, the id, or the slot and, where relevant, the date. When <code>setShift</code> refuses a slot change, the page shows its first problem. The fill compares the message text to see which problems a placement adds. The model never sees the rules.</p>
           <div class="step">Create <code>lib/rules.ts</code></div>
 <pre><code class="language-ts" data-source="lib/rules.ts">import { addDays, dayOfWeek } from './dates'
 import { slotLabel, sameSlot, slotsForWeek } from './calendar'
@@ -244,7 +244,7 @@ export function validateSchedule(
 
   return violations
 }</code></pre>
-          <p>The <code>complete</code> option controls the coverage rule. A finished week needs every slot filled, so <code>complete</code> is true by default. While a week is being built, <code>complete: false</code> lets empty slots stand and still checks everything else.</p>
+          <p>The <code>complete</code> option controls the coverage rule. A finished week needs every slot filled, so <code>complete</code> is true by default. While the fill builds a week, <code>complete: false</code> lets empty slots stand and still checks everything else.</p>
         </div>
       </div>
       <div class="section">
