@@ -32,7 +32,7 @@
           <p>The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that <a href="part1.html">Part 1</a> lists.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
-          <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, or <code>v24</code> or later.</p>
+          <p>Checkpoint: the output is <code>v22.18</code> or later in the v22 line, any <code>v24</code> release, or <code>v26</code> or later.</p>
           <p>If the output doesn't meet the requirement in <a href="part1.html">Part 1</a>, install Node.js from nodejs.org.</p>
         </div>
       </div>
@@ -60,7 +60,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
   "private": true,
   "type": "module",
   "engines": {
-    "node": "&gt;=22.18 &lt;23 || &gt;=24"
+    "node": "&gt;=22.18 &lt;23 || ^24 || &gt;=26"
   },
   "scripts": {
     "dev": "next dev",

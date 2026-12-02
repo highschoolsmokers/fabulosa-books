@@ -109,7 +109,7 @@ The store has six regular staff and two on-call staff. An on-call person is mark
 
 Check this list before you start, so you don't stop partway through. To run the app on your own computer, you need only Node.js and a password line in a settings file.
 
-- Node.js 22.18 or later in the 22 line, or Node.js 24 or later. Part 3 names the one version the tutorial was checked with.
+- Node.js 22.18 or later in the 22 line, Node.js 24, or Node.js 26 or later. Part 3 names the one version the tutorial was checked with.
 - A code editor, such as VS Code.
 - A Vercel account and team, optional, for the AI Gateway and for deploying the app in Part 10.
 - Git, optional, for pushing the app to GitHub in Part 10. Git records the history of a folder's files as commits, which are saved snapshots of the files at one point in time.
@@ -172,7 +172,7 @@ The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts th
 node --version
 ```
 
-Checkpoint: the output is `v22.18` or later in the v22 line, or `v24` or later.
+Checkpoint: the output is `v22.18` or later in the v22 line, any `v24` release, or `v26` or later.
 
 If the output doesn't meet the requirement in Part 1, install Node.js from nodejs.org.
 
@@ -217,7 +217,7 @@ Replace the generated `package.json` with this file. Your generated versions may
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22.18 <23 || >=24"
+    "node": ">=22.18 <23 || ^24 || >=26"
   },
   "scripts": {
     "dev": "next dev",
