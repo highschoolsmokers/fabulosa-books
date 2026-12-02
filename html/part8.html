@@ -27,7 +27,7 @@
       <div class="section">
         <h2>One interface, two versions</h2>
         <div class="section-content">
-          <p>You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. An interface is a list of function names and their types, with no code inside. Repository is the interface for storage. It is not the Git repository that Part 10 uses.</p>
+          <p>You'll define one storage interface with two versions: a memory version for development and a Neon version for the live app. The app needs to keep data between visits, and it also needs to run without a database while you learn. A TypeScript interface names the functions an object must have, with their types, and no code. Repository is the interface for storage. It is not the Git repository that Part 10 uses.</p>
           <p>The app reaches storage only through that interface. Each method returns a Promise, a value that arrives later, so the code uses <code>await</code>. The memory version keeps the data in Maps and arrays, seeded from Part 5, and resets when the server restarts. A Map is a built-in table that pairs keys with values. The Neon version stores the data in Postgres.</p>
           <p><code>getRepository</code> picks the version from <code>DATABASE_URL</code>, so the pages and actions never check which one they use. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until <code>DATABASE_URL</code> is set.</p>
           <div class="step">Create <code>lib/db/repository.ts</code></div>

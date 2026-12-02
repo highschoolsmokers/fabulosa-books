@@ -92,6 +92,15 @@
             <li><code>className</code> is the JSX name for the HTML <code>class</code> attribute.</li>
             <li><code>&lt;O&gt;</code> after a function's name, as in <code>onlyOne&lt;O&gt;</code>, is a type parameter: a placeholder that TypeScript fills with a real type when the function is used. <code>as const</code> tells TypeScript to keep a value exactly as written.</li>
             <li>A line that starts with <code>;[</code> begins with a semicolon that ends the line before it, which keeps the two lines from running together.</li>
+            <li>A ternary, <code>a ? b : c</code>, picks <code>b</code> when <code>a</code> is true and <code>c</code> otherwise.</li>
+            <li>A template literal is text in backticks. <code>${x}</code> inside it puts the value of <code>x</code> into the text.</li>
+            <li><code>as</code> tells TypeScript to treat a value as a type, as in <code>value as ShiftType</code>. It does not change the value.</li>
+            <li>A type predicate, such as <code>(s): s is ShiftType =&gt;</code>, is a function that returns true when its input has that type, so TypeScript knows the type after the check.</li>
+            <li>Array destructuring, <code>const [first, second] = list</code>, takes items from a list by position.</li>
+            <li>A generic type, such as <code>Promise&lt;{ weekStart: string }&gt;</code>, fills a placeholder with a type. This one is a promise that resolves to an object with a text field named <code>weekStart</code>. <code>Awaited&lt;...&gt;</code> gives the type a promise resolves to.</li>
+            <li>A <code>?</code> after a field name in a type, as in <code>name?: string</code>, means the field may be missing.</li>
+            <li><code>try</code> runs code that might throw an error, and the <code>catch</code> block runs if it does. <code>error instanceof Error</code> checks whether a caught value is an error.</li>
+            <li><code>??=</code> assigns a value only when the variable is currently missing.</li>
           </ul>
         </div>
       </div>
@@ -152,7 +161,7 @@
             <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
             <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
-            <li>Some familiarity with JavaScript and React. Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
+            <li>Some familiarity with JavaScript. Next.js may be new to you, and the tools section above defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
           </ul>
         </div>
       </div>
