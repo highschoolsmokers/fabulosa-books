@@ -28,9 +28,9 @@
         <h2>The fairness reviewer</h2>
         <div class="section-content">
           <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
-          <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
+          <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
           <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Fairness takes judgment, so a model reviews it, as Part 2 explains.</p>
-          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
+          <p><code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads only those counts, never the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
 <pre><code class="language-ts" data-source="lib/fairness.ts">import { dayOfWeek } from './dates'
 import type { Assignment, Employee } from './types'
@@ -271,7 +271,7 @@ describe('draftAnnouncement', () =&gt; {
         <h2>Reviewing the week</h2>
         <div class="section-content">
           <p>You'll write the review page, where Alvin sees the fairness review and the draft note for one week.</p>
-          <p>The review page runs both model jobs each time it opens, so each view takes a few seconds and calls the model twice. The page sends nothing and saves nothing; Alvin copies the draft into the staff chat. If a model call fails, the page shows a message. That catch covers only the two model calls, so a database error shows the error page instead.</p>
+          <p>The review page runs both model jobs each time it opens, so each view calls the model twice. Alvin copies the draft into the staff chat. If a model call fails, the page shows a message. That catch covers only the two model calls, so a database error shows the error page instead.</p>
           <div class="step">Create <code>app/manager/week/[weekStart]/review/page.tsx</code></div>
 <pre><code class="language-tsx" data-source="app/manager/week/[weekStart]/review/page.tsx">import { notFound } from 'next/navigation'
 import { draftAnnouncement } from '@/lib/agents/announcement'
@@ -368,8 +368,8 @@ npm run build</code></pre>
             <li><strong>Public pages.</strong> Anyone who has the address of a published week can read it, and the pages have no sign-in.</li>
             <li><strong>Open slots are public.</strong> The app has no way to show open slots only to staff.</li>
             <li><strong>One shared password.</strong> Anyone who knows Alvin's password is Alvin. The app has no separate accounts.</li>
-            <li><strong>No rate limit on requests.</strong> The request form has no rate limit, though it refuses an identical pending request.</li>
-            <li><strong>Sign-in lockout.</strong> As Part 8 describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses that you can trust.</li>
+            <li><strong>No rate limit on requests.</strong> A rate limit caps how often one visitor can send requests. The request form has none, though it refuses an identical pending request.</li>
+            <li><strong>Sign-in lockout.</strong> As Part 8 describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses (the internet address each request comes from) that you can trust.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Manual schema changes.</strong> The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>
             <li><strong>Concurrent saves.</strong> Two people editing one week can overwrite each other. The last save wins.</li>
@@ -467,7 +467,7 @@ git push -u origin main</code></pre>
             <li><code>as</code> tells TypeScript to treat a value as a type, as in <code>value as ShiftType</code>. It does not change the value.</li>
             <li><code>async</code> marks a function that waits for something slow, such as a database read, and <code>await</code> pauses inside it until the result arrives. A page is an <code>async</code> function because it waits for its data before it draws the screen.</li>
             <li><code>className</code> is the JSX name for the HTML <code>class</code> attribute.</li>
-            <li><code>cond &amp;&amp; &lt;p&gt;text&lt;/p&gt;</code> shows the markup only when <code>cond</code> is true.</li>
+            <li><code>a &amp;&amp; b</code> gives <code>b</code> when <code>a</code> is true, and <code>a</code> otherwise. In JSX, <code>cond &amp;&amp; &lt;p&gt;text&lt;/p&gt;</code> shows the markup only when <code>cond</code> is true.</li>
             <li>Curly braces in JSX put a value into the markup. <code>{person.name}</code> shows the name stored in <code>person</code>.</li>
             <li><code>Date.now()</code> returns the current time as a count of milliseconds since 1970, the Unix epoch.</li>
             <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
@@ -513,7 +513,7 @@ git push -u origin main</code></pre>
             <li><code>type</code> gives a name to a type, as in <code>type Day = 0 | 1</code>. <code>import type</code> brings in a type only, and TypeScript removes it when the code runs.</li>
             <li>A type predicate, such as <code>(s): s is ShiftType =&gt;</code>, is a function that returns true when its input has that type, so TypeScript knows the type after the check.</li>
             <li><code>Type[]</code> is a list of values of that type. <code>Assignment[]</code> is a list of assignments, and <code>string[][]</code> is a list of lists of text.</li>
-            <li><code>x || y</code> gives <code>y</code> when <code>x</code> is zero or empty, so the second comparison breaks ties.</li>
+            <li><code>x || y</code> gives <code>x</code> when it is true, and <code>y</code> otherwise. In a sort, the second comparison breaks ties when the first returns zero.</li>
             <li><code>x++</code> adds one to <code>x</code> after its value is used, and <code>x--</code> subtracts one. <code>turns[i++]</code> reads <code>turns[i]</code>, then adds one to <code>i</code>.</li>
             <li><code>z.array(item)</code> describes a list of items, and <code>z.string()</code> describes text.</li>
             <li><code>z.object({ ... })</code> describes the fields of an object, <code>z.enum([...])</code> accepts only the listed words, and <code>.describe('...')</code> attaches a note to a field.</li>
@@ -531,34 +531,34 @@ git push -u origin main</code></pre>
               <tr><th>Keyword</th><th>What it does</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>EXCLUDED</code></td><td>In an <code>ON CONFLICT</code> clause, the row that the insert tried to write.</td></tr>
+              <tr><td><code>AND</code></td><td>Joins two conditions that must both hold.</td></tr>
+              <tr><td><code>array_to_string</code></td><td>Joins a list of text into one text value with a separator.</td></tr>
+              <tr><td><code>AS</code></td><td>Gives a name to a column or result.</td></tr>
               <tr><td><code>BETWEEN a AND b</code></td><td>Tests that a value falls in a range, including both ends.</td></tr>
+              <tr><td><code>CHECK</code></td><td>Limits the values a column can hold.</td></tr>
+              <tr><td><code>COUNT(*)</code></td><td>Counts the rows.</td></tr>
+              <tr><td><code>CREATE TABLE IF NOT EXISTS</code></td><td>Creates a table unless it is already there.</td></tr>
+              <tr><td><code>DEFAULT</code></td><td>Gives a value when none is written.</td></tr>
               <tr><td><code>DEFAULT VALUES</code></td><td>Inserts a row that takes each column's default.</td></tr>
-              <tr><td><code>to_timestamp</code></td><td>Turns a count of seconds since 1970 into a timestamp.</td></tr>
+              <tr><td><code>DELETE FROM</code></td><td>Removes rows.</td></tr>
+              <tr><td><code>EXCLUDED</code></td><td>In an <code>ON CONFLICT</code> clause, the row that the insert tried to write.</td></tr>
+              <tr><td><code>EXTRACT(DOW FROM ...)</code></td><td>Returns the day of the week as a number from 0 (Sunday) to 6.</td></tr>
               <tr><td><code>extract(epoch FROM ...)</code></td><td>Turns a timestamp back into seconds.</td></tr>
+              <tr><td><code>IN (...)</code></td><td>Tests whether a value is one of the listed values.</td></tr>
+              <tr><td><code>INSERT INTO ... VALUES</code></td><td>Adds rows.</td></tr>
+              <tr><td><code>NOT NULL</code></td><td>Forbids an empty value.</td></tr>
+              <tr><td><code>now()</code></td><td>Returns the current time.</td></tr>
+              <tr><td><code>ON CONFLICT ... DO UPDATE SET</code></td><td>In an insert, changes the columns of the row that already exists.</td></tr>
+              <tr><td><code>ORDER BY</code></td><td>Sorts the rows.</td></tr>
               <tr><td><code>PRIMARY KEY</code></td><td>Marks the column or columns that identify each row.</td></tr>
               <tr><td><code>REFERENCES ... ON DELETE CASCADE</code></td><td>Points a column at a row in another table, and deleting that row also deletes the rows that point at it.</td></tr>
-              <tr><td><code>CHECK</code></td><td>Limits the values a column can hold.</td></tr>
-              <tr><td><code>NOT NULL</code></td><td>Forbids an empty value.</td></tr>
-              <tr><td><code>DEFAULT</code></td><td>Gives a value when none is written.</td></tr>
+              <tr><td><code>SELECT</code></td><td>Reads columns from the rows of a table.</td></tr>
+              <tr><td><code>sql.query(text)</code></td><td>A method on the Neon client, not SQL. It runs one SQL statement written as text.</td></tr>
+              <tr><td><code>TEXT</code>, <code>INTEGER</code>, <code>SMALLINT</code>, <code>BOOLEAN</code>, <code>DATE</code>, <code>TIMESTAMP</code></td><td>Column types: text, whole numbers, true or false, a day, and a date and time without a time zone.</td></tr>
               <tr><td><code>TEXT[]</code></td><td>A list of text.</td></tr>
               <tr><td><code>TIMESTAMPTZ</code></td><td>A moment in time, stored as UTC.</td></tr>
-              <tr><td><code>sql.query(text)</code></td><td>A method on the Neon client, not SQL. It runs one SQL statement written as text.</td></tr>
-              <tr><td><code>ORDER BY</code></td><td>Sorts the rows.</td></tr>
-              <tr><td><code>COUNT(*)</code></td><td>Counts the rows.</td></tr>
-              <tr><td><code>IN (...)</code></td><td>Tests whether a value is one of the listed values.</td></tr>
-              <tr><td><code>now()</code></td><td>Returns the current time.</td></tr>
-              <tr><td><code>EXTRACT(DOW FROM ...)</code></td><td>Returns the day of the week as a number from 0 (Sunday) to 6.</td></tr>
-              <tr><td><code>array_to_string</code></td><td>Joins a list of text into one text value with a separator.</td></tr>
-              <tr><td><code>SELECT</code></td><td>Reads columns from the rows of a table.</td></tr>
-              <tr><td><code>INSERT INTO ... VALUES</code></td><td>Adds rows.</td></tr>
-              <tr><td><code>ON CONFLICT ... DO UPDATE SET</code></td><td>In an insert, changes the columns of the row that already exists.</td></tr>
-              <tr><td><code>DELETE FROM</code></td><td>Removes rows.</td></tr>
+              <tr><td><code>to_timestamp</code></td><td>Turns a count of seconds since 1970 into a timestamp.</td></tr>
               <tr><td><code>WHERE</code></td><td>Keeps only the rows that meet a condition.</td></tr>
-              <tr><td><code>AS</code></td><td>Gives a name to a column or result.</td></tr>
-              <tr><td><code>AND</code></td><td>Joins two conditions that must both hold.</td></tr>
-              <tr><td><code>CREATE TABLE IF NOT EXISTS</code></td><td>Creates a table unless it is already there.</td></tr>
-              <tr><td><code>TEXT</code>, <code>INTEGER</code>, <code>SMALLINT</code>, <code>BOOLEAN</code>, <code>DATE</code>, <code>TIMESTAMP</code></td><td>Column types: text, whole numbers, true or false, a day, and a date and time without a time zone.</td></tr>
             </tbody>
           </table>
           </div>

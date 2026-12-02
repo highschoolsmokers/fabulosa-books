@@ -42,7 +42,7 @@ Writing the names in was the easy part. A paper calendar can't track limits, hol
 
 The tutorial uses one language, JavaScript, and four tools that work with it: Node.js, TypeScript, React, and Next.js. Each term is defined here, and later parts use the names without defining them again.
 
-**JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A request is a message from a browser that asks for a page or sends a form.
+**JavaScript** is the programming language of the web. On the front end, it runs in the browser and changes what a visitor sees and clicks. On the back end, it runs on a server, a computer that answers requests from browsers, where it reads and writes data. A web request is a message from a browser that asks for a page or sends a form.
 
 **Node.js** is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.
 
@@ -50,11 +50,11 @@ The tutorial uses one language, JavaScript, and four tools that work with it: No
 
 **React** is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.
 
-**Next.js** is a framework built on React. A framework is a set of ready-made parts and rules that an app is built from. Next.js handles the parts an app needs around the screens: an address for each page, the server actions behind the forms, and the build that turns the code into a running app.
+**Next.js** is a framework built on React. A framework is a set of ready-made parts and rules that an app is built from. Next.js handles the parts an app needs around the screens: an address for each page, server actions (functions that run on the server when a form submits), and the build that turns the code into a running app.
 
 ### What you'll build
 
-Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model jobs in Part 10.
+Here is the finished app, so you know the goal before you write any code. You'll build a calendar for Fabulosa. Alvin sees each week as a grid: one column per date, one row per shift, and the staff member in each slot, which is one shift on one date. Alvin chooses Fill, and the calendar fills the open slots from the rules: each person's weekly limit and standing days off, the store's holidays, approved time off, and sick calls. Parts 4 to 10 build it piece by piece, including the two model jobs in Part 10.
 
 Staff send two kinds of request: time off, and a sick report. A sick report is the request; a sick call is the absence that Alvin records when approving the report. Alvin approves each request. An approved sick report opens that person's slots, and Alvin fills each open slot with a cover. A cover is the person who takes a shift while someone is out.
 
@@ -64,15 +64,15 @@ A model helps in two places. It reviews a week for fairness, and it drafts the n
 
 The stack:
 
-- **Next.js 16**, the framework described in The tools above, for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.
+- **Next.js 16**, the framework described in The tools above, for Alvin's pages and the staff pages, and for the server actions behind their forms.
 - **AI SDK 7**, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.
 - **Vercel AI Gateway**, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]
-- **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app needs one.
+- **Neon**, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. In development, the app can run without a database and keeps its data in memory; the live app, called production, needs one.
 - **Vitest** for the tests of the rules, the fill, and the requests.
 
 Each code block that names a source file matches the finished app. Shell commands and sample output are written by hand, so your terminal may show slightly different text.
 
-The code uses some syntax beyond plain JavaScript. The syntax appendix at the end of Part 10 defines each symbol, in alphabetical order.
+The code uses some syntax beyond plain JavaScript. The syntax appendix at the end of Part 10 defines each symbol.
 
 ### Hours and shifts
 
@@ -132,7 +132,7 @@ The app puts the first kind in code. Code gives the same answer every time, so a
 
 Each piece of the app has one job.
 
-- **The rules** (`validateSchedule`) check every hard rule and return a list of problems. Publishing refuses a week that breaks one, and `setShift` refuses an edit to a single slot when it adds a problem with a new message (Part 6 explains what counts as new).
+- **The rules** (`validateSchedule`) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems. Publishing refuses a week that breaks one, and `setShift` refuses an edit to a single slot when it adds a problem with a new message (Part 6 explains what counts as new).
 - **The fill** (`fill`) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.
 - **The fairness reviewer** is a model. It reads the shift counts and says what they mean.
 - **The announcement writer** is a model. It drafts the staff note from the calendar's facts. Nothing is sent.
@@ -162,7 +162,7 @@ The app doesn't need a conversation to build a week, so it has none. The model a
 
 Before you install anything, check that your computer is ready.
 
-Check your version with `node --version`. If it doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.
+If it doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.
 
 The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that Part 1 lists.
 
@@ -199,7 +199,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
 
 The `-D` flag saves the packages after it as development packages: tools for building and testing the app, which the running app doesn't need.
 
-`ai` calls the model for you and returns its answer, which is what each model call in the app needs. [ASSUMPTION: from the AI SDK documentation at the time of writing; check it before you rely on it.] `@ai-sdk/provider` is for the tests only: they build a fake model from its types. `zod` checks that data has the shape the code expects, such as a model's answer. `@neondatabase/serverless` connects the app to Neon, `react-dom` draws React components on the page, and each `@types/*` package gives TypeScript the types for a library written in JavaScript, such as `@types/react` for React.
+`ai` calls the model for you and returns its answer, which is what each model call in the app needs. `@ai-sdk/provider` is for the tests only: they build a fake model from its types. `zod` checks that data has the shape the code expects, such as a model's answer. `@neondatabase/serverless` connects the app to Neon, `react-dom` draws React components on the page, and each `@types/*` package gives TypeScript the types for a library written in JavaScript, such as `@types/react` for React.
 
 Checkpoint: both installs finish without errors, and the folder has a `node_modules` directory.
 
@@ -244,7 +244,7 @@ Replace the generated `package.json` with this file. Your generated versions may
 }
 ```
 
-`"type": "module"` makes the TypeScript files in `scripts/` ES modules, which use `import` and `export`. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]
+`"type": "module"` makes Node treat the TypeScript files in `scripts/` as ES modules, which use `import` and `export`. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the [v22.18.0 release notes](https://nodejs.org/en/blog/release/v22.18.0). Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]
 
 Each entry in the `scripts` block names a command. `npm run dev` runs the `dev` entry, which starts the app, and `npm test` runs the `test` entry, which runs the tests. npm accepts `test` without `run`. `npm run build` builds the app for production, `npm run start` runs that build, and `npm run typecheck` checks the types without running the app. The `engines` key in package.json tells npm which Node.js versions the app supports: `>=` sets a minimum, `<` sets a maximum, and `||` joins two ranges. The `db:setup` script runs a file that Part 8 creates.
 
@@ -376,9 +376,9 @@ Checkpoint: `.env.local` has a `MANAGER_PASSWORD` line. The Vercel, AI Gateway, 
 
 ### Optional: Vercel and the AI Gateway
 
-You'll connect the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart. Skip these steps to run the calendar with the memory version and no model calls. [ASSUMPTION: the Vercel and Neon dashboard and console names and labels in these steps are from their documentation at the time of writing; check them on screen.]
+You'll connect the app to Vercel's AI Gateway for the model calls. Skip these steps to run the calendar without model calls. [ASSUMPTION: the Vercel and Neon dashboard and console names and labels in these steps are from their documentation at the time of writing; check them on screen.]
 
-The gateway needs a token from Vercel, a long secret string that identifies you to the service, and the app doesn't need a provider key in your code. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]
+The gateway needs a token from Vercel, a long secret string that identifies you to the service. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]
 
 **Install the Vercel CLI, a program you run in a terminal**
 
@@ -415,17 +415,6 @@ Some teams report the error after adding a card. [ASSUMPTION: reported by some t
 
 With a card on file, the gateway's free credit is available. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.] [Vercel's pricing page](https://vercel.com/docs/ai-gateway/pricing) describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]
 
-### Optional: Neon and the environment file
-
-**Create a Neon database**
-
-1. In the Neon console, create a project.
-2. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
-3. Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]
-4. Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.
-
-Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added `DATABASE_` variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]
-
 **Back up the environment file**
 
 The pull replaces `.env.local`, and in testing it also removed the `MANAGER_PASSWORD` and `DATABASE_URL` lines. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:
@@ -446,8 +435,6 @@ The pull writes `VERCEL_OIDC_TOKEN` to `.env.local`. Vercel has three environmen
 
 The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up `.env.local` again, run `vercel env pull`, and then add back the lines in the steps titled Add the password back and Add the database URL. [Vercel's OIDC documentation](https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc) describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]
 
-If you need an earlier value, copy it from `~/env-local-backup.txt`. Without `DATABASE_URL`, the app uses the memory version, so your saved schedules seem to disappear.
-
 **Add the password back**
 
 If `.env.local` has no `MANAGER_PASSWORD` line, add this line, with the password you chose:
@@ -456,9 +443,22 @@ If `.env.local` has no `MANAGER_PASSWORD` line, add this line, with the password
 MANAGER_PASSWORD=choose-a-long-password
 ```
 
+### Optional: Neon and the database URL
+
+You'll create a Neon database and add its connection string to `.env.local`, so saved schedules survive a restart. Skip this section to keep the memory version, which resets when the server restarts.
+
+**Create a Neon database**
+
+1. In the Neon console, create a project.
+2. Pick the AWS US West (Oregon) region, which Neon lists as `aws-us-west-2`, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] [Neon's region list](https://neon.com/docs/introduction/regions) gives the details.
+3. Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]
+4. Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.
+
+Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added `DATABASE_` variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]
+
 **Add the database URL**
 
-If `.env.local` has no `DATABASE_URL` line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
+If `.env.local` has no `DATABASE_URL` line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Without this line, the app uses the memory version, so saved schedules seem to disappear. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:
 
 ```plaintext
 DATABASE_URL=paste-the-pooled-connection-string
@@ -474,7 +474,7 @@ Checkpoint: `.env.local` has `VERCEL_OIDC_TOKEN`, `MANAGER_PASSWORD`, and `DATAB
 
 You'll turn the store's hours and holidays into the slots that every schedule is built from.
 
-The store's hours and shifts are the ones Part 1 sets out. A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.
+A holiday is data: it closes a date or drops a shift on it, which changes the slots that exist for that week.
 
 ### Dates as strings
 
@@ -482,7 +482,7 @@ Learn the app's one date rule before you write the helpers: a date is plain text
 
 Don't call `toISOString()` on a date made from local time. `toISOString()` returns the date in UTC, and at 5pm on a Saturday in San Francisco, it is already Sunday in UTC, so "this week" moves to next week on Saturday evenings. Call it only on a date made with `Date.UTC`. The `toUTC` helper in "Date helpers" builds each date with `Date.UTC`, which is midnight UTC on that calendar day, and `fromUTC` reads it back with `toISOString()`, which gives the same calendar date.
 
-Date objects have UTC methods, which are functions attached to an object and called with a dot. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers in Date helpers use them. JavaScript counts months from 0, so November is month 10. In the helper below, `m - 1` turns the month of `2026-11-25` into that count.
+Date objects have UTC methods, which are functions attached to an object and called with a dot. `getUTCDate()` reads the day of the month in UTC, `setUTCDate(day)` sets it, and `getUTCDay()` returns the weekday as a number from 0 (Sunday) to 6. The helpers in "Date helpers" use them. JavaScript counts months from 0, so November is month 10. In the helper below, `m - 1` turns the month of `2026-11-25` into that count.
 
 "Today" is read in the store's time zone, so the app's current week follows San Francisco, not UTC. `storeToday` formats the date with the `en-CA` locale, a set of regional conventions that writes the year first with dashes between the parts. So the result is already YYYY-MM-DD.
 
@@ -791,7 +791,7 @@ Checkpoint: the summary ends with `Test Files 1 passed (1)` and `Tests 4 passed 
 
 ### Staff, limits, and standing rules
 
-You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in 'Every hard rule, in code' check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.
+You'll write the seed data: the starting staff, standing rules, and holidays the app loads. The rules in "Every hard rule, in code" check each week against this data. The staff page heading, one code comment, and some test names call a standing rule a constraint.
 
 The staff are the crew from Part 1, by first name, with example limits. Each person has a weekly limit, a key-holder flag, and standing rules that repeat every week, such as "Marcus can't work Sundays." The real limits belong to Alvin, who edits them on the staff page in Part 9.
 
@@ -834,7 +834,7 @@ The holidays at the end are examples. Thanksgiving closes the store. Christmas E
 
 ### Every hard rule, in code
 
-You'll write each hard rule as code that returns the problems it finds. A hard rule is one a schedule must never break, such as one person in each slot, or no one working two shifts on one date. The fill and Alvin's edits to single slots both rely on these checks.
+You'll write each hard rule as code that returns the problems it finds. The fill and Alvin's edits to single slots both rely on these checks.
 
 `validateSchedule` checks one schedule against the context of a week: the staff, the standing rules, approved time off, sick calls, and holidays. It returns every problem, so you can fix them in one pass.
 
@@ -1020,11 +1020,11 @@ export function validateSchedule(
 }
 ```
 
-The `complete` option controls the coverage rule. A finished week needs every slot filled, so `complete` is true by default. While the fill builds a week, `complete: false` lets empty slots stand and still checks everything else.
+The `complete` option controls the coverage rule. A finished week needs every slot filled, so `complete` is true by default.
 
 ### Test the rules
 
-You'll test the rules against a fixture, a complete, legal week made for testing. Most tests break one rule on purpose and check that the right problem is reported. Three check that a legal or partly filled week passes. These tests catch a rule that doesn't fail when it should.
+You'll test the rules against a fixture, a complete, legal week made for testing. Most tests break one rule on purpose and check that the rules report the right problem. Three check that a legal or partly filled week passes. These tests catch a rule that doesn't fail when it should.
 
 **Create `tests/fixtures.ts`**
 
@@ -1318,7 +1318,7 @@ function fillSlots(base: Assignment[], weekStart: string, ctx: RuleContext, slot
 }
 ```
 
-When the fill places someone in a slot that a sick call opened, `markCover` marks the new assignment as a cover for the person who was out. The calendar uses the mark to say who each cover is for. Part 7 explains where sick calls come from.
+When the fill places someone in a slot that a sick call opened, `markCover` marks the new assignment as a cover for the person who was out. Part 7 explains where sick calls come from.
 
 ### Test the fill
 
@@ -1495,7 +1495,7 @@ export function approveSick(req: Request, assignments: Assignment[]): SickResult
 
 You'll test approval, which can change a week that staff can already see.
 
-The tests check that approved time off removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that exactly one assignment was removed.
+The tests check that approved time off (the code calls it PTO, and the test names say leave) removes the right assignments, that a sick call is recorded with its shift, and that someone else can cover the open slot. The cover records the person it covers. The helper `onlyOne` from the fixtures asserts that the change removes exactly one assignment.
 
 **Create `tests/requests.test.ts`**
 
@@ -1563,7 +1563,7 @@ You'll define one storage interface with two versions: a memory version for deve
 
 The app reaches storage only through that interface. Each method returns a Promise, as the syntax appendix defines it, so the code uses `await`. The memory version keeps the data in Maps and lists, seeded from Part 5, and resets when the server restarts. The syntax appendix defines Map. The Neon version stores the data in Postgres.
 
-The pages and actions call `getRepository` and never check which version they get. Tests use the memory version, so they never touch a database. In production, every page that reads data fails until `DATABASE_URL` is set.
+The pages and actions call `getRepository` and never check which version they get. Tests use the memory version, so they never touch a database.
 
 **Create `lib/db/repository.ts`**
 
@@ -2141,7 +2141,7 @@ The cookie options in the code are: `httpOnly` keeps page scripts from reading t
 
 The code also uses a few functions by name. `cookies()` and `redirect()` come from Next.js: `cookies()` reads and sets the browser's cookies for the current request, and `redirect()` sends the browser to another address and stops the code that called it. `createHash`, `randomBytes` and `timingSafeEqual` come from Node's `crypto` module. `createHash` computes a hash with the SHA-256 function (named `'sha256'` in the code), and `.digest()` returns it as a `Buffer`, Node's type for raw bytes. The code turns that into hex text (base-16 digits) with `.toString('hex')`. `randomBytes` makes random bytes, and `timingSafeEqual` compares two sets of bytes in the same time whether or not they match, so a guesser learns nothing from how long the check takes.
 
-A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock Alvin out for fifteen minutes. If `MANAGER_PASSWORD` is not set, nobody can sign in.
+A session lasts twelve hours. Every page and action Alvin uses checks the session before it runs. Signing out deletes the session on the server and clears the cookie. After ten failed sign-ins in fifteen minutes, sign-in refuses everyone for that window: a guesser can't keep trying, but a guesser can also lock Alvin out for fifteen minutes.
 
 **Create `lib/auth.ts`**
 
@@ -2375,8 +2375,8 @@ Next.js terms:
 - **URL:** the address of a page, such as `/manager/week/2026-11-22`.
 - **URL query:** the text after the `?` in an address. In a URL query, `+` stands for a space and `%2C` is an encoded comma, so `Choose+a+person%2C+a+day` reads as "Choose a person, a day".
 - **Redirect:** the page change that a `redirect()` call starts, as Part 8 describes. A `?error=` URL query shows a message on the page it lands on.
-- `export const dynamic = 'force-dynamic'` renders a page on each request instead of reusing a saved copy.
-- In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them. [ASSUMPTION: from the Next.js documentation at the time of writing.]
+- `export const dynamic = 'force-dynamic'` renders (builds the HTML for) a page on each web request instead of reusing a saved copy.
+- In Next.js 16, `params` and `searchParams` arrive as promises, so each page awaits them.
 
 `Link` is a component that moves the reader to another page without reloading the whole page. `notFound()` stops rendering the page and shows the not-found page instead.
 
@@ -2496,7 +2496,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
-This file holds the app's styles. Every page uses the same stylesheet.
+This file holds the app's styles, written in CSS, the language that sets each element's colors, fonts, and spacing. Every page uses the same stylesheet.
 
 **Create `app/globals.css`**
 
@@ -2590,9 +2590,9 @@ export async function submitRequest(formData: FormData) {
 }
 ```
 
-A redirect carries the result back to the page: a `?notice=` or `?error=` URL query, which the page reads and shows. For example, `decideRequest` loads the request and stops if it is no longer pending. A rejection only changes the request. An approval makes the saves that Part 7 describes, then redirects with a notice.
+A redirect carries the result back to the page: a `?notice=` or `?error=` URL query, which the page reads and shows. `decideRequest` loads the request and stops if it is no longer pending. A rejection only changes the request. An approval makes the saves that Part 7 describes, then redirects with a notice.
 
-`setShift` refuses only the changes that add a problem, the rule Part 6 explains. A problem that was already there does not block an unrelated edit.
+`setShift` refuses only the changes that add a problem, the rule Part 6 explains.
 
 **Create `app/manager/actions.ts`**
 
@@ -3015,7 +3015,7 @@ export default async function ManagerHome({ searchParams }: { searchParams: Prom
 }
 ```
 
-The week page loads one week, draws the grid, and gives each cell a select. The select lists the people that `candidatesFor` allows for that slot, in the order it returns them. Each Set and Fill posts to an action, and the page shows the result.
+The week page loads one week, draws the grid, and gives each cell a select, a dropdown menu. The select lists the people that `candidatesFor` allows for that slot, in the order it returns them. Each Set and Fill posts to an action, and the page shows the result.
 
 **Create `app/manager/week/[weekStart]/page.tsx`**
 
@@ -3351,7 +3351,7 @@ Checkpoint: run `npm run typecheck`. It finishes without errors. Nothing has run
 
 ### Run the calendar
 
-Run the app in a browser and walk through one full week. If your `.env.local` sets `DATABASE_URL`, run the table setup from Part 8 first. `localhost:3000` in the steps below is the address of the app on your own computer: `localhost` means this machine, and 3000 is the port Next.js listens on by default. [ASSUMPTION: from the Next.js documentation at the time of writing.]
+Run the app in a browser and walk through one full week. If your `.env.local` sets `DATABASE_URL`, run the table setup from Part 8 first. `localhost:3000` in the steps below is the address of the app on your own computer: `localhost` means this machine, and 3000 is the port, a numbered channel on the computer, that Next.js listens on by default. [ASSUMPTION: from the Next.js documentation at the time of writing.]
 
 **Start the app**
 
@@ -3394,11 +3394,11 @@ Checkpoint: the week page shows no open slots and the week is published.
 
 You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.
 
-The reviewer uses `ToolLoopAgent` from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
+The reviewer uses `ToolLoopAgent` from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, which are functions the model may call, so the loop ends after one call. `Output.object` asks the model for JSON in the shape that zod describes, so the code can read the answer. Here, schema means that zod shape, not the database tables Part 8 describes. [ASSUMPTION: from the AI SDK documentation at the time of writing.]
 
 A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Fairness takes judgment, so a model reviews it, as Part 2 explains.
 
-`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.
+`fairnessStats` counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads only those counts, never the schedule itself.
 
 **Create `lib/fairness.ts`**
 
@@ -3681,7 +3681,7 @@ Checkpoint: the summary ends with `Test Files 7 passed (7)` and `Tests 43 passed
 
 You'll write the review page, where Alvin sees the fairness review and the draft note for one week.
 
-The review page runs both model jobs each time it opens, so each view takes a few seconds and calls the model twice. The page sends nothing and saves nothing; Alvin copies the draft into the staff chat. If a model call fails, the page shows a message. That catch covers only the two model calls, so a database error shows the error page instead.
+The review page runs both model jobs each time it opens, so each view calls the model twice. Alvin copies the draft into the staff chat. If a model call fails, the page shows a message. That catch covers only the two model calls, so a database error shows the error page instead.
 
 **Create `app/manager/week/[weekStart]/review/page.tsx`**
 
@@ -3794,8 +3794,8 @@ These gaps are the next work:
 - **Public pages.** Anyone who has the address of a published week can read it, and the pages have no sign-in.
 - **Open slots are public.** The app has no way to show open slots only to staff.
 - **One shared password.** Anyone who knows Alvin's password is Alvin. The app has no separate accounts.
-- **No rate limit on requests.** The request form has no rate limit, though it refuses an identical pending request.
-- **Sign-in lockout.** As Part 8 describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses that you can trust.
+- **No rate limit on requests.** A rate limit caps how often one visitor can send requests. The request form has none, though it refuses an identical pending request.
+- **Sign-in lockout.** As Part 8 describes, a guesser can lock Alvin out. A per-visitor limit would prevent that, but it needs client addresses (the internet address each request comes from) that you can trust.
 - **Shared database.** The local database and the production database must be separate, or local edits reach the live app.
 - **Manual schema changes.** The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing `lib/db/schema.sql` and running the new statements by hand.
 - **Concurrent saves.** Two people editing one week can overwrite each other. The last save wins.
@@ -3907,7 +3907,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Th
 - `as` tells TypeScript to treat a value as a type, as in `value as ShiftType`. It does not change the value.
 - `async` marks a function that waits for something slow, such as a database read, and `await` pauses inside it until the result arrives. A page is an `async` function because it waits for its data before it draws the screen.
 - `className` is the JSX name for the HTML `class` attribute.
-- `cond && <p>text</p>` shows the markup only when `cond` is true.
+- `a && b` gives `b` when `a` is true, and `a` otherwise. In JSX, `cond && <p>text</p>` shows the markup only when `cond` is true.
 - Curly braces in JSX put a value into the markup. `{person.name}` shows the name stored in `person`.
 - `Date.now()` returns the current time as a count of milliseconds since 1970, the Unix epoch.
 - A default value, as in `complete = true`, is used when the caller leaves that value out.
@@ -3953,7 +3953,7 @@ This appendix defines each symbol that the code uses beyond plain JavaScript. Th
 - `type` gives a name to a type, as in `type Day = 0 | 1`. `import type` brings in a type only, and TypeScript removes it when the code runs.
 - A type predicate, such as `(s): s is ShiftType =>`, is a function that returns true when its input has that type, so TypeScript knows the type after the check.
 - `Type[]` is a list of values of that type. `Assignment[]` is a list of assignments, and `string[][]` is a list of lists of text.
-- `x || y` gives `y` when `x` is zero or empty, so the second comparison breaks ties.
+- `x || y` gives `x` when it is true, and `y` otherwise. In a sort, the second comparison breaks ties when the first returns zero.
 - `x++` adds one to `x` after its value is used, and `x--` subtracts one. `turns[i++]` reads `turns[i]`, then adds one to `i`.
 - `z.array(item)` describes a list of items, and `z.string()` describes text.
 - `z.object({ ... })` describes the fields of an object, `z.enum([...])` accepts only the listed words, and `.describe('...')` attaches a note to a field.
@@ -3964,34 +3964,34 @@ Part 8's SQL uses these keywords:
 
 | Keyword | What it does |
 | --- | --- |
-| `EXCLUDED` | In an `ON CONFLICT` clause, the row that the insert tried to write. |
+| `AND` | Joins two conditions that must both hold. |
+| `array_to_string` | Joins a list of text into one text value with a separator. |
+| `AS` | Gives a name to a column or result. |
 | `BETWEEN a AND b` | Tests that a value falls in a range, including both ends. |
+| `CHECK` | Limits the values a column can hold. |
+| `COUNT(*)` | Counts the rows. |
+| `CREATE TABLE IF NOT EXISTS` | Creates a table unless it is already there. |
+| `DEFAULT` | Gives a value when none is written. |
 | `DEFAULT VALUES` | Inserts a row that takes each column's default. |
-| `to_timestamp` | Turns a count of seconds since 1970 into a timestamp. |
+| `DELETE FROM` | Removes rows. |
+| `EXCLUDED` | In an `ON CONFLICT` clause, the row that the insert tried to write. |
+| `EXTRACT(DOW FROM ...)` | Returns the day of the week as a number from 0 (Sunday) to 6. |
 | `extract(epoch FROM ...)` | Turns a timestamp back into seconds. |
+| `IN (...)` | Tests whether a value is one of the listed values. |
+| `INSERT INTO ... VALUES` | Adds rows. |
+| `NOT NULL` | Forbids an empty value. |
+| `now()` | Returns the current time. |
+| `ON CONFLICT ... DO UPDATE SET` | In an insert, changes the columns of the row that already exists. |
+| `ORDER BY` | Sorts the rows. |
 | `PRIMARY KEY` | Marks the column or columns that identify each row. |
 | `REFERENCES ... ON DELETE CASCADE` | Points a column at a row in another table, and deleting that row also deletes the rows that point at it. |
-| `CHECK` | Limits the values a column can hold. |
-| `NOT NULL` | Forbids an empty value. |
-| `DEFAULT` | Gives a value when none is written. |
+| `SELECT` | Reads columns from the rows of a table. |
+| `sql.query(text)` | A method on the Neon client, not SQL. It runs one SQL statement written as text. |
+| `TEXT`, `INTEGER`, `SMALLINT`, `BOOLEAN`, `DATE`, `TIMESTAMP` | Column types: text, whole numbers, true or false, a day, and a date and time without a time zone. |
 | `TEXT[]` | A list of text. |
 | `TIMESTAMPTZ` | A moment in time, stored as UTC. |
-| `sql.query(text)` | A method on the Neon client, not SQL. It runs one SQL statement written as text. |
-| `ORDER BY` | Sorts the rows. |
-| `COUNT(*)` | Counts the rows. |
-| `IN (...)` | Tests whether a value is one of the listed values. |
-| `now()` | Returns the current time. |
-| `EXTRACT(DOW FROM ...)` | Returns the day of the week as a number from 0 (Sunday) to 6. |
-| `array_to_string` | Joins a list of text into one text value with a separator. |
-| `SELECT` | Reads columns from the rows of a table. |
-| `INSERT INTO ... VALUES` | Adds rows. |
-| `ON CONFLICT ... DO UPDATE SET` | In an insert, changes the columns of the row that already exists. |
-| `DELETE FROM` | Removes rows. |
+| `to_timestamp` | Turns a count of seconds since 1970 into a timestamp. |
 | `WHERE` | Keeps only the rows that meet a condition. |
-| `AS` | Gives a name to a column or result. |
-| `AND` | Joins two conditions that must both hold. |
-| `CREATE TABLE IF NOT EXISTS` | Creates a table unless it is already there. |
-| `TEXT`, `INTEGER`, `SMALLINT`, `BOOLEAN`, `DATE`, `TIMESTAMP` | Column types: text, whole numbers, true or false, a day, and a date and time without a time zone. |
 
 ### Appendix: tsconfig.json keys
 

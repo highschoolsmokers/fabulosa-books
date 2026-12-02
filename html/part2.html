@@ -36,7 +36,7 @@
         <div class="section-content">
           <p>Each piece of the app has one job.</p>
           <ul>
-            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule and return a list of problems. Publishing refuses a week that breaks one, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (Part 6 explains what counts as new).</li>
+            <li><strong>The rules</strong> (<code>validateSchedule</code>) check every hard rule (one a schedule must never break, such as one person in each slot) and return a list of problems. Publishing refuses a week that breaks one, and <code>setShift</code> refuses an edit to a single slot when it adds a problem with a new message (Part 6 explains what counts as new).</li>
             <li><strong>The fill</strong> (<code>fill</code>) builds a week in code. It asks the same rules whether each placement is legal, so it never adds a problem with a new message.</li>
             <li><strong>The fairness reviewer</strong> is a model. It reads the shift counts and says what they mean.</li>
             <li><strong>The announcement writer</strong> is a model. It drafts the staff note from the calendar's facts. Nothing is sent.</li>

@@ -28,7 +28,7 @@
         <h2>Check the prerequisites</h2>
         <div class="section-content">
           <p>Before you install anything, check that your computer is ready.</p>
-          <p>Check your version with <code>node --version</code>. If it doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.</p>
+          <p>If it doesn't meet the requirement in Part 1, install Node.js from nodejs.org. You also need a code editor. The tutorial uses VS Code, but any editor works.</p>
           <p>The Vercel, AI Gateway, and Neon steps are optional. They set up the accounts that Part 1 lists.</p>
           <div class="step">Check the Node version</div>
 <pre><code class="language-bash">node --version</code></pre>
@@ -49,7 +49,7 @@ npm init -y</code></pre>
 <pre><code class="language-bash">npm install ai next react react-dom zod @neondatabase/serverless
 npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-sdk/provider</code></pre>
           <p>The <code>-D</code> flag saves the packages after it as development packages: tools for building and testing the app, which the running app doesn't need.</p>
-          <p><code>ai</code> calls the model for you and returns its answer, which is what each model call in the app needs. [ASSUMPTION: from the AI SDK documentation at the time of writing; check it before you rely on it.] <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types. <code>zod</code> checks that data has the shape the code expects, such as a model's answer. <code>@neondatabase/serverless</code> connects the app to Neon, <code>react-dom</code> draws React components on the page, and each <code>@types/*</code> package gives TypeScript the types for a library written in JavaScript, such as <code>@types/react</code> for React.</p>
+          <p><code>ai</code> calls the model for you and returns its answer, which is what each model call in the app needs. <code>@ai-sdk/provider</code> is for the tests only: they build a fake model from its types. <code>zod</code> checks that data has the shape the code expects, such as a model's answer. <code>@neondatabase/serverless</code> connects the app to Neon, <code>react-dom</code> draws React components on the page, and each <code>@types/*</code> package gives TypeScript the types for a library written in JavaScript, such as <code>@types/react</code> for React.</p>
           <p>Checkpoint: both installs finish without errors, and the folder has a <code>node_modules</code> directory.</p>
           <div class="step">Set up package.json</div>
           <p>Replace the generated <code>package.json</code> with this file. Your generated versions may differ; keep the ranges shown here. A caret (<code>^</code>) before a version, such as <code>^7.0.177</code>, allows that version or any later one with the same first number, so that range accepts 7.1.0 but not 8.0.0.</p>
@@ -86,7 +86,7 @@ npm install -D typescript @types/react @types/react-dom @types/node vitest @ai-s
     "vitest": "^5.1.1"
   }
 }</code></pre>
-          <p><code>"type": "module"</code> makes the TypeScript files in <code>scripts/</code> ES modules, which use <code>import</code> and <code>export</code>. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]</p>
+          <p><code>"type": "module"</code> makes Node treat the TypeScript files in <code>scripts/</code> as ES modules, which use <code>import</code> and <code>export</code>. Node strips the types when it loads a file and runs it directly, so those scripts need no build step. Node 22.18 turns on type stripping by default, per the <a href="https://nodejs.org/en/blog/release/v22.18.0">v22.18.0 release notes</a>. Later releases can change this behavior, so check the release notes for the version you install. [ASSUMPTION: from the Node release notes at the time of writing.]</p>
           <p>Each entry in the <code>scripts</code> block names a command. <code>npm run dev</code> runs the <code>dev</code> entry, which starts the app, and <code>npm test</code> runs the <code>test</code> entry, which runs the tests. npm accepts <code>test</code> without <code>run</code>. <code>npm run build</code> builds the app for production, <code>npm run start</code> runs that build, and <code>npm run typecheck</code> checks the types without running the app. The <code>engines</code> key in package.json tells npm which Node.js versions the app supports: <code>&gt;=</code> sets a minimum, <code>&lt;</code> sets a maximum, and <code>||</code> joins two ranges. The <code>db:setup</code> script runs a file that Part 8 creates.</p>
           <p>The flag <code>--env-file-if-exists=.env.local</code> tells Node to load the settings in <code>.env.local</code>, and to skip the file if it is missing.</p>
           <p>Save package.json now.</p>
@@ -188,8 +188,8 @@ next-env.d.ts
       <div class="section">
         <h2>Optional: Vercel and the AI Gateway</h2>
         <div class="section-content">
-          <p>You'll connect the app to Vercel's AI Gateway for the model calls, and to a Neon database so the data survives a restart. Skip these steps to run the calendar with the memory version and no model calls. [ASSUMPTION: the Vercel and Neon dashboard and console names and labels in these steps are from their documentation at the time of writing; check them on screen.]</p>
-          <p>The gateway needs a token from Vercel, a long secret string that identifies you to the service, and the app doesn't need a provider key in your code. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
+          <p>You'll connect the app to Vercel's AI Gateway for the model calls. Skip these steps to run the calendar without model calls. [ASSUMPTION: the Vercel and Neon dashboard and console names and labels in these steps are from their documentation at the time of writing; check them on screen.]</p>
+          <p>The gateway needs a token from Vercel, a long secret string that identifies you to the service. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing; check it before you rely on it.]</p>
           <div class="step">Install the Vercel CLI, a program you run in a terminal</div>
 <pre><code class="language-bash">npm install -g vercel</code></pre>
           <p>The <code>-g</code> flag, for global, installs the package for the whole computer rather than for this project, so <code>vercel</code> runs from any folder. Installing it can need write access to npm's global folder. [ASSUMPTION: from npm's documentation at the time of writing; if the install fails with a permissions error, follow npm's guide rather than running it with sudo.]</p>
@@ -207,19 +207,6 @@ next-env.d.ts
             <li>Add a card.</li>
           </ol>
           <p>With a card on file, the gateway's free credit is available. [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.] <a href="https://vercel.com/docs/ai-gateway/pricing">Vercel's pricing page</a> describes $5 of credit every 30 days, counted from your first request. [ASSUMPTION: from Vercel's pricing page at the time of writing; check it before you rely on it.]</p>
-          </div>
-</div>
-<div class="section">
-<h2>Optional: Neon and the environment file</h2>
-<div class="section-content">
-<div class="step">Create a Neon database</div>
-          <ol>
-            <li>In the Neon console, create a project.</li>
-            <li>Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
-            <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]</li>
-            <li>Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.</li>
-          </ol>
-          <p>Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added <code>DATABASE_</code> variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>
           <div class="step">Back up the environment file</div>
           <p>The pull replaces <code>.env.local</code>, and in testing it also removed the <code>MANAGER_PASSWORD</code> and <code>DATABASE_URL</code> lines. [ASSUMPTION: from the Vercel CLI at the time of writing; check it after your own pull.] So copy the file to your home folder first, outside the project, where Git can't commit the copy. Run this from the project folder:</p>
 <pre><code class="language-bash">cp .env.local ~/env-local-backup.txt</code></pre>
@@ -228,12 +215,25 @@ next-env.d.ts
 <pre><code class="language-bash">vercel env pull .env.local</code></pre>
           <p>The pull writes <code>VERCEL_OIDC_TOKEN</code> to <code>.env.local</code>. Vercel has three environments: Development for local work, Preview for branch builds, and Production for the live site. The pull reads Development by default. [ASSUMPTION: from the Vercel CLI and its documentation at the time of writing; run <code>vercel env pull --help</code> to confirm the default before you rely on it.]</p>
           <p>The AI SDK uses the OIDC (OpenID Connect) token to reach the AI Gateway. The token expires after twelve hours. When model calls fail with an authentication error, check whether the token has expired. To refresh it, back up <code>.env.local</code> again, run <code>vercel env pull</code>, and then add back the lines in the steps titled Add the password back and Add the database URL. <a href="https://vercel.com/docs/ai-gateway/authentication-and-byok/oidc">Vercel's OIDC documentation</a> describes the token. A deployed app receives its token from Vercel in a request header, so you don't pull the environment there. [ASSUMPTION: the OIDC token, its twelve-hour lifetime, and the behavior of deployed apps are from Vercel's documentation and CLI at the time of writing; check them before you rely on them.]</p>
-          <p>If you need an earlier value, copy it from <code>~/env-local-backup.txt</code>. Without <code>DATABASE_URL</code>, the app uses the memory version, so your saved schedules seem to disappear.</p>
-          <div class="step">Add the password back</div>
+                    <div class="step">Add the password back</div>
           <p>If <code>.env.local</code> has no <code>MANAGER_PASSWORD</code> line, add this line, with the password you chose:</p>
 <pre><code class="language-plaintext">MANAGER_PASSWORD=choose-a-long-password</code></pre>
+          </div>
+</div>
+<div class="section">
+<h2>Optional: Neon and the database URL</h2>
+<div class="section-content">
+<p>You'll create a Neon database and add its connection string to <code>.env.local</code>, so saved schedules survive a restart. Skip this section to keep the memory version, which resets when the server restarts.</p>
+<div class="step">Create a Neon database</div>
+          <ol>
+            <li>In the Neon console, create a project.</li>
+            <li>Pick the AWS US West (Oregon) region, which Neon lists as <code>aws-us-west-2</code>, on the West Coast like the store. The region can't change after you create the project. [ASSUMPTION: from Neon's region documentation; confirm it on the Neon console.] <a href="https://neon.com/docs/introduction/regions">Neon's region list</a> gives the details.</li>
+            <li>Open the project's Connect dialog and leave connection pooling on. Pooling reuses database connections between requests, so the app opens fewer of them. [ASSUMPTION: from Neon's documentation at the time of writing.]</li>
+            <li>Copy the connection string, the line of text with the database address and login. It contains the password, so don't commit it or paste it into a shared file.</li>
+          </ol>
+          <p>Use a new, empty database. Create it in Neon, not through a Vercel integration. In testing, the integration added <code>DATABASE_</code> variables this tutorial doesn't use, and the Neon project it linked could be deleted only from Vercel's Storage tab. [ASSUMPTION: observed in one test run; check it on your own team.]</p>
           <div class="step">Add the database URL</div>
-          <p>If <code>.env.local</code> has no <code>DATABASE_URL</code> line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:</p>
+          <p>If <code>.env.local</code> has no <code>DATABASE_URL</code> line, add this line, with the connection string from the Neon step. Adding it switches the app to Neon. Without this line, the app uses the memory version, so saved schedules seem to disappear. Pages fail until the tables exist, so run the setup in Part 8 before you start the app:</p>
 <pre><code class="language-plaintext">DATABASE_URL=paste-the-pooled-connection-string</code></pre>
           <p>Checkpoint: <code>.env.local</code> has <code>VERCEL_OIDC_TOKEN</code>, <code>MANAGER_PASSWORD</code>, and <code>DATABASE_URL</code> if you created the database.</p>
         </div>
