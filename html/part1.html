@@ -54,13 +54,13 @@
           <p>A model helps in two places. It reviews a week for fairness, and it drafts the note that goes to staff. The model never changes the calendar, and Alvin copies any draft to staff by hand.</p>
           <p>The stack:</p>
           <ul>
-            <li><strong>Next.js 16</strong>, a framework for building web apps on React (the screen library in 'The tools'), for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
+            <li><strong>Next.js 16</strong>, a framework for building web apps on React (defined in 'The tools' below), for Alvin's pages and the staff pages, and for the server actions behind their forms. A server action is a function that runs on the server when a form submits.</li>
             <li><strong>AI SDK 7</strong>, a library for calling AI models, for the two model jobs. A model is the AI program that writes the text.</li>
             <li><strong>Vercel AI Gateway</strong>, from Vercel, the hosting service that runs the live app. The gateway gives model access and routes each call to the model company, so the code has no provider key (a secret that company issues to an account), as Part 3 describes.</li>
             <li><strong>Neon</strong>, a hosted Postgres database (Postgres stores data in tables), which the deployed app uses. Without a database, the app keeps its data in memory.</li>
             <li><strong>Vitest</strong> for the tests of the rules, the fill, and the requests.</li>
           </ul>
-          <p>Each code block that names a source file is copied from the finished app. Shell commands and sample output are typed by hand.</p>
+          <p>Each code block that names a source file matches the finished app. Shell commands and sample output are written by hand, so your terminal may show slightly different text.</p>
         </div>
       </div>
       <div class="section">
@@ -71,7 +71,7 @@
           <p><strong>Node.js</strong> is a program that runs JavaScript outside the browser, on your computer or on a server. This tutorial uses it to run the app, the tests, and the setup scripts.</p>
           <p><strong>TypeScript</strong> is JavaScript with type names added. A type says what kind of value a name holds, such as a number or a list of shifts. The tools check the types before the app runs, so a mistake such as passing text where a number belongs is caught early. The app's files end in <code>.ts</code> or <code>.tsx</code>.</p>
           <p><strong>React</strong> is a JavaScript library for building screens out of components. A component is a function that returns JSX, which is HTML-like tags that describe what appears on screen. When the data changes, React updates the screen to match.</p>
-          <p><strong>Next.js</strong> is a framework built on React. It handles the parts an app needs around the screens: an address for each page, server code that runs when a form submits, and the build that turns the code into a running app.</p>
+          <p><strong>Next.js</strong> is a framework built on React. It handles the parts an app needs around the screens: an address for each page, the server actions behind the forms, and the build that turns the code into a running app.</p>
         </div>
       </div>
       <div class="section">
@@ -96,6 +96,8 @@
             <li>A ternary, <code>a ? b : c</code>, picks <code>b</code> when <code>a</code> is true and <code>c</code> otherwise.</li>
             <li>A template literal is text in backticks. <code>${x}</code> inside it puts the value of <code>x</code> into the text.</li>
             <li><code>as</code> tells TypeScript to treat a value as a type, as in <code>value as ShiftType</code>. It does not change the value.</li>
+            <li><code>name: Type</code> after a name, a parameter or a field says what kind of value it holds, as in <code>const nextConfig: NextConfig</code>. After a function's parameters, <code>): string {</code> gives the type the function returns, here text.</li>
+            <li><code>Type[]</code> is a list of values of that type. <code>Assignment[]</code> is a list of assignments, and <code>string[][]</code> is a list of lists of text.</li>
             <li>A type predicate, such as <code>(s): s is ShiftType =&gt;</code>, is a function that returns true when its input has that type, so TypeScript knows the type after the check.</li>
             <li>Array destructuring, <code>const [first, second] = list</code>, takes items from a list by position.</li>
             <li>A generic type, such as <code>Promise&lt;{ weekStart: string }&gt;</code>, fills a placeholder with a type. This one is a promise that resolves to an object with a text field named <code>weekStart</code>. <code>Awaited&lt;...&gt;</code> gives the type a promise resolves to.</li>
@@ -103,7 +105,7 @@
             <li><code>try</code> runs code that might throw an error, and the <code>catch</code> block runs if it does. <code>error instanceof Error</code> checks whether a caught value is an error.</li>
             <li><code>??=</code> assigns a value only when the variable is currently missing.</li>
             <li><code>ReturnType&lt;typeof fill&gt;['assignments']</code> takes the type that a function returns, then one field of that type. <code>typeof</code> here gives the type of a function or value.</li>
-            <li><code>new Map()</code> creates a table that pairs keys with values, and <code>.get(key)</code> reads the value for one key. <code>.set(key, value)</code> stores a value, <code>.delete(key)</code> removes one, and <code>.values()</code> returns all the values. <code>new Set()</code> creates a collection that holds each value once, and <code>[...set]</code> copies its values into a list.</li>
+            <li><code>new Map()</code> creates a table that pairs keys with values. <code>new Map(pairs)</code> fills it from a list of key and value pairs, and <code>.get(key)</code> reads the value for one key. <code>.set(key, value)</code> stores a value, <code>.delete(key)</code> removes one, and <code>.values()</code> returns all the values. <code>new Set()</code> creates a collection that holds each value once, and <code>[...set]</code> copies its values into a list.</li>
             <li>A regular expression, such as <code>/^\d{4}-\d{2}-\d{2}$/</code>, is a pattern that text must match. This one matches four digits, a dash, two digits, a dash, and two digits, which is the date format the app uses.</li>
             <li><code>extends</code> in a type says one type builds on another, and <code>Partial&lt;Seed&gt;</code> makes every field of <code>Seed</code> optional.</li>
             <li><code>renderCell?.(...)</code> calls a function only if it exists. It is the optional form of <code>?.</code> for a function.</li>
@@ -143,7 +145,7 @@
             <li><code>new URL('./', import.meta.url)</code> builds a web-style address for a path, relative to the current file. <code>fileURLToPath(url)</code>, from Node's <code>url</code> module, turns that address into a file path on disk.</li>
             <li><code>&lt;</code>, <code>&lt;=</code> and <code>&gt;=</code> compare text in dictionary order. Dates written as YYYY-MM-DD sort in date order this way, so <code>'2026-11-22' &lt; '2026-11-29'</code> is true.</li>
             <li><code>Promise&lt;void&gt;</code> is a promise that finishes without a value, for a function that saves data and returns nothing.</li>
-            <li><code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
+            <li><code>.sort(compare)</code> reorders a list in place. <code>.toSorted()</code> returns a sorted copy of a list and leaves the original unchanged. <code>.at(-1)</code> returns the last item of a list.</li>
             <li>A default value, as in <code>complete = true</code>, is used when the caller leaves that value out.</li>
             <li><code>z.object({ ... })</code> describes the fields of an object, <code>z.enum([...])</code> accepts only the listed words, and <code>.describe('...')</code> attaches a note to a field.</li>
           </ul>
@@ -206,7 +208,6 @@
             <li>A Neon account, optional, for a database that survives a restart and for deployment in Part 10.</li>
             <li>A credit card on the Vercel team, optional, for the model calls in Part 10 (see Part 3). [ASSUMPTION: from Vercel's AI Gateway documentation at the time of writing.]</li>
             <li>A macOS or Linux terminal. The commands use bash syntax.</li>
-            <li>Next.js may be new to you, and 'The tools' defines it. Part 9 explains the pages and the Next.js terms they use, and Part 10 explains the model parts.</li>
           </ul>
         </div>
       </div>

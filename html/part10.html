@@ -27,8 +27,8 @@
       <div class="section">
         <h2>The fairness reviewer</h2>
         <div class="section-content">
-          <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule.</p>
-          <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] <code>Output.object</code> asks the model for JSON that matches a zod schema, so the code can read the answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
+          <p>You'll write the fairness reviewer, a model job that reads the week's counts and reports on them. It can't change the schedule, so a wrong review can't break a week.</p>
+          <p>The reviewer uses <code>ToolLoopAgent</code> from ai 7.0.177. It runs the model in a loop until it gives an answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.] This reviewer has no tools, so the loop ends after one call. [ASSUMPTION: from the AI SDK documentation at the time of writing.] <code>Output.object</code> asks the model for JSON in the shape that zod describes, so the code can read the answer. [ASSUMPTION: from the AI SDK documentation at the time of writing.]</p>
           <p>A rule can't see every pattern, and a legal week can still be unfair. If Dylan closes four nights and Joel closes none, every rule passes. Fairness takes judgment, so a model reviews it, as Part 2 explains.</p>
           <p>The code counts first. <code>fairnessStats</code> counts each person's shifts, closings, and weekend shifts, this week and over the four weeks before. The model reads those counts and writes findings. It never sees the schedule itself.</p>
           <div class="step">Create <code>lib/fairness.ts</code></div>
@@ -334,7 +334,7 @@ export default async function ReviewPage({ params }: { params: Promise&lt;{ week
     &lt;/&gt;
   )
 }</code></pre>
-          <p>The page needs the AI Gateway from the optional Vercel, the AI Gateway, and Neon steps in Part 3. Without it, the page shows a message. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.</p>
+          <p>The page needs the AI Gateway from the optional Vercel, the AI Gateway, and Neon steps in Part 3. The rest of Part 10 still works. If the app isn't still running from Part 9, start it with this command.</p>
 <pre><code class="language-bash">npm run dev</code></pre>
           <p>Open the week page at <code>/manager/week/2026-11-22</code>, fill the week if you have not yet, then choose <strong>Review fairness and draft the announcement</strong>.</p>
           <p>Checkpoint: the page shows a Fairness heading and a draft announcement. If the gateway isn't set up yet, the page shows the words "The model call failed" followed by the error, and no draft.</p>
@@ -360,15 +360,15 @@ npm run build</code></pre>
           <p>The app is a working core, not a finished product. These gaps are the next work:</p>
           <ul>
             <li><strong>Staff accounts.</strong> A request names a person from a list, and anyone can name anyone. Staff need their own accounts before the request form is trusted.</li>
-            <li><strong>Public pages.</strong> Anyone with the address can read a published week and the staff names on the request form.</li>
+            <li><strong>Public pages.</strong> Part 9 describes who can read the pages.</li>
             <li><strong>Open slots are public.</strong> The app has no way to show open slots only to staff.</li>
             <li><strong>One shared password.</strong> Anyone who knows Alvin's password is Alvin. The app has no separate accounts.</li>
             <li><strong>No rate limit on requests.</strong> The request form has no rate limit, though it refuses an identical pending request.</li>
-            <li><strong>Sign-in lockout.</strong> After ten failed sign-ins, a guesser can also lock Alvin out for fifteen minutes. A per-visitor limit would avoid that, but it needs client addresses that you can trust.</li>
+            <li><strong>Sign-in lockout.</strong> A per-visitor limit would stop a guesser from locking Alvin out, as Part 8 describes, but it needs client addresses that you can trust.</li>
             <li><strong>Shared database.</strong> The local database and the production database must be separate, or local edits reach the live app.</li>
             <li><strong>Manual schema changes.</strong> The app has no migrations, which are scripts that change a database's tables in order. A change to the tables means editing <code>lib/db/schema.sql</code> and running the new statements by hand.</li>
             <li><strong>Concurrent saves.</strong> Two people editing one week can overwrite each other. The last save wins.</li>
-            <li><strong>Approval writes.</strong> Approving a request changes three things, as Part 7 describes. They aren't one transaction, so a failure between them can leave the request and the week out of step.</li>
+            <li><strong>Approval writes.</strong> Part 7 describes the three saves an approval makes. Wrapping them in one transaction would close the gap.</li>
             <li><strong>Undo.</strong> An approval can't be reversed in the app. To put a person back, back up the <code>sick_calls</code> or <code>time_off</code> row, delete it in the Neon console, and then set the slot on the week page. The request stays approved, so write down the change.</li>
             <li><strong>Records pages.</strong> No page lists the approved time off or sick calls. The requests page shows only pending requests.</li>
             <li><strong>Staff list.</strong> The pages can't add, rename, or remove staff. Changes go through the Neon console. Re-running setup adds missing staff rows, and it never changes an existing one.</li>
@@ -381,11 +381,11 @@ npm run build</code></pre>
             <li><strong>Partial fills.</strong> When the fill can't finish a week, Alvin places the remaining people by hand on the week page.</li>
             <li><strong>Message matching.</strong> The fill and <code>setShift</code> compare problems by their message text, as Part 6 explains. A second problem whose message matches one already on the week isn't seen as new, so the fill and <code>setShift</code> can let it through.</li>
             <li><strong>Hand-set covers.</strong> Setting a covered slot by hand clears its "covering" label. Only the fill records covers.</li>
-            <li><strong>Time-off covers.</strong> The fill labels a cover only when the absence is a sick call. A cover for approved time off gets no label.</li>
+            <li><strong>Time-off covers.</strong> Part 2 describes the cover labels. The fill labels only sick-call covers, so a time-off cover needs a label added.</li>
             <li><strong>Unchecked saves.</strong> Staff, limit and standing-rule saves, approvals, and holiday deletions skip the rules check. Publishing still refuses a week with problems. Setting a slot to Open on a published week keeps the week published, so the open slot shows to the public.</li>
             <li><strong>Rest across weeks.</strong> Changing a week's Saturday closing isn't checked against the next week's Sunday opening, even when that week is published. The rest rule looks back, not forward.</li>
-            <li><strong>Review calls.</strong> The review page calls the model twice on every view. Its error message names the actual error, but the hint after it always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request would fix the first problem, and a hint chosen by error type would fix the second.</li>
-            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so <code>lib/store.ts</code> is checked only by reading it.</li>
+            <li><strong>Review calls.</strong> The calls repeat on every view, and the hint after an error always points to the gateway credentials, even when the cause is something else. A button that makes the calls on request, and a hint chosen by error type, would fix these.</li>
+            <li><strong>Tests.</strong> The tests cover the rules, fill, requests, dates, the memory repository, and the model parts. Nothing tests <code>lib/auth.ts</code>, <code>lib/db/neon.ts</code>, the pages, or the server actions. One test checks a shift's hours: the announcement test checks the Wednesday closing hours in its prompt. No test checks the Friday or Saturday hours, so only a reader's check covers <code>lib/store.ts</code>.</li>
           </ul>
         </div>
       </div>
@@ -395,7 +395,7 @@ npm run build</code></pre>
           <p>You'll put the code on GitHub, and Vercel builds the live app from there. [ASSUMPTION: from Vercel's Git integration documentation at the time of writing; check it on your own project.] The live app also needs its own production database and Alvin's password set for production.</p>
           <p>Before you start, you need a GitHub account and the optional Vercel and Neon steps from Part 3. In this project, each push to the main branch builds and deploys Production by default. [ASSUMPTION: check the production branch setting in Vercel.] The production database starts with the example staff, limits, standing rules and holidays from Part 5. On the Staff page you can change each person's limit and key-holder flag, and on the Holidays page you can add or delete holidays. The staff list comes from <code>lib/seed.ts</code> at setup, and What's left explains how to change it later.</p>
           <div class="step">Put the app on GitHub</div>
-          <p>A Git repository is a project folder that Git tracks. A commit is a saved snapshot of the files. A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
+          <p>A remote is the GitHub address that your repository pushes to, and a push uploads your commits there.</p>
           <ol>
             <li>Create an empty repository on GitHub, without a README or a .gitignore, and copy its address.</li>
             <li>Set your Git name and email once, if you have not already, with your own values:<pre><code class="language-bash">git config --global user.name "Your Name"
@@ -407,6 +407,7 @@ git add .
 git commit -m "First commit"
 git remote add origin https://github.com/your-user/fabulosa-scheduler.git
 git push -u origin main</code></pre>
+          <p><code>git init -b main</code> creates the repository and names its first branch <code>main</code>. A branch is a named line of commits. <code>git add .</code> stages every file in the folder, which marks it for the next commit. <code>git commit -m</code> saves the staged files with the message in quotes. <code>git remote add origin</code> gives the GitHub address the name <code>origin</code>, and <code>git push -u origin main</code> uploads the <code>main</code> branch to it and links the two.</p>
           <p>The <code>-b</code> flag needs Git 2.28 or later. [ASSUMPTION: from Git's release notes at the time of writing.] Run <code>git --version</code> to check.</p>
           <p>The <code>.gitignore</code> from Part 3 keeps <code>.env.local</code> and <code>node_modules</code> out of the commit.</p>
           <p>The first push asks you to sign in to GitHub. [ASSUMPTION: GitHub's sign-in methods change. The GitHub CLI and personal access tokens are the usual options.]</p>
