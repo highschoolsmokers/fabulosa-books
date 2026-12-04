@@ -31,19 +31,15 @@ Read the store's history for context. You don't need it to write any code, so mo
 
 ![Fabulosa Books storefront in the Castro](../html/images/fabulosa-storefront.jpg)
 
-Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historic space a block away from the storefront of Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still has obelisk-shaped door handles.
+Fabulosa Books is an independent bookstore at 489 Castro Street, and a wall of LGBTQIA+ titles covers the length of the shop. It's a historic space a block from Harvey Milk's photography shop. In 1978, 489 was the Obelisk, a designer gift shop. The shop still has obelisk-shaped door handles.
 
 A Different Light, a chain of LGBT bookstores, opened a branch here in the 1980s. Thom Gunn and Kevin Killian read in its gay series. Dorothy Allison and Kitty Tsui read in its lesbian series.
 
 The chain closed in 2011, and Dog Eared Books moved in five years later. Armistead Maupin and Brontez Purnell read at its opening party that June.
 
-Alvin, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. The store carries on the literary tradition of the stores before it. It hosts author readings and an LGBT book club, and it co-hosts a trans book club with Queer A.F., where it provides the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
+Alvin, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Books. The store carries on the literary tradition of the stores before it. It hosts author readings and an LGBT book club, and co-hosts a trans book club with Queer A.F., which provides the books. Susan Stryker presented Transgender History here in March 2026, and Michelle Tea featured at a book launch.
 
-Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is still a center of the queer literary community.
-
-A member of the store's staff (the people who work its shifts) built the scheduler for the store. The tutorial walks you through the same build, one file at a time.
-
-The staff are the real crew, by first name. Their availability in the examples is made up; the store's hours and its scheduling problem are real.
+Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is a center of the queer literary community. Every day, customers from all over the world come by to take their first step into a queer bookstore.
 
 ### A cat calendar on the wall
 
