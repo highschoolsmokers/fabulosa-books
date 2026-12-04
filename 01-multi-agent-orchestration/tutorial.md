@@ -41,10 +41,6 @@ Alvin, a Dog Eared manager, bought the store in 2021, and it became Fabulosa Boo
 
 Customers come in and say they've never been in a queer bookstore before, and it is an emotional place. Fabulosa is a center of the queer literary community. Every day, customers from all over the world come by to take their first step into a queer bookstore.
 
-A member of the store's staff (the people who work its shifts) built the scheduler for the store. The tutorial walks you through the same build, one file at a time.
-
-The staff are the real crew, by first name. Their availability in the examples is made up; the store's hours and its scheduling problem are real.
-
 ### A cat calendar on the wall
 
 You'll see what the app replaces. Every week, Alvin wrote names on the wall calendar, a cat calendar, by hand. To see a shift, staff had to come into the store and read the wall. To trade one, staff crossed out a name and wrote another in its place.
